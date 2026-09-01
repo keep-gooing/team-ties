@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signin_sign_in">Sign In</string>
+    <string name="signin_terms_and_conditions">Terms and Conditions</string>
+    <string name="signin_privacy_policy">Privacy Policy</string>
+    <string name="signin_invalid_login_and_or_password">Invalid login and/or password</string>
+    <string name="signin_login">Login</string>
+    <string name="signin_password">Password</string>
+    <string name="signin_empty_field_error">%1$s is empty</string>
+    <string name="signin_dont_have_an_account">Don\'t have an account?</string>
+    <string name="signin_create_it">Create it!</string>
+</resources>

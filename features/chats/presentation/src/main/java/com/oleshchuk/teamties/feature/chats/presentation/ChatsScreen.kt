@@ -1,0 +1,261 @@
+package com.oleshchuk.teamties.feature.chats.presentation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mail
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.oleshchuk.teamties.core.essentials.container.Container
+import com.oleshchuk.teamties.core.essentials.entities.Id
+import com.oleshchuk.teamties.core.navigation.dsl.ScreenScope
+import com.oleshchuk.teamties.core.navigation.dsl.toolbar.toolbar
+import com.oleshchuk.teamties.core.navigation.dsl.viewModel
+import com.oleshchuk.teamties.core.theme.Dimens
+import com.oleshchuk.teamties.core.theme.components.AutoScaledText
+import com.oleshchuk.teamties.core.theme.components.AvatarImageView
+import com.oleshchuk.teamties.core.theme.components.ContainerView
+import com.oleshchuk.teamties.core.theme.components.CounterBadge
+import com.oleshchuk.teamties.core.theme.modifiers.enabledAlpha
+import com.oleshchuk.teamties.core.theme.previews.PreviewScreenContent
+import com.oleshchuk.teamties.core.theme.previews.ScreenPreview
+import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.chats.domain.entities.hasUnreadMessages
+import com.oleshchuk.teamties.feature.chats.presentation.ChatsViewModel.State
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+
+fun ScreenScope.chatsScreen() {
+    val viewModel: ChatsViewModel = viewModel()
+    toolbar {
+        titleRes = R.string.chats_title
+    }
+    content {
+        val container: Container<State> by viewModel.stateFlow.collectAsState()
+        ContainerView(
+            modifier = Modifier.fillMaxSize(),
+            enablePullToRefresh = true,
+            container = container,
+        ) { state ->
+            ChatsContent(
+                state = state,
+                onAction = viewModel::executeAction,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BoxScope.ChatsContent(
+    state: State,
+    onAction: (ChatsAction) -> Unit = {},
+) {
+    if (state.chats.isNotEmpty()) {
+        ChatsList(
+            chats = state.chats,
+            onDeleteChat = { onAction(ChatsAction.DeleteChat(it)) }
+        )
+    } else {
+        EmptyChats()
+    }
+}
+
+@Composable
+private fun ChatsList(
+    chats: ImmutableList<UiChat>,
+    onDeleteChat: (chatId: Id) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(
+            items = chats,
+            key = { it.id.value }
+        ) { chat ->
+            ChatItem(
+                chat = chat,
+                modifier = Modifier.animateItem(),
+                onDeleteChat = { onDeleteChat(chat.id) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChatItem(
+    chat: UiChat,
+    onDeleteChat: () -> Unit,
+    modifier: Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .unreadMessagesBackground(chat.hasUnreadMessages)
+            .enabledAlpha(chat.isEnabled)
+            .padding(
+                top = Dimens.ExtraSmallPadding,
+                bottom = Dimens.ExtraSmallPadding,
+                start = Dimens.SmallPadding,
+                end = Dimens.TinyPadding,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SmallSpace),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AvatarImageView(
+            imageSource = chat.imageSource,
+            name = chat.title,
+            modifier = Modifier.size(Dimens.MediumAvatarSize),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.TinySpace)
+        ) {
+            Text(
+                text = chat.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = chat.lastMessage ?: stringResource(R.string.chats_no_messages),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
+        if (chat.hasUnreadMessages) {
+            CounterBadge(chat.unreadMessageCount)
+        }
+
+        Box {
+            var expanded by remember { mutableStateOf(false) }
+            IconButton(
+                onClick = { expanded = true },
+                enabled = chat.isEnabled,
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MoreVert,
+                    contentDescription = "Actions for ${chat.title}",
+                    tint = MaterialTheme.colorScheme.outline,
+                )
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.chats_delete_chat)) },
+                    onClick = {
+                        onDeleteChat()
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.EmptyChats() {
+    Column(
+        modifier = Modifier
+            .padding(Dimens.MediumPadding)
+            .align(Alignment.Center),
+        verticalArrangement = Arrangement.spacedBy(Dimens.MediumSpace),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Mail,
+            modifier = Modifier.size(Dimens.MediumImageSize),
+            tint = MaterialTheme.colorScheme.outline,
+            contentDescription = null,
+        )
+        Text(
+            text = stringResource(R.string.chats_empty_message),
+            textAlign = TextAlign.Center,
+        )
+        Button(
+            onClick = { /* TODO */ },
+        ) {
+            Text(text = stringResource(R.string.chats_create_chat))
+        }
+    }
+}
+
+@Composable
+private fun Modifier.unreadMessagesBackground(
+    hasUnreadMessages: Boolean
+): Modifier {
+    return if (hasUnreadMessages) {
+        background(
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        )
+    } else {
+        this
+    }
+}
+
+@ScreenPreview
+@Composable
+private fun ChatsContentPreview() = PreviewScreenContent {
+    Box(Modifier.fillMaxSize()) {
+        ChatsContent(PreviewState)
+    }
+}
+
+private data object PreviewState : State {
+    override val chats: ImmutableList<UiChat> = persistentListOf(
+        Chat.Default(
+            id = Id(1),
+            title = "John",
+            lastMessage = "Hello!",
+            unreadMessageCount = 20,
+        ).let { UiChat(it, isEnabled = true) },
+        Chat.Default(
+            id = Id(2),
+            title = "Jane",
+            lastMessage = "Lorem Ipsum Test Test",
+            unreadMessageCount = 2,
+        ).let { UiChat(it, isEnabled = false) },
+        Chat.Default(
+            id = Id(3),
+            title = "Gandalf the White",
+            lastMessage = null,
+            unreadMessageCount = 0,
+        ).let { UiChat(it, isEnabled = true) },
+    )
+}

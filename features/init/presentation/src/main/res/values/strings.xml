@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="init_rooted_device_error">Your device is rooted.</string>
+    <string name="init_lets_go">Let\'s Go</string>
+</resources>

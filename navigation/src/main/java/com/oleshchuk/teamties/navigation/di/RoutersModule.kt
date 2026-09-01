@@ -1,0 +1,32 @@
+package com.oleshchuk.teamties.navigation.di
+
+import com.oleshchuk.teamties.feature.init.presentation.InitRouter
+import com.oleshchuk.teamties.feature.signin.presentation.SignInRouter
+import com.oleshchuk.teamties.navigation.routers.InitRouterImpl
+import com.oleshchuk.teamties.navigation.routers.SignInRouterImpl
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import com.oleshchuk.teamties.feature.signup.presentation.SignUpRouter
+import com.oleshchuk.teamties.navigation.routers.SignUpRouterImpl
+import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
+import com.oleshchuk.teamties.navigation.routers.ChatsRouterImpl
+
+@Module
+@InstallIn(ViewModelComponent::class)
+interface RoutersModule {
+
+    @Binds
+    fun bindChatsRouter(impl: ChatsRouterImpl): ChatsRouter
+
+    @Binds
+    fun bindSignUpRouter(impl: SignUpRouterImpl): SignUpRouter
+
+    @Binds
+    fun bindInitRouter(impl: InitRouterImpl): InitRouter
+
+    @Binds
+    fun bindSignInRouter(impl: SignInRouterImpl): SignInRouter
+
+}

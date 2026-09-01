@@ -1,0 +1,21 @@
+plugins {
+    alias(libs.plugins.custom.android.library)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
+}
+
+android {
+    namespace = "com.oleshchuk.teamties.feature.chats.demo"
+}
+
+dependencies {
+    implementation(projects.core.essentials)
+    implementation(projects.features.chats.presentation)
+
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+}

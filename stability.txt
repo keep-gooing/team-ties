@@ -1,0 +1,5 @@
+com.oleshchuk.teamties.feature.*.domain.entities.**
+com.oleshchuk.teamties.feature.*.presentation.**.State
+com.oleshchuk.teamties.core.essentials.container.Container<_>
+com.oleshchuk.teamties.core.essentials.exceptions.mapper.ExceptionToMessageMapper
+com.oleshchuk.teamties.core.essentials.entities.**

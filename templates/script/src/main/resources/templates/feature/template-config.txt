@@ -1,0 +1,52 @@
+.file navigation/build.gradle.kts
+.addTo dependencies
+    implementation(projects.%MODULE_DEPENDENCY%.presentation)
+.end
+
+.file app-demo/build.gradle.kts
+.addTo dependencies
+    implementation(projects.%MODULE_DEPENDENCY%.demo)
+.end
+
+.file navigation/src/main/java/com/oleshchuk/teamties/navigation/AppRoutes.kt
+.addTo bottom
+    @Serializable
+    data object %MODULE_NAME%Route : Route
+.end
+
+.file navigation/src/main/java/com/oleshchuk/teamties/navigation/AppNavGraph.kt
+.addTo imports
+    import %PACKAGE%.presentation.%MODULE_NAME_DECAPITALIZED%Screen
+.end
+.addTo function ExtendedNavGraphBuilder\.buildAppNavGraph
+    composable<%MODULE_NAME%Route> { %MODULE_NAME_DECAPITALIZED%Screen() }
+.end
+
+.file navigation/src/main/java/com/oleshchuk/teamties/navigation/routers/%MODULE_NAME%RouterImpl.kt
+.addTo bottom
+    package com.oleshchuk.teamties.navigation.routers
+
+    import %PACKAGE%.presentation.%MODULE_NAME%Router
+    import com.oleshchuk.teamties.navigation.base.AppRouter
+    import javax.inject.Inject
+
+    class %MODULE_NAME%RouterImpl @Inject constructor(
+        private val appRouter: AppRouter,
+    ): %MODULE_NAME%Router {
+
+        override fun navigateUp() {
+            appRouter.goBack()
+        }
+
+    }
+.end
+
+.file navigation/src/main/java/com/oleshchuk/teamties/navigation/di/RoutersModule.kt
+.addTo imports
+    import %PACKAGE%.presentation.%MODULE_NAME%Router
+    import com.oleshchuk.teamties.navigation.routers.%MODULE_NAME%RouterImpl
+.end
+.addTo class RoutersModule
+    @Binds
+    fun bind%MODULE_NAME%Router(impl: %MODULE_NAME%RouterImpl): %MODULE_NAME%Router
+.end

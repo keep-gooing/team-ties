@@ -1,0 +1,22 @@
+package com.oleshchuk.teamties.core.theme
+
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+object Dimens {
+    val TinyPadding = 4.dp
+    val ExtraSmallPadding = 8.dp
+    val SmallPadding = 12.dp
+    val MediumPadding = 16.dp
+    val TinySpace = 4.dp
+    val SmallSpace = 8.dp
+    val MediumSpace = 16.dp
+
+    val BadgeMediumSize = 28.dp
+    val BadgeMediumTextSize = 13.sp
+
+    val MediumImageSize = 48.dp
+    val LargeImageSize = 200.dp
+
+    val MediumAvatarSize = 48.dp
+}

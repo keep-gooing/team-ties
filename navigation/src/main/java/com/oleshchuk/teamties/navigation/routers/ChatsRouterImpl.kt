@@ -1,0 +1,16 @@
+
+package com.oleshchuk.teamties.navigation.routers
+
+import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
+import com.oleshchuk.teamties.navigation.base.AppRouter
+import javax.inject.Inject
+
+class ChatsRouterImpl @Inject constructor(
+    private val appRouter: AppRouter,
+): ChatsRouter {
+
+    override fun navigateUp() {
+        appRouter.goBack()
+    }
+
+}
