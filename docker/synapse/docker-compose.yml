@@ -1,0 +1,22 @@
+# Local Matrix homeserver (Synapse) for development of the
+# corporate-interaction-system project (Phase 0).
+#
+# Server name: localhost
+# Client-Server API listener: http://localhost:8008
+# From the Android emulator the same host is reachable at http://10.0.2.2:8008
+#
+# Generated config, signing keys and the database live in ./data and are
+# git-ignored (no secrets in the repo). See README.md for usage.
+
+services:
+  synapse:
+    image: matrixdotorg/synapse:latest
+    container_name: corp-synapse
+    restart: unless-stopped
+    environment:
+      SYNAPSE_SERVER_NAME: localhost
+      SYNAPSE_REPORT_STATS: "no"
+    volumes:
+      - ./data:/data
+    ports:
+      - "8008:8008"

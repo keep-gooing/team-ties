@@ -19,13 +19,19 @@ around it.
 
 ## Getting started
 
-Build and run the app (JDK 21):
+1. **Start the local Matrix homeserver** — see
+   [`docker/synapse/README.md`](docker/synapse/README.md):
+   ```bash
+   cd docker/synapse
+   ./setup.sh && docker compose up -d && ./register-users.sh
+   ```
+   Test users: `@alice`, `@bob` and the bot `@collabbot` (password `password123`).
 
-```bash
-JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew :app:installDebug
-```
-
-Or press **Run** in Android Studio.
+2. **Build & run the app** (JDK 21):
+   ```bash
+   JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew :app:installDebug
+   ```
+   Or press **Run** in Android Studio. Sign in as `alice` / `password123`.
 
 ## Module layout
 
