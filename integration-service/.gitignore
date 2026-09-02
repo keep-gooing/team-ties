@@ -1,0 +1,6 @@
+.gradle/
+build/
+*.iml
+.idea/
+# Local secrets — never commit Jira tokens / bot passwords
+.env

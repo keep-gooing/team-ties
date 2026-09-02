@@ -1,0 +1,60 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    kotlin("jvm") version "2.1.0"
+    kotlin("plugin.serialization") version "2.1.0"
+    application
+}
+
+group = "com.oleshchuk.teamties.integration"
+version = "0.1.0"
+
+val ktorVersion = "3.0.3"
+val logbackVersion = "1.5.12"
+val serializationVersion = "1.7.3"
+
+dependencies {
+    // Ktor server
+    implementation("io.ktor:ktor-server-core:$ktorVersion")
+    implementation("io.ktor:ktor-server-netty:$ktorVersion")
+    implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:$ktorVersion")
+    implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
+    implementation("io.ktor:ktor-server-call-logging:$ktorVersion")
+
+    // Ktor client (Jira + Matrix)
+    implementation("io.ktor:ktor-client-core:$ktorVersion")
+    implementation("io.ktor:ktor-client-cio:$ktorVersion")
+    implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationVersion")
+    implementation("ch.qos.logback:logback-classic:$logbackVersion")
+
+    // Tests
+    testImplementation(kotlin("test"))
+    testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
+    testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
+}
+
+application {
+    mainClass.set("com.oleshchuk.teamties.integration.ApplicationKt")
+}
+
+kotlin {
+    jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+    }
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+/** Standalone check that the Matrix bot can log in (see README). */
+tasks.register<JavaExec>("runBotLoginCheck") {
+    group = "verification"
+    description = "Logs the Matrix bot in using env vars and prints the user id."
+    mainClass.set("com.oleshchuk.teamties.integration.matrix.BotLoginCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}
