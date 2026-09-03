@@ -18,12 +18,16 @@ No secrets in code — everything comes from the environment:
 | `JIRA_BASE_URL` | `/api/tasks` | `https://your-org.atlassian.net` |
 | `JIRA_EMAIL` | `/api/tasks` | `you@your-org.com` |
 | `JIRA_TOKEN` | `/api/tasks` | Jira Cloud API token ([create one](https://id.atlassian.com/manage-profile/security/api-tokens)) |
+| `JIRA_PROJECT_KEY` | creating tasks | `PROJ` |
 | `MATRIX_BASE_URL` | bot | `http://localhost:8008` (default) |
 | `BOT_USER` | bot | `collabbot` |
 | `BOT_PASSWORD` | bot | `password123` |
+| `POLL_INTERVAL_SECONDS` | status polling | `60` (default, min `5`) |
+| `LINKS_FILE` | status polling | `data/task-room-links.json` (default) |
 
-`/health` works without any configuration; `/api/tasks` requires the Jira vars;
-the bot logs in at startup only when the Matrix vars are set.
+`/health` works without any configuration; reading/creating tasks requires the
+Jira vars (creating also needs `JIRA_PROJECT_KEY`); the bot logs in and the
+status poller starts only when the Matrix vars are set.
 
 ## Run locally
 
@@ -89,8 +93,52 @@ curl "http://localhost:8080/api/tasks?assignee=me"
 ]
 ```
 
+### `POST /api/tasks` — create a task from a chat message
+
+Creates a Jira issue in `JIRA_PROJECT_KEY` and links it to the originating
+Matrix room (so status changes can later be posted back there).
+
+```bash
+curl -X POST http://localhost:8080/api/tasks \
+  -H 'Content-Type: application/json' \
+  -d '{"roomId":"!abc:localhost","summary":"Investigate flaky login","description":"From chat with Olha"}'
+```
+Responds `201 Created` with the created `Task` (same shape as above). `roomId`
+is optional; when present the task is tracked for status notifications.
+
+### `POST /api/tasks/{key}/transition` — change status
+
+```bash
+curl -X POST http://localhost:8080/api/tasks/PROJ-1/transition \
+  -H 'Content-Type: application/json' \
+  -d '{"status":"In Progress"}'
+```
+The `status` is matched against the available workflow transitions (by target
+status name or transition name, case-insensitively). Responds with the updated
+`Task`. If the task is tracked, the stored last-seen status is updated so the
+poller does not re-announce this change.
+
 Errors are returned as `{ "error": "..." }` with an appropriate HTTP status
 (`400` bad request, `502` Jira upstream error, `500` internal).
+
+## Status notifications (polling)
+
+When Matrix + Jira are configured, a background job polls Jira every
+`POLL_INTERVAL_SECONDS` for the tracked tasks (those created via `POST
+/api/tasks` with a `roomId`). When a task's status changes, the bot posts a
+concise message to the linked room: `🔔 PROJ-1 → In Progress` plus the issue
+link. The task↔room links and last-seen statuses are persisted to `LINKS_FILE`.
+
+**Why polling, and how to move to webhooks.** Polling is used here because it is
+simple, requires no public ingress, and is robust for a self-hosted single-server
+setup: the service only needs outbound access to Jira. Its trade-offs are
+latency (changes surface only on the next poll) and wasted requests when nothing
+changes. The natural upgrade is Jira webhooks: register a webhook on the Jira
+project pointing at a new `POST /webhooks/jira` endpoint, verify its secret, and
+publish the status change immediately via the same `MatrixBotClient` — reusing
+the existing task↔room link store. That requires the service to be reachable
+from Jira Cloud (public URL or tunnel), which is why polling is the safer
+default for local/diploma use.
 
 ## Structure
 

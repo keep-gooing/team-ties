@@ -18,16 +18,29 @@ class AppConfigTest {
                 "MATRIX_BASE_URL" to "http://localhost:8008/",
                 "BOT_USER" to "collabbot",
                 "BOT_PASSWORD" to "password123",
+                "JIRA_PROJECT_KEY" to "PROJ",
+                "POLL_INTERVAL_SECONDS" to "30",
+                "LINKS_FILE" to "/tmp/links.json",
             )
         )
 
         assertEquals(9090, config.port)
         assertEquals("https://acme.atlassian.net", config.jira.baseUrl) // trailing slash trimmed
         assertEquals("olha@acme.com", config.jira.email)
+        assertEquals("PROJ", config.jira.projectKey)
         assertEquals("http://localhost:8008", config.matrix.baseUrl)
         assertEquals("collabbot", config.matrix.botUser)
+        assertEquals(30, config.polling.intervalSeconds)
+        assertEquals("/tmp/links.json", config.polling.linksFile)
         assertTrue(config.jira.isConfigured)
         assertTrue(config.matrix.isConfigured)
+    }
+
+    @Test
+    fun `polling interval has a sane default and lower bound`() {
+        assertEquals(60, AppConfig.from(emptyMap()).polling.intervalSeconds)
+        // values below the floor are clamped
+        assertEquals(5, AppConfig.from(mapOf("POLL_INTERVAL_SECONDS" to "1")).polling.intervalSeconds)
     }
 
     @Test

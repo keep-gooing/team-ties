@@ -3,7 +3,9 @@ package com.oleshchuk.teamties.integration
 import com.oleshchuk.teamties.integration.config.AppConfig
 import com.oleshchuk.teamties.integration.jira.JiraClient
 import com.oleshchuk.teamties.integration.jira.JiraException
+import com.oleshchuk.teamties.integration.links.TaskRoomRepository
 import com.oleshchuk.teamties.integration.matrix.MatrixBotClient
+import com.oleshchuk.teamties.integration.polling.StatusPoller
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -13,14 +15,17 @@ import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.slf4j.event.Level
 import org.slf4j.LoggerFactory
+import java.nio.file.Path
 
 private val log = LoggerFactory.getLogger("com.oleshchuk.teamties.integration.Application")
 
@@ -32,13 +37,14 @@ fun main() {
 }
 
 /**
- * Wires plugins, dependencies and routes. Accepts ready-made clients so tests
- * can inject mock HTTP engines.
+ * Wires plugins, dependencies and routes. Accepts ready-made collaborators so
+ * tests can inject mock HTTP engines and a temporary links file.
  */
 fun Application.module(
     config: AppConfig,
     jiraClient: JiraClient = JiraClient(createHttpClient(), config.jira),
     matrixBotClient: MatrixBotClient = MatrixBotClient(createHttpClient(), config.matrix),
+    repository: TaskRoomRepository = TaskRoomRepository(Path.of(config.polling.linksFile)),
 ) {
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
@@ -60,15 +66,22 @@ fun Application.module(
         }
     }
 
-    // Verify the bot can log in at startup (non-fatal). Phase 1: login only,
-    // no automatic publishing yet.
+    // Start the bot + status poller when both integrations are configured.
     if (config.matrix.isConfigured) {
         launch {
             runCatching { matrixBotClient.login() }
                 .onFailure { log.warn("Matrix bot login failed at startup: {}", it.message) }
         }
+        if (config.jira.isConfigured) {
+            StatusPoller(
+                jiraClient = jiraClient,
+                botClient = matrixBotClient,
+                repository = repository,
+                intervalSeconds = config.polling.intervalSeconds,
+            ).start(this)
+        }
     } else {
-        log.info("Matrix bot not configured — skipping startup login.")
+        log.info("Matrix bot not configured — skipping bot login and status polling.")
     }
 
     routing {
@@ -84,12 +97,45 @@ fun Application.module(
 
         get("/api/tasks") {
             val assignee = call.request.queryParameters["assignee"] ?: "me"
-            require(assignee == "me") { "Only assignee=me is supported in Phase 1" }
-            val tasks = jiraClient.getMyAssignedTasks()
-            call.respond(tasks)
+            require(assignee == "me") { "Only assignee=me is supported" }
+            call.respond(jiraClient.getMyAssignedTasks())
+        }
+
+        // Create a Jira issue from a chat message and link it to the room.
+        post("/api/tasks") {
+            val request = call.receive<CreateTaskRequest>()
+            require(request.summary.isNotBlank()) { "summary must not be blank" }
+            val task = jiraClient.createIssue(request.summary, request.description)
+            if (request.roomId.isNotBlank()) {
+                repository.link(task.key, request.roomId, task.status)
+            }
+            call.respond(HttpStatusCode.Created, task)
+        }
+
+        // Change the status of an issue.
+        post("/api/tasks/{key}/transition") {
+            val key = call.parameters["key"].orEmpty()
+            require(key.isNotBlank()) { "task key must not be blank" }
+            val request = call.receive<TransitionRequest>()
+            require(request.status.isNotBlank()) { "status must not be blank" }
+            val task = jiraClient.transitionIssue(key, request.status)
+            repository.updateStatus(key, task.status)
+            call.respond(task)
         }
     }
 }
+
+@Serializable
+data class CreateTaskRequest(
+    val roomId: String = "",
+    val summary: String,
+    val description: String? = null,
+)
+
+@Serializable
+data class TransitionRequest(
+    val status: String,
+)
 
 @Serializable
 data class HealthResponse(
