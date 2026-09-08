@@ -1,0 +1,34 @@
+[
+  {
+    "id": "1",
+    "name": "Alice Anderson",
+    "department": "Engineering",
+    "role": "Android Developer",
+    "email": "alice@corp.local",
+    "matrixUserId": "@alice:localhost"
+  },
+  {
+    "id": "2",
+    "name": "Bob Brown",
+    "department": "Engineering",
+    "role": "Backend Developer",
+    "email": "bob@corp.local",
+    "matrixUserId": "@bob:localhost"
+  },
+  {
+    "id": "3",
+    "name": "Carol Clarke",
+    "department": "Product",
+    "role": "Product Manager",
+    "email": "carol@corp.local",
+    "matrixUserId": "@carol:localhost"
+  },
+  {
+    "id": "4",
+    "name": "David Davis",
+    "department": "Design",
+    "role": "UX Designer",
+    "email": "david@corp.local",
+    "matrixUserId": "@david:localhost"
+  }
+]

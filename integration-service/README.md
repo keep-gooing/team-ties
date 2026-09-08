@@ -24,6 +24,7 @@ No secrets in code — everything comes from the environment:
 | `BOT_PASSWORD` | bot | `password123` |
 | `POLL_INTERVAL_SECONDS` | status polling | `60` (default, min `5`) |
 | `LINKS_FILE` | status polling | `data/task-room-links.json` (default) |
+| `DIRECTORY_FILE` | directory | path to seed JSON (default: bundled sample) |
 
 `/health` works without any configuration; reading/creating tasks requires the
 Jira vars (creating also needs `JIRA_PROJECT_KEY`); the bot logs in and the
@@ -120,6 +121,33 @@ poller does not re-announce this change.
 
 Errors are returned as `{ "error": "..." }` with an appropriate HTTP status
 (`400` bad request, `502` Jira upstream error, `500` internal).
+
+### `GET /api/directory` and `GET /api/directory/{id}` — employee directory
+
+Read-only org directory. Returns employees with their department, role and
+Matrix id (so the app can start a chat).
+
+```bash
+curl http://localhost:8080/api/directory
+curl http://localhost:8080/api/directory/1
+```
+```json
+{
+  "id": "1",
+  "name": "Alice Anderson",
+  "department": "Engineering",
+  "role": "Android Developer",
+  "email": "alice@corp.local",
+  "matrixUserId": "@alice:localhost"
+}
+```
+
+**Data source.** The directory is seeded from a JSON file. By default the bundled
+`src/main/resources/directory.sample.json` is used; set `DIRECTORY_FILE` to point
+at your own file. To replace this with a real HR/LDAP source, swap
+`DirectoryRepository` for an implementation that queries your HR API or an LDAP
+server (e.g. map LDAP `cn`/`department`/`title` and a `matrixUserId` attribute to
+`Employee`) — the route and the app contract stay unchanged.
 
 ## Status notifications (polling)
 

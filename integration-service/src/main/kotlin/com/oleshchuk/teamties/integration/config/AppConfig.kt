@@ -10,6 +10,11 @@ data class AppConfig(
     val jira: JiraConfig,
     val matrix: MatrixConfig,
     val polling: PollingConfig = PollingConfig(intervalSeconds = 60, linksFile = "data/task-room-links.json"),
+    /**
+     * Path to the employee-directory seed JSON. Blank => use the bundled
+     * `directory.sample.json` resource.
+     */
+    val directoryFile: String = "",
 ) {
     companion object {
         /**
@@ -35,6 +40,7 @@ data class AppConfig(
                 intervalSeconds = env["POLL_INTERVAL_SECONDS"]?.toLongOrNull()?.coerceAtLeast(5) ?: 60,
                 linksFile = env["LINKS_FILE"].orBlank().ifBlank { "data/task-room-links.json" },
             ),
+            directoryFile = env["DIRECTORY_FILE"].orBlank(),
         )
 
         private fun String?.orBlank(): String = this?.trim() ?: ""

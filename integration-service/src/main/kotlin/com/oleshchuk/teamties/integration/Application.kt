@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.integration
 
 import com.oleshchuk.teamties.integration.config.AppConfig
+import com.oleshchuk.teamties.integration.directory.DirectoryRepository
 import com.oleshchuk.teamties.integration.jira.JiraClient
 import com.oleshchuk.teamties.integration.jira.JiraException
 import com.oleshchuk.teamties.integration.links.TaskRoomRepository
@@ -45,6 +46,7 @@ fun Application.module(
     jiraClient: JiraClient = JiraClient(createHttpClient(), config.jira),
     matrixBotClient: MatrixBotClient = MatrixBotClient(createHttpClient(), config.matrix),
     repository: TaskRoomRepository = TaskRoomRepository(Path.of(config.polling.linksFile)),
+    directoryRepository: DirectoryRepository = DirectoryRepository(config.directoryFile),
 ) {
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
@@ -121,6 +123,17 @@ fun Application.module(
             val task = jiraClient.transitionIssue(key, request.status)
             repository.updateStatus(key, task.status)
             call.respond(task)
+        }
+
+        // Employee directory (read-only).
+        get("/api/directory") {
+            call.respond(directoryRepository.getAll())
+        }
+        get("/api/directory/{id}") {
+            val id = call.parameters["id"].orEmpty()
+            val employee = directoryRepository.findById(id)
+                ?: return@get call.respond(HttpStatusCode.NotFound, ErrorResponse("Employee $id not found"))
+            call.respond(employee)
         }
     }
 }
