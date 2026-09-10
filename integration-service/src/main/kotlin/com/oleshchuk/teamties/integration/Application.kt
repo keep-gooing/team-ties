@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.integration
 
+import com.oleshchuk.teamties.integration.calendar.CalendarRepository
 import com.oleshchuk.teamties.integration.config.AppConfig
 import com.oleshchuk.teamties.integration.directory.DirectoryRepository
 import com.oleshchuk.teamties.integration.jira.JiraClient
@@ -47,6 +48,7 @@ fun Application.module(
     matrixBotClient: MatrixBotClient = MatrixBotClient(createHttpClient(), config.matrix),
     repository: TaskRoomRepository = TaskRoomRepository(Path.of(config.polling.linksFile)),
     directoryRepository: DirectoryRepository = DirectoryRepository(config.directoryFile),
+    calendarRepository: CalendarRepository = CalendarRepository(),
 ) {
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
@@ -134,6 +136,11 @@ fun Application.module(
             val employee = directoryRepository.findById(id)
                 ?: return@get call.respond(HttpStatusCode.NotFound, ErrorResponse("Employee $id not found"))
             call.respond(employee)
+        }
+
+        // Calendar (read-only): upcoming events + free/busy availability.
+        get("/api/calendar") {
+            call.respond(calendarRepository.getCalendar())
         }
     }
 }

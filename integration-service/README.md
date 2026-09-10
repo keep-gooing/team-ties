@@ -149,6 +149,32 @@ at your own file. To replace this with a real HR/LDAP source, swap
 server (e.g. map LDAP `cn`/`department`/`title` and a `matrixUserId` attribute to
 `Employee`) — the route and the app contract stay unchanged.
 
+### `GET /api/calendar?user=me` — upcoming events + availability
+
+Read-only calendar overview: the user's free/busy status now and a list of
+upcoming events.
+
+```bash
+curl "http://localhost:8080/api/calendar?user=me"
+```
+```json
+{
+  "availability": "FREE",
+  "events": [
+    { "id": "1", "title": "Daily standup",
+      "start": "2026-06-16T18:08:20Z", "end": "2026-06-16T18:23:20Z",
+      "location": "Room A / Matrix" }
+  ]
+}
+```
+
+**Data source.** A deterministic **stub** (`CalendarRepository`) synthesises a few
+events relative to "now" so the screen always has upcoming items without external
+credentials — the simplest reproducible option for this project. To use a real
+source, replace `CalendarRepository.upcomingEvents` with a Google Calendar API
+call (OAuth) or a CalDAV `REPORT` query; the `availability` rule and the app
+contract stay the same.
+
 ## Status notifications (polling)
 
 When Matrix + Jira are configured, a background job polls Jira every
