@@ -56,6 +56,40 @@ class MatrixBotClient(
     }
 
     /**
+     * Full-text search of message events in rooms the bot is a member of.
+     * Logs in lazily if needed.
+     */
+    suspend fun searchMessages(query: String): List<MatrixMessage> {
+        val token = accessToken.get() ?: run { login(); accessToken.get()!! }
+        val response = client.post("${config.baseUrl}/_matrix/client/v3/search") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(
+                MatrixSearchRequest(
+                    searchCategories = SearchCategories(
+                        roomEvents = RoomEventsCriteria(searchTerm = query)
+                    )
+                )
+            )
+        }
+        if (!response.status.isSuccess()) {
+            throw MatrixException("Message search failed: ${response.status}")
+        }
+        return response.body<MatrixSearchResponse>()
+            .searchCategories.roomEvents.results
+            .mapNotNull { item ->
+                val event = item.result ?: return@mapNotNull null
+                val body = event.content?.body ?: return@mapNotNull null
+                MatrixMessage(
+                    roomId = event.roomId.orEmpty(),
+                    eventId = event.eventId.orEmpty(),
+                    sender = event.sender.orEmpty(),
+                    body = body,
+                )
+            }
+    }
+
+    /**
      * Sends a plain-text message to [roomId]. Logs in lazily if needed.
      * @return the created event id.
      */

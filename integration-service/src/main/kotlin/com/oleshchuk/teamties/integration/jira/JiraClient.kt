@@ -49,6 +49,25 @@ class JiraClient(
         return response.body<JiraSearchResponse>().toTasks(config.baseUrl)
     }
 
+    /**
+     * Full-text search of issues (`JQL: text ~ "<query>"`), most recently
+     * updated first.
+     */
+    suspend fun searchTasks(query: String): List<Task> {
+        requireConfigured()
+        val escaped = query.replace("\\", "\\\\").replace("\"", "\\\"")
+        val response = client.get("${config.baseUrl}/rest/api/3/search/jql") {
+            authorized()
+            parameter("jql", "text ~ \"$escaped\" ORDER BY updated DESC")
+            parameter("fields", "summary,status,assignee,updated")
+            parameter("maxResults", "20")
+        }
+        if (!response.status.isSuccess()) {
+            throw JiraException("Jira search failed: ${response.status}")
+        }
+        return response.body<JiraSearchResponse>().toTasks(config.baseUrl)
+    }
+
     /** Fetches a single issue by [key] and maps it to [Task]. */
     suspend fun getIssue(key: String): Task {
         requireConfigured()

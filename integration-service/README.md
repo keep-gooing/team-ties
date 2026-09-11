@@ -175,6 +175,31 @@ source, replace `CalendarRepository.upcomingEvents` with a Google Calendar API
 call (OAuth) or a CalDAV `REPORT` query; the `availability` rule and the app
 contract stay the same.
 
+### `GET /api/search?q=...` — cross-cutting search
+
+Aggregates Jira issues (`text ~ "<q>"`) and Matrix messages (CS API search, in
+rooms the bot belongs to) into one unified result list. Each result carries a
+`type` (`TASK` or `MESSAGE`) and the fields needed to navigate to it.
+
+```bash
+curl "http://localhost:8080/api/search?q=login"
+```
+```json
+{
+  "query": "login",
+  "results": [
+    { "type": "TASK", "id": "PROJ-1", "title": "PROJ-1 — Fix login",
+      "subtitle": "In Progress", "url": "https://acme.atlassian.net/browse/PROJ-1" },
+    { "type": "MESSAGE", "id": "$evt", "title": "@alice:localhost",
+      "subtitle": "the login screen is broken", "roomId": "!room:localhost", "eventId": "$evt" }
+  ]
+}
+```
+
+Each source is queried independently: if Jira or Matrix is not configured (or a
+source errors), it simply contributes nothing rather than failing the request.
+Matrix search only covers rooms the bot is a member of.
+
 ## Status notifications (polling)
 
 When Matrix + Jira are configured, a background job polls Jira every

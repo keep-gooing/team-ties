@@ -8,6 +8,7 @@ import com.oleshchuk.teamties.integration.jira.JiraException
 import com.oleshchuk.teamties.integration.links.TaskRoomRepository
 import com.oleshchuk.teamties.integration.matrix.MatrixBotClient
 import com.oleshchuk.teamties.integration.polling.StatusPoller
+import com.oleshchuk.teamties.integration.search.SearchService
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -49,6 +50,7 @@ fun Application.module(
     repository: TaskRoomRepository = TaskRoomRepository(Path.of(config.polling.linksFile)),
     directoryRepository: DirectoryRepository = DirectoryRepository(config.directoryFile),
     calendarRepository: CalendarRepository = CalendarRepository(),
+    searchService: SearchService = SearchService(jiraClient, matrixBotClient, config),
 ) {
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
@@ -141,6 +143,13 @@ fun Application.module(
         // Calendar (read-only): upcoming events + free/busy availability.
         get("/api/calendar") {
             call.respond(calendarRepository.getCalendar())
+        }
+
+        // Cross-cutting search: Jira tasks + Matrix messages.
+        get("/api/search") {
+            val query = call.request.queryParameters["q"].orEmpty()
+            require(query.isNotBlank()) { "query parameter 'q' must not be blank" }
+            call.respond(searchService.search(query))
         }
     }
 }
