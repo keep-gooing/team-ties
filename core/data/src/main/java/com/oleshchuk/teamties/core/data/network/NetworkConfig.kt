@@ -9,6 +9,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 data class NetworkConfig(
     val baseUrl: String,
+    val integrationBaseUrl: String,
     override val isDebug: Boolean,
     val timeout: Duration = 10.seconds,
 ) : AppBuildConfigValues

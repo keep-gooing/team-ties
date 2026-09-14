@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
@@ -61,6 +62,10 @@ fun ScreenScope.chatsScreen() {
     val viewModel: ChatsViewModel = viewModel()
     toolbar {
         titleRes = R.string.chats_title
+        action {
+            icon = Icons.Default.Checklist
+            onClick = { viewModel.executeAction(ChatsAction.OpenTasks) }
+        }
     }
     content {
         val container: Container<State> by viewModel.stateFlow.collectAsState()

@@ -16,6 +16,10 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
+    // Second Retrofit instance pointed at the integration service.
+    implementation(libs.okhttp)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

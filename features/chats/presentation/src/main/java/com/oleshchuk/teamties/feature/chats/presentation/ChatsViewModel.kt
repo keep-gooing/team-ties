@@ -20,6 +20,7 @@ import javax.inject.Inject
 class ChatsViewModel @Inject constructor(
     getChatsUseCase: GetChatsUseCase,
     private val deleteChatUseCase: DeleteChatUseCase,
+    private val router: ChatsRouter,
 ) : AbstractViewModel(),
     WithMviState<ChatsViewModel.State> {
 
@@ -34,6 +35,7 @@ class ChatsViewModel @Inject constructor(
 
     fun executeAction(action: ChatsAction) = when (action) {
         is ChatsAction.DeleteChat -> deleteChat(chatId = action.chatId)
+        is ChatsAction.OpenTasks -> router.launchTasks()
     }
 
     private fun deleteChat(chatId: Id) = launch {

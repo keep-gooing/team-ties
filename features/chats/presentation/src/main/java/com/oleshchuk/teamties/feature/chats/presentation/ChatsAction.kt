@@ -12,4 +12,9 @@ sealed class ChatsAction {
      */
     data class DeleteChat(val chatId: Id) : ChatsAction()
 
+    /**
+     * Open the "My Tasks" screen.
+     */
+    data object OpenTasks : ChatsAction()
+
 }

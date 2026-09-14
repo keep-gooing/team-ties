@@ -19,3 +19,6 @@ data object CongratsRoute : Route
 
 @Serializable
 data object ChatsRoute : Route
+
+@Serializable
+data object TasksRoute : Route

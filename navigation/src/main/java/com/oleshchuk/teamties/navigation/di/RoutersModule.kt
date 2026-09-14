@@ -12,6 +12,8 @@ import com.oleshchuk.teamties.feature.signup.presentation.SignUpRouter
 import com.oleshchuk.teamties.navigation.routers.SignUpRouterImpl
 import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
 import com.oleshchuk.teamties.navigation.routers.ChatsRouterImpl
+import com.oleshchuk.teamties.feature.tasks.presentation.TasksRouter
+import com.oleshchuk.teamties.navigation.routers.TasksRouterImpl
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -19,6 +21,9 @@ interface RoutersModule {
 
     @Binds
     fun bindChatsRouter(impl: ChatsRouterImpl): ChatsRouter
+
+    @Binds
+    fun bindTasksRouter(impl: TasksRouterImpl): TasksRouter
 
     @Binds
     fun bindSignUpRouter(impl: SignUpRouterImpl): SignUpRouter

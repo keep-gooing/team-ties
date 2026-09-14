@@ -13,6 +13,7 @@ setupCompose()
 
 dependencies {
     implementation(projects.features.chats.presentation)
+    implementation(projects.features.tasks.presentation)
     implementation(projects.features.signUp.presentation)
     implementation(projects.features.init.presentation)
     implementation(projects.features.signIn.presentation)

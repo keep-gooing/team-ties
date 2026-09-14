@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">My Tasks</string>
+    <string name="tasks_empty_message">You have no assigned tasks right now.</string>
+    <string name="tasks_unassigned">Unassigned</string>
+    <string name="tasks_open_action">Open tasks</string>
+</resources>

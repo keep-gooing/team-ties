@@ -17,6 +17,9 @@ object AppConfigModule {
     @Singleton
     fun provideNetworkConfig() = NetworkConfig(
         baseUrl = "http://10.0.2.2:8008/_matrix/client/v3/",
+        // Integration service (Phase 1). 10.0.2.2 is the host machine as seen
+        // from the Android emulator; the service listens on port 8080.
+        integrationBaseUrl = "http://10.0.2.2:8080/",
         isDebug = BuildConfig.DEBUG,
     )
 
