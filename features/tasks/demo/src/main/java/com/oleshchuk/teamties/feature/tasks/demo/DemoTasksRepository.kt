@@ -49,4 +49,37 @@ internal class DemoTasksRepository @Inject constructor() : TasksRepository {
         return subject.listen()
     }
 
+    override suspend fun createTask(roomId: String, summary: String, description: String?): Task {
+        delay(500)
+        val task = Task.Default(
+            id = Id("DEMO-${System.currentTimeMillis()}"),
+            key = "DEMO-${(100..999).random()}",
+            title = summary,
+            status = TaskStatus("To Do"),
+            assignee = "You",
+            url = "https://example.atlassian.net/browse/DEMO",
+        )
+        subject.updateIfSuccess { listOf(task) + it }
+        return task
+    }
+
+    override suspend fun changeStatus(taskKey: String, targetStatus: String): Task {
+        delay(500)
+        var updated: Task? = null
+        subject.updateIfSuccess { tasks ->
+            tasks.map { task ->
+                if (task.key == taskKey) {
+                    Task.Default(
+                        id = task.id, key = task.key, title = task.title,
+                        status = TaskStatus(targetStatus), assignee = task.assignee,
+                        url = task.url, updatedAt = task.updatedAt,
+                    ).also { updated = it }
+                } else {
+                    task
+                }
+            }
+        }
+        return updated ?: Task.Default(Id(taskKey), taskKey, taskKey, TaskStatus(targetStatus))
+    }
+
 }

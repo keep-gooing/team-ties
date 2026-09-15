@@ -7,4 +7,8 @@
     <string name="chats_create_chat">Create Chat</string>
     <string name="chats_no_messages">(No Messages)</string>
     <string name="chats_delete_chat">Delete Chat</string>
+    <string name="chats_create_task">Create Jira Task</string>
+    <string name="chats_create_task_summary">Task summary</string>
+    <string name="chats_create_task_confirm">Create</string>
+    <string name="chats_create_task_cancel">Cancel</string>
 </resources>

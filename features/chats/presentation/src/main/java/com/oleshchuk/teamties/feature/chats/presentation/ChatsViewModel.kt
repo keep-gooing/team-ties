@@ -9,6 +9,7 @@ import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -20,6 +21,7 @@ import javax.inject.Inject
 class ChatsViewModel @Inject constructor(
     getChatsUseCase: GetChatsUseCase,
     private val deleteChatUseCase: DeleteChatUseCase,
+    private val createTaskUseCase: CreateTaskUseCase,
     private val router: ChatsRouter,
 ) : AbstractViewModel(),
     WithMviState<ChatsViewModel.State> {
@@ -36,6 +38,11 @@ class ChatsViewModel @Inject constructor(
     fun executeAction(action: ChatsAction) = when (action) {
         is ChatsAction.DeleteChat -> deleteChat(chatId = action.chatId)
         is ChatsAction.OpenTasks -> router.launchTasks()
+        is ChatsAction.CreateTask -> createTask(action.roomId, action.summary)
+    }
+
+    private fun createTask(roomId: String, summary: String) = launch {
+        createTaskUseCase(roomId = roomId, summary = summary)
     }
 
     private fun deleteChat(chatId: Id) = launch {

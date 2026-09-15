@@ -6,6 +6,7 @@ import com.oleshchuk.teamties.core.essentials.container.getOrNull
 import com.oleshchuk.teamties.core.essentials.container.successContainer
 import com.oleshchuk.teamties.core.presentation.WithMviState
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
+import com.oleshchuk.teamties.feature.tasks.domain.ChangeTaskStatusUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.GetMyTasksUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class TasksViewModel @Inject constructor(
     getMyTasksUseCase: GetMyTasksUseCase,
+    private val changeTaskStatusUseCase: ChangeTaskStatusUseCase,
 ) : AbstractViewModel(),
     WithMviState<TasksViewModel.State> {
 
@@ -28,6 +30,14 @@ class TasksViewModel @Inject constructor(
         )
 
     val stateFlow: StateFlow<Container<State>> = reducer.stateFlow
+
+    fun executeAction(action: TasksAction) = when (action) {
+        is TasksAction.ChangeStatus -> changeStatus(action.taskKey, action.targetStatus)
+    }
+
+    private fun changeStatus(taskKey: String, targetStatus: String) = launch {
+        changeTaskStatusUseCase(taskKey, targetStatus)
+    }
 
     interface State {
         val tasks: ImmutableList<Task>

@@ -18,13 +18,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -90,7 +93,8 @@ internal fun BoxScope.ChatsContent(
     if (state.chats.isNotEmpty()) {
         ChatsList(
             chats = state.chats,
-            onDeleteChat = { onAction(ChatsAction.DeleteChat(it)) }
+            onDeleteChat = { onAction(ChatsAction.DeleteChat(it)) },
+            onCreateTask = { roomId, summary -> onAction(ChatsAction.CreateTask(roomId, summary)) },
         )
     } else {
         EmptyChats()
@@ -100,7 +104,8 @@ internal fun BoxScope.ChatsContent(
 @Composable
 private fun ChatsList(
     chats: ImmutableList<UiChat>,
-    onDeleteChat: (chatId: Id) -> Unit
+    onDeleteChat: (chatId: Id) -> Unit,
+    onCreateTask: (roomId: String, summary: String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -112,7 +117,8 @@ private fun ChatsList(
             ChatItem(
                 chat = chat,
                 modifier = Modifier.animateItem(),
-                onDeleteChat = { onDeleteChat(chat.id) }
+                onDeleteChat = { onDeleteChat(chat.id) },
+                onCreateTask = { summary -> onCreateTask(chat.id.value, summary) },
             )
         }
     }
@@ -122,8 +128,20 @@ private fun ChatsList(
 private fun ChatItem(
     chat: UiChat,
     onDeleteChat: () -> Unit,
+    onCreateTask: (summary: String) -> Unit,
     modifier: Modifier,
 ) {
+    var showCreateTaskDialog by remember { mutableStateOf(false) }
+    if (showCreateTaskDialog) {
+        CreateTaskDialog(
+            initialSummary = chat.lastMessage ?: chat.title,
+            onConfirm = {
+                onCreateTask(it)
+                showCreateTaskDialog = false
+            },
+            onDismiss = { showCreateTaskDialog = false },
+        )
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -183,6 +201,13 @@ private fun ChatItem(
                 onDismissRequest = { expanded = false }
             ) {
                 DropdownMenuItem(
+                    text = { Text(stringResource(R.string.chats_create_task)) },
+                    onClick = {
+                        showCreateTaskDialog = true
+                        expanded = false
+                    },
+                )
+                DropdownMenuItem(
                     text = { Text(stringResource(R.string.chats_delete_chat)) },
                     onClick = {
                         onDeleteChat()
@@ -192,6 +217,40 @@ private fun ChatItem(
             }
         }
     }
+}
+
+@Composable
+private fun CreateTaskDialog(
+    initialSummary: String,
+    onConfirm: (summary: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var summary by remember { mutableStateOf(initialSummary) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.chats_create_task)) },
+        text = {
+            OutlinedTextField(
+                value = summary,
+                onValueChange = { summary = it },
+                label = { Text(stringResource(R.string.chats_create_task_summary)) },
+                singleLine = false,
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(summary.trim()) },
+                enabled = summary.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.chats_create_task_confirm))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.chats_create_task_cancel))
+            }
+        },
+    )
 }
 
 @Composable

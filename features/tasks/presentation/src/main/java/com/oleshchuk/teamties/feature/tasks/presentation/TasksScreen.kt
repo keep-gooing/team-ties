@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,13 +15,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,6 +51,9 @@ import com.oleshchuk.teamties.feature.tasks.presentation.TasksViewModel.State
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
+/** Target statuses offered by the status-change menu. */
+private val TargetStatuses = listOf("To Do", "In Progress", "Done")
+
 fun ScreenScope.tasksScreen() {
     val viewModel: TasksViewModel = viewModel()
     toolbar {
@@ -55,7 +66,10 @@ fun ScreenScope.tasksScreen() {
             enablePullToRefresh = true,
             container = container,
         ) { state ->
-            TasksContent(state = state)
+            TasksContent(
+                state = state,
+                onAction = viewModel::executeAction,
+            )
         }
     }
 }
@@ -63,9 +77,10 @@ fun ScreenScope.tasksScreen() {
 @Composable
 internal fun BoxScope.TasksContent(
     state: State,
+    onAction: (TasksAction) -> Unit = {},
 ) {
     if (state.tasks.isNotEmpty()) {
-        TasksList(tasks = state.tasks)
+        TasksList(tasks = state.tasks, onAction = onAction)
     } else {
         EmptyTasks()
     }
@@ -74,6 +89,7 @@ internal fun BoxScope.TasksContent(
 @Composable
 private fun TasksList(
     tasks: ImmutableList<Task>,
+    onAction: (TasksAction) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -85,6 +101,7 @@ private fun TasksList(
             TaskItem(
                 task = task,
                 modifier = Modifier.animateItem(),
+                onChangeStatus = { status -> onAction(TasksAction.ChangeStatus(task.key, status)) },
             )
         }
     }
@@ -93,6 +110,7 @@ private fun TasksList(
 @Composable
 private fun TaskItem(
     task: Task,
+    onChangeStatus: (String) -> Unit,
     modifier: Modifier,
 ) {
     Column(
@@ -115,10 +133,9 @@ private fun TaskItem(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
-            StatusChip(
-                status = task.status,
-                modifier = Modifier.weight(1f, fill = false),
-            )
+            StatusChip(status = task.status)
+            Spacer(Modifier.weight(1f))
+            StatusMenu(onChangeStatus = onChangeStatus)
         }
         Text(
             text = task.title,
@@ -131,6 +148,36 @@ private fun TaskItem(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.outline,
         )
+    }
+}
+
+@Composable
+private fun StatusMenu(
+    onChangeStatus: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                imageVector = Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.tasks_change_status),
+                tint = MaterialTheme.colorScheme.outline,
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            TargetStatuses.forEach { status ->
+                DropdownMenuItem(
+                    text = { Text(status) },
+                    onClick = {
+                        onChangeStatus(status)
+                        expanded = false
+                    },
+                )
+            }
+        }
     }
 }
 

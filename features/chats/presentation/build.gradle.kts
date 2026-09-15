@@ -16,6 +16,8 @@ setupScreenshotTests()
 
 dependencies {
     api(projects.features.chats.domain)
+    // Create-task-from-chat action reuses the tasks domain use case.
+    implementation(projects.features.tasks.domain)
     implementation(projects.core.essentials)
     implementation(projects.core.theme)
     implementation(projects.core.presentation)

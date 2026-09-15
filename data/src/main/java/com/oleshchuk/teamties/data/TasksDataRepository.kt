@@ -12,4 +12,14 @@ interface TasksDataRepository {
      */
     suspend fun getMyTasks(): List<DataTask>
 
+    /**
+     * Creates a task linked to [roomId] and returns it.
+     */
+    suspend fun createTask(roomId: String, summary: String, description: String?): DataTask
+
+    /**
+     * Changes the status of [taskKey] to [targetStatus] and returns the updated task.
+     */
+    suspend fun transitionTask(taskKey: String, targetStatus: String): DataTask
+
 }

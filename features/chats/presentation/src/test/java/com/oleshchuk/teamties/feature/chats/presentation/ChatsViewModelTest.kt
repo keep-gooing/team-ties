@@ -10,6 +10,7 @@ import com.oleshchuk.teamties.core.presentation.test.AbstractViewModelTest
 import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import io.mockk.awaits
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -32,6 +33,12 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
     @RelaxedMockK
     private lateinit var deleteChatUseCase: DeleteChatUseCase
 
+    @RelaxedMockK
+    private lateinit var createTaskUseCase: CreateTaskUseCase
+
+    @RelaxedMockK
+    private lateinit var router: ChatsRouter
+
     private val chatsFlow = MutableStateFlow<Container<List<Chat>>>(successContainer(emptyList()))
 
     override fun createViewModel(): ChatsViewModel {
@@ -39,6 +46,8 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         return ChatsViewModel(
             getChatsUseCase,
             deleteChatUseCase,
+            createTaskUseCase,
+            router,
         )
     }
 

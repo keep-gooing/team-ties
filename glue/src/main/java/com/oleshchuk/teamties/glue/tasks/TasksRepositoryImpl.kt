@@ -28,4 +28,18 @@ internal class TasksRepositoryImpl @Inject constructor(
         return subject.listen()
     }
 
+    override suspend fun createTask(roomId: String, summary: String, description: String?): Task {
+        val task = dataRepository.createTask(roomId, summary, description).toDomainTask()
+        // Prepend to the cached list so the new task shows up immediately.
+        subject.updateIfSuccess { tasks -> listOf(task) + tasks.filterNot { it.key == task.key } }
+        return task
+    }
+
+    override suspend fun changeStatus(taskKey: String, targetStatus: String): Task {
+        val updated = dataRepository.transitionTask(taskKey, targetStatus).toDomainTask()
+        // Reflect the new status in the cached list.
+        subject.updateIfSuccess { tasks -> tasks.map { if (it.key == updated.key) updated else it } }
+        return updated
+    }
+
 }

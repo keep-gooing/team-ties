@@ -11,4 +11,14 @@ interface TasksRepository {
      */
     fun getMyTasks(): ListContainerFlow<Task>
 
+    /**
+     * Create a new task from a chat message, linked to [roomId].
+     */
+    suspend fun createTask(roomId: String, summary: String, description: String? = null): Task
+
+    /**
+     * Change the status of the task identified by [taskKey] to [targetStatus].
+     */
+    suspend fun changeStatus(taskKey: String, targetStatus: String): Task
+
 }
