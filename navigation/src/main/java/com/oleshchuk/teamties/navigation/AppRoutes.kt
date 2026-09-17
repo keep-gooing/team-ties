@@ -22,3 +22,9 @@ data object ChatsRoute : Route
 
 @Serializable
 data object TasksRoute : Route
+
+@Serializable
+data object DirectoryRoute : Route
+
+@Serializable
+data class EmployeeRoute(val employeeId: String) : Route

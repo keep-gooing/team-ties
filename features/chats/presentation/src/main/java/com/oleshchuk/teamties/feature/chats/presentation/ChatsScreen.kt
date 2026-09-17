@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -68,6 +69,10 @@ fun ScreenScope.chatsScreen() {
         action {
             icon = Icons.Default.Checklist
             onClick = { viewModel.executeAction(ChatsAction.OpenTasks) }
+        }
+        action {
+            icon = Icons.Default.People
+            onClick = { viewModel.executeAction(ChatsAction.OpenDirectory) }
         }
     }
     content {

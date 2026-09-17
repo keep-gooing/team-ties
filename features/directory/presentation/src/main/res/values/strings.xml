@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="directory_title">Directory</string>
+    <string name="directory_search_hint">Search by name or department</string>
+    <string name="directory_empty_message">No employees found.</string>
+    <string name="directory_open_action">Open directory</string>
+    <string name="directory_role_department">%1$s · %2$s</string>
+    <string name="directory_email">Email</string>
+    <string name="directory_matrix_id">Matrix ID</string>
+    <string name="directory_start_chat">Start chat</string>
+</resources>

@@ -18,6 +18,11 @@ sealed class ChatsAction {
     data object OpenTasks : ChatsAction()
 
     /**
+     * Open the employee directory.
+     */
+    data object OpenDirectory : ChatsAction()
+
+    /**
      * Create a Jira task from a chat, linked to the chat's room.
      */
     data class CreateTask(val roomId: String, val summary: String) : ChatsAction()

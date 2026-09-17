@@ -7,4 +7,9 @@ interface ChatsRouter {
      * Navigate to the "My Tasks" screen (Jira tasks).
      */
     fun launchTasks()
+
+    /**
+     * Navigate to the employee directory.
+     */
+    fun launchDirectory()
 }
