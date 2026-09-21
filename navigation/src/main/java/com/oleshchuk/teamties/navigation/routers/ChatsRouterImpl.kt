@@ -2,6 +2,7 @@
 package com.oleshchuk.teamties.navigation.routers
 
 import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
+import com.oleshchuk.teamties.navigation.CalendarRoute
 import com.oleshchuk.teamties.navigation.DirectoryRoute
 import com.oleshchuk.teamties.navigation.TasksRoute
 import com.oleshchuk.teamties.navigation.base.AppRouter
@@ -21,6 +22,10 @@ class ChatsRouterImpl @Inject constructor(
 
     override fun launchDirectory() {
         appRouter.launch(DirectoryRoute)
+    }
+
+    override fun launchCalendar() {
+        appRouter.launch(CalendarRoute)
     }
 
 }

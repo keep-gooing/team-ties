@@ -28,3 +28,6 @@ data object DirectoryRoute : Route
 
 @Serializable
 data class EmployeeRoute(val employeeId: String) : Route
+
+@Serializable
+data object CalendarRoute : Route

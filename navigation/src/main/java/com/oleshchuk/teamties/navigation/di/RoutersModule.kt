@@ -16,6 +16,8 @@ import com.oleshchuk.teamties.feature.tasks.presentation.TasksRouter
 import com.oleshchuk.teamties.navigation.routers.TasksRouterImpl
 import com.oleshchuk.teamties.feature.directory.presentation.DirectoryRouter
 import com.oleshchuk.teamties.navigation.routers.DirectoryRouterImpl
+import com.oleshchuk.teamties.feature.calendar.presentation.CalendarRouter
+import com.oleshchuk.teamties.navigation.routers.CalendarRouterImpl
 
 @Module
 @InstallIn(ViewModelComponent::class)
@@ -29,6 +31,9 @@ interface RoutersModule {
 
     @Binds
     fun bindDirectoryRouter(impl: DirectoryRouterImpl): DirectoryRouter
+
+    @Binds
+    fun bindCalendarRouter(impl: CalendarRouterImpl): CalendarRouter
 
     @Binds
     fun bindSignUpRouter(impl: SignUpRouterImpl): SignUpRouter

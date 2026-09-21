@@ -39,6 +39,7 @@ class ChatsViewModel @Inject constructor(
         is ChatsAction.DeleteChat -> deleteChat(chatId = action.chatId)
         is ChatsAction.OpenTasks -> router.launchTasks()
         is ChatsAction.OpenDirectory -> router.launchDirectory()
+        is ChatsAction.OpenCalendar -> router.launchCalendar()
         is ChatsAction.CreateTask -> createTask(action.roomId, action.summary)
     }
 

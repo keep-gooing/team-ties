@@ -12,4 +12,9 @@ interface ChatsRouter {
      * Navigate to the employee directory.
      */
     fun launchDirectory()
+
+    /**
+     * Navigate to the calendar.
+     */
+    fun launchCalendar()
 }

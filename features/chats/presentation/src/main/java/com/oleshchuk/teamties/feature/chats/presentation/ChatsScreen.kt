@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
@@ -73,6 +74,10 @@ fun ScreenScope.chatsScreen() {
         action {
             icon = Icons.Default.People
             onClick = { viewModel.executeAction(ChatsAction.OpenDirectory) }
+        }
+        action {
+            icon = Icons.Default.CalendarMonth
+            onClick = { viewModel.executeAction(ChatsAction.OpenCalendar) }
         }
     }
     content {
