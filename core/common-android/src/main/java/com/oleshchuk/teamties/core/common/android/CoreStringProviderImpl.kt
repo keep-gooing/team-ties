@@ -17,6 +17,7 @@ class CoreStringProviderImpl @Inject constructor(
 
     override val connectionErrorMessage = context.getString(R.string.common_connection_error_message)
     override val unknownErrorMessage = context.getString(R.string.common_unknown_error_message)
+    override val localServiceUnavailableMessage: String = context.getString(R.string.common_local_service_unavailable)
     override val invalidBackendResponseErrorMessage = context.getString(R.string.common_invalid_response_from_the_remote_server)
     override val tooManyRequests: String = context.getString(R.string.common_too_many_requests)
     override val deleteAction: String = context.getString(R.string.common_delete)

@@ -4,6 +4,7 @@ import android.app.Application
 import com.oleshchuk.teamties.core.common.android.logger.AndroidLogger
 import com.oleshchuk.teamties.core.common.android.logger.EmptyLogTree
 import com.oleshchuk.teamties.core.common.android.logger.addIgnoredClasses
+import com.oleshchuk.teamties.core.common.android.utils.StorageMonitor
 import com.oleshchuk.teamties.core.essentials.AppBuildConfig
 import com.oleshchuk.teamties.core.essentials.datetime.DateTimeProvider
 import com.oleshchuk.teamties.core.essentials.exceptions.mapper.ExceptionToMessageMapper
@@ -31,6 +32,9 @@ abstract class AbstractApplication : Application() {
     @Inject
     lateinit var appBuildConfig: AppBuildConfig
 
+    @Inject
+    lateinit var storageMonitor: StorageMonitor
+
     override fun onCreate() {
         super.onCreate()
         // Setup all singletons that are accessible via companion objects
@@ -48,6 +52,8 @@ abstract class AbstractApplication : Application() {
         Logger.set(logger)
         ExceptionToMessageMapper.set(exceptionToMessageMapper)
         DateTimeProvider.set(dateTimeProvider)
+
+        storageMonitor.checkStorage(this)
     }
 
 }

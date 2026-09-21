@@ -9,6 +9,7 @@ import com.oleshchuk.teamties.core.essentials.entities.ServerCode
 interface CoreStringProvider : StringProvider {
     val connectionErrorMessage: String
     val unknownErrorMessage: String
+    val localServiceUnavailableMessage: String
     val invalidBackendResponseErrorMessage: String
     val tooManyRequests: String
     val deleteAction: String
