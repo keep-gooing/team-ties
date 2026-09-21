@@ -28,6 +28,11 @@ sealed class ChatsAction {
     data object OpenCalendar : ChatsAction()
 
     /**
+     * Open cross-cutting search.
+     */
+    data object OpenSearch : ChatsAction()
+
+    /**
      * Create a Jira task from a chat, linked to the chat's room.
      */
     data class CreateTask(val roomId: String, val summary: String) : ChatsAction()

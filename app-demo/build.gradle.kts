@@ -19,6 +19,7 @@ dependencies {
     implementation(projects.features.tasks.demo)
     implementation(projects.features.directory.demo)
     implementation(projects.features.calendar.demo)
+    implementation(projects.features.search.demo)
     implementation(projects.features.init.demo)
     implementation(projects.features.signIn.demo)
     implementation(projects.features.signUp.demo)

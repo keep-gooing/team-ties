@@ -11,6 +11,7 @@ import com.oleshchuk.teamties.feature.tasks.presentation.tasksScreen
 import com.oleshchuk.teamties.feature.directory.presentation.directoryScreen
 import com.oleshchuk.teamties.feature.directory.presentation.employeeScreen
 import com.oleshchuk.teamties.feature.calendar.presentation.calendarScreen
+import com.oleshchuk.teamties.feature.search.presentation.searchScreen
 
 fun ExtendedNavGraphBuilder.buildAppNavGraph() {
     composable<ChatsRoute> { chatsScreen() }
@@ -18,6 +19,7 @@ fun ExtendedNavGraphBuilder.buildAppNavGraph() {
     composable<DirectoryRoute> { directoryScreen() }
     composable<EmployeeRoute> { route -> employeeScreen(route.employeeId) }
     composable<CalendarRoute> { calendarScreen() }
+    composable<SearchRoute> { searchScreen() }
     composable<SignUpRoute> { signUpScreen() }
     composable<InitRoute> { initScreen() }
     composable<SignInRoute> { signInScreen() }

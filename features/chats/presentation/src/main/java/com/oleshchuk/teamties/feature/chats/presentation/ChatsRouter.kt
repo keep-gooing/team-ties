@@ -17,4 +17,9 @@ interface ChatsRouter {
      * Navigate to the calendar.
      */
     fun launchCalendar()
+
+    /**
+     * Navigate to cross-cutting search.
+     */
+    fun launchSearch()
 }

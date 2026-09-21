@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +68,10 @@ fun ScreenScope.chatsScreen() {
     val viewModel: ChatsViewModel = viewModel()
     toolbar {
         titleRes = R.string.chats_title
+        action {
+            icon = Icons.Default.Search
+            onClick = { viewModel.executeAction(ChatsAction.OpenSearch) }
+        }
         action {
             icon = Icons.Default.Checklist
             onClick = { viewModel.executeAction(ChatsAction.OpenTasks) }

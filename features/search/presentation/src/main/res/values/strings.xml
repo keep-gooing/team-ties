@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Search</string>
+    <string name="search_hint">Search tasks and messages</string>
+    <string name="search_empty_message">No results found.</string>
+    <string name="search_prompt">Type to search tasks and messages.</string>
+    <string name="search_open_action">Search</string>
+    <string name="search_group_tasks">Tasks</string>
+    <string name="search_group_messages">Messages</string>
+</resources>
