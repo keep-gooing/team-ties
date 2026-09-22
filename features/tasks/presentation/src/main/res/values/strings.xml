@@ -5,4 +5,5 @@
     <string name="tasks_unassigned">Unassigned</string>
     <string name="tasks_open_action">Open tasks</string>
     <string name="tasks_change_status">Change status</string>
+    <string name="tasks_error_unavailable">Failed to load tasks. Please try again later.</string>
 </resources>

@@ -12,6 +12,10 @@ android {
 dependencies {
     api(projects.core.essentials)
     implementation(projects.core.data)
+    implementation(projects.features.tasks.domain)
+    implementation(projects.features.directory.domain)
+    implementation(projects.features.calendar.domain)
+    implementation(projects.features.search.domain)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -24,4 +28,6 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.coroutines.test)
 }

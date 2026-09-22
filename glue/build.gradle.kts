@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.features.signIn.presentation)
     implementation(projects.features.init.presentation)
     implementation(projects.data)
+    implementation(projects.core.commonAndroid)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

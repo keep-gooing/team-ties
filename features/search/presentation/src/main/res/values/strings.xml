@@ -7,4 +7,5 @@
     <string name="search_open_action">Search</string>
     <string name="search_group_tasks">Tasks</string>
     <string name="search_group_messages">Messages</string>
+    <string name="search_error_unavailable">Search is currently unavailable. Please try again later.</string>
 </resources>

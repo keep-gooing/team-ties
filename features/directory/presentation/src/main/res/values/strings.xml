@@ -8,4 +8,5 @@
     <string name="directory_email">Email</string>
     <string name="directory_matrix_id">Matrix ID</string>
     <string name="directory_start_chat">Start chat</string>
+    <string name="directory_error_unavailable">Failed to load directory. Please try again later.</string>
 </resources>
