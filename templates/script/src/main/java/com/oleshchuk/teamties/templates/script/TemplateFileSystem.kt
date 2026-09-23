@@ -16,10 +16,8 @@ interface TemplateFileSystem : AutoCloseable {
     companion object {
         fun create(codeLocation: URL): TemplateFileSystem {
             return if (codeLocation.file.endsWith(".jar")) {
-                // execution from Terminal
                 JarTemplateFileSystem(codeLocation)
             } else {
-                // execution from Android Studio
                 IdeBuildTemplateFileSystem(codeLocation)
             }
         }

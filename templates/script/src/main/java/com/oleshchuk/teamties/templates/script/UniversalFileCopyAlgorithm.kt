@@ -9,9 +9,6 @@ import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.name
 import kotlin.io.path.relativeTo
 
-/**
- * This function can copy files across different File Systems.
- */
 fun universalCopyFiles(
     sourcePath: Path,
     targetPath: Path,

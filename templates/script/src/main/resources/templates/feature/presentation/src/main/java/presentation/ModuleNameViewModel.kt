@@ -23,9 +23,7 @@ class %MODULE_NAME%ViewModel @Inject constructor(
     val stateFlow: StateFlow<Container<State>> = reducer.stateFlow
 
     fun increment() = launch {
-        // example of updating data in domain:
         save%MODULE_NAME%UseCase("Random Title: ${UUID.randomUUID().toString()}")
-        // example of local state update:
         delay(1000)
         reducer.updateState { oldState ->
             oldState.copy(counter = oldState.counter + 1)

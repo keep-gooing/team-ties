@@ -34,7 +34,6 @@ private fun parseArgs(args: Array<String>): InputArgs {
         )
     }
 
-    // Validate outputModuleName
     val moduleNameRegex = Regex("^:[a-zA-Z]+[a-zA-Z-:]*$")
     if (!moduleNameRegex.matches(outputModuleName)) {
         throw IllegalArgumentException(
@@ -42,7 +41,6 @@ private fun parseArgs(args: Array<String>): InputArgs {
         )
     }
 
-    // Validate outputModulePackage
     val packageRegex = Regex("^[a-zA-Z][a-zA-Z0-9]*(\\.[a-zA-Z0-9]+)*$")
     if (!packageRegex.matches(outputModulePackage)) {
         throw IllegalArgumentException(
@@ -57,4 +55,3 @@ private fun parseArgs(args: Array<String>): InputArgs {
         dependencies = dependencies,
     )
 }
-
