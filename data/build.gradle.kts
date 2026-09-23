@@ -12,6 +12,7 @@ android {
 dependencies {
     api(projects.core.essentials)
     implementation(projects.core.data)
+    implementation(projects.features.chats.domain)
     implementation(projects.features.tasks.domain)
     implementation(projects.features.directory.domain)
     implementation(projects.features.calendar.domain)

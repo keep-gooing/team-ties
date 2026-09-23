@@ -8,6 +8,7 @@ import com.oleshchuk.teamties.core.presentation.WithMviState
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
+import com.oleshchuk.teamties.feature.chats.domain.RefreshChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,6 +23,7 @@ class ChatsViewModel @Inject constructor(
     getChatsUseCase: GetChatsUseCase,
     private val deleteChatUseCase: DeleteChatUseCase,
     private val createTaskUseCase: CreateTaskUseCase,
+    private val refreshChatsUseCase: RefreshChatsUseCase,
     private val router: ChatsRouter,
 ) : AbstractViewModel(),
     WithMviState<ChatsViewModel.State> {
@@ -37,11 +39,29 @@ class ChatsViewModel @Inject constructor(
 
     fun executeAction(action: ChatsAction) = when (action) {
         is ChatsAction.DeleteChat -> deleteChat(chatId = action.chatId)
+        is ChatsAction.OpenChat -> router.openChat(action.chatId.value, action.title)
+        is ChatsAction.CreateChat -> router.launchDirectory()
         is ChatsAction.OpenTasks -> router.launchTasks()
         is ChatsAction.OpenDirectory -> router.launchDirectory()
         is ChatsAction.OpenCalendar -> router.launchCalendar()
         is ChatsAction.OpenSearch -> router.launchSearch()
         is ChatsAction.CreateTask -> createTask(action.roomId, action.summary)
+    }
+
+    /**
+     * Re-reads the chats so the list shows the latest message of every chat
+     * without having to open it. Called whenever the list comes back on screen
+     * (for example after leaving a conversation).
+     *
+     * Failures are ignored on purpose: the already displayed list is more
+     * useful here than an error screen replacing it.
+     */
+    fun refresh() = launch {
+        try {
+            refreshChatsUseCase()
+        } catch (_: Exception) {
+            // keep showing the previously loaded chats
+        }
     }
 
     private fun createTask(roomId: String, summary: String) = launch {

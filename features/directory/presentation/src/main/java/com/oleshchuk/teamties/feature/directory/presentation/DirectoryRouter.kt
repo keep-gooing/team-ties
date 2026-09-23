@@ -10,7 +10,7 @@ interface DirectoryRouter {
     fun openEmployee(employeeId: String)
 
     /**
-     * Start (or open) a chat with the employee identified by [matrixUserId].
+     * Open the conversation [chatId], showing [title] in the toolbar.
      */
-    fun startChat(matrixUserId: String)
+    fun openChat(chatId: String, title: String)
 }

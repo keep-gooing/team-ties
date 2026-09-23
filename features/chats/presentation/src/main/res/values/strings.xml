@@ -11,4 +11,8 @@
     <string name="chats_create_task_summary">Task summary</string>
     <string name="chats_create_task_confirm">Create</string>
     <string name="chats_create_task_cancel">Cancel</string>
+    <string name="chats_message_hint">Message</string>
+    <string name="chats_send">Send</string>
+    <string name="chats_conversation_empty">No messages yet. Say hello!</string>
+    <string name="chats_error_unavailable">Cannot reach the Matrix server (10.0.2.2:8008). Please make sure Synapse is running on your host machine.</string>
 </resources>

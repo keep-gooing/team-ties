@@ -1,7 +1,7 @@
 package com.oleshchuk.teamties.navigation.routers
 
 import com.oleshchuk.teamties.feature.directory.presentation.DirectoryRouter
-import com.oleshchuk.teamties.navigation.ChatsRoute
+import com.oleshchuk.teamties.navigation.ChatRoute
 import com.oleshchuk.teamties.navigation.EmployeeRoute
 import com.oleshchuk.teamties.navigation.base.AppRouter
 import javax.inject.Inject
@@ -18,11 +18,8 @@ class DirectoryRouterImpl @Inject constructor(
         appRouter.launch(EmployeeRoute(employeeId))
     }
 
-    override fun startChat(matrixUserId: String) {
-        // The existing chats feature uses demo data and has no room-creation API
-        // yet, so we navigate to the chats list. Wiring this to a real Matrix
-        // create/open-room call is a follow-up once chats are backed by Matrix.
-        appRouter.launch(ChatsRoute)
+    override fun openChat(chatId: String, title: String) {
+        appRouter.launch(ChatRoute(chatId, title))
     }
 
 }

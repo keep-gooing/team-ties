@@ -44,7 +44,7 @@ fun ScreenScope.employeeScreen(employeeId: String) {
         ) { employee ->
             EmployeeCard(
                 employee = employee,
-                onStartChat = { viewModel.startChat(employee.matrixUserId) },
+                onStartChat = { viewModel.startChat(employee.matrixUserId, employee.name) },
             )
         }
     }

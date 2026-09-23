@@ -13,6 +13,16 @@ sealed class ChatsAction {
     data class DeleteChat(val chatId: Id) : ChatsAction()
 
     /**
+     * Open the conversation with the specified [chatId].
+     */
+    data class OpenChat(val chatId: Id, val title: String) : ChatsAction()
+
+    /**
+     * Open the directory to pick somebody to start a new chat with.
+     */
+    data object CreateChat : ChatsAction()
+
+    /**
      * Open the "My Tasks" screen.
      */
     data object OpenTasks : ChatsAction()

@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.feature.chats.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -32,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,6 +88,9 @@ fun ScreenScope.chatsScreen() {
         }
     }
     content {
+        // Re-entering the list (e.g. coming back from a conversation) refreshes
+        // it, so every row shows its latest message without opening the chat.
+        LaunchedEffect(Unit) { viewModel.refresh() }
         val container: Container<State> by viewModel.stateFlow.collectAsState()
         ContainerView(
             modifier = Modifier.fillMaxSize(),
@@ -108,17 +113,19 @@ internal fun BoxScope.ChatsContent(
     if (state.chats.isNotEmpty()) {
         ChatsList(
             chats = state.chats,
+            onOpenChat = { chatId, title -> onAction(ChatsAction.OpenChat(chatId, title)) },
             onDeleteChat = { onAction(ChatsAction.DeleteChat(it)) },
             onCreateTask = { roomId, summary -> onAction(ChatsAction.CreateTask(roomId, summary)) },
         )
     } else {
-        EmptyChats()
+        EmptyChats(onCreateChat = { onAction(ChatsAction.CreateChat) })
     }
 }
 
 @Composable
 private fun ChatsList(
     chats: ImmutableList<UiChat>,
+    onOpenChat: (chatId: Id, title: String) -> Unit,
     onDeleteChat: (chatId: Id) -> Unit,
     onCreateTask: (roomId: String, summary: String) -> Unit,
 ) {
@@ -132,6 +139,7 @@ private fun ChatsList(
             ChatItem(
                 chat = chat,
                 modifier = Modifier.animateItem(),
+                onOpenChat = { onOpenChat(chat.id, chat.title) },
                 onDeleteChat = { onDeleteChat(chat.id) },
                 onCreateTask = { summary -> onCreateTask(chat.id.value, summary) },
             )
@@ -142,6 +150,7 @@ private fun ChatsList(
 @Composable
 private fun ChatItem(
     chat: UiChat,
+    onOpenChat: () -> Unit,
     onDeleteChat: () -> Unit,
     onCreateTask: (summary: String) -> Unit,
     modifier: Modifier,
@@ -162,6 +171,7 @@ private fun ChatItem(
             .fillMaxWidth()
             .unreadMessagesBackground(chat.hasUnreadMessages)
             .enabledAlpha(chat.isEnabled)
+            .clickable(enabled = chat.isEnabled, onClick = onOpenChat)
             .padding(
                 top = Dimens.ExtraSmallPadding,
                 bottom = Dimens.ExtraSmallPadding,
@@ -269,7 +279,7 @@ private fun CreateTaskDialog(
 }
 
 @Composable
-private fun BoxScope.EmptyChats() {
+private fun BoxScope.EmptyChats(onCreateChat: () -> Unit) {
     Column(
         modifier = Modifier
             .padding(Dimens.MediumPadding)
@@ -288,7 +298,7 @@ private fun BoxScope.EmptyChats() {
             textAlign = TextAlign.Center,
         )
         Button(
-            onClick = { /* TODO */ },
+            onClick = onCreateChat,
         ) {
             Text(text = stringResource(R.string.chats_create_chat))
         }

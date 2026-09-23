@@ -9,6 +9,7 @@ import com.oleshchuk.teamties.core.essentials.entities.ImageSource
 import com.oleshchuk.teamties.core.presentation.test.AbstractViewModelTest
 import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
+import com.oleshchuk.teamties.feature.chats.domain.RefreshChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import io.mockk.awaits
@@ -37,6 +38,9 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
     private lateinit var createTaskUseCase: CreateTaskUseCase
 
     @RelaxedMockK
+    private lateinit var refreshChatsUseCase: RefreshChatsUseCase
+
+    @RelaxedMockK
     private lateinit var router: ChatsRouter
 
     private val chatsFlow = MutableStateFlow<Container<List<Chat>>>(successContainer(emptyList()))
@@ -47,6 +51,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
             getChatsUseCase,
             deleteChatUseCase,
             createTaskUseCase,
+            refreshChatsUseCase,
             router,
         )
     }

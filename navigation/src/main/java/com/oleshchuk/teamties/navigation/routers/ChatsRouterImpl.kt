@@ -3,6 +3,7 @@ package com.oleshchuk.teamties.navigation.routers
 
 import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
 import com.oleshchuk.teamties.navigation.CalendarRoute
+import com.oleshchuk.teamties.navigation.ChatRoute
 import com.oleshchuk.teamties.navigation.DirectoryRoute
 import com.oleshchuk.teamties.navigation.SearchRoute
 import com.oleshchuk.teamties.navigation.TasksRoute
@@ -15,6 +16,10 @@ class ChatsRouterImpl @Inject constructor(
 
     override fun navigateUp() {
         appRouter.goBack()
+    }
+
+    override fun openChat(chatId: String, title: String) {
+        appRouter.launch(ChatRoute(chatId, title))
     }
 
     override fun launchTasks() {

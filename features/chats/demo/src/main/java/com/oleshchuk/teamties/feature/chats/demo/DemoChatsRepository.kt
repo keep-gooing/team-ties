@@ -59,4 +59,21 @@ internal class DemoChatsRepository @Inject constructor() : ChatsRepository {
             .unwrap()
             .first { it.id == chatId }
     }
+
+    override suspend fun refreshChats() {
+        // Demo data lives in memory and is always up to date.
+    }
+
+    override suspend fun startDirectChat(matrixUserId: String): Id {
+        delay(500)
+        val newChat = Chat.Default(
+            id = Id(matrixUserId),
+            title = matrixUserId.removePrefix("@").substringBefore(':'),
+            lastMessage = null,
+        )
+        subject.updateIfSuccess { chats ->
+            if (chats.any { it.id == newChat.id }) chats else chats + newChat
+        }
+        return newChat.id
+    }
 }

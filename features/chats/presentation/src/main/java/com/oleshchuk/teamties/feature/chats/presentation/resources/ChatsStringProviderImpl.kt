@@ -12,6 +12,9 @@ class ChatsStringProviderImpl @Inject constructor(
 ): ChatsStringProvider {
     override val confirmDeleteDialogTitle: String = context.getString(R.string.chats_chat_removal)
 
+    override val chatsUnavailableErrorMessage: String =
+        context.getString(R.string.chats_error_unavailable)
+
     override fun confirmDeleteDialogMessage(chat: Chat): String {
         return context.getString(R.string.chats_confirm_delete_message, chat.title)
     }

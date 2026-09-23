@@ -14,6 +14,8 @@ setupCompose()
 
 dependencies {
     api(projects.features.directory.domain)
+    // "Start chat" opens a real Matrix room via the chats domain use case.
+    implementation(projects.features.chats.domain)
     implementation(projects.core.essentials)
     implementation(projects.core.theme)
     implementation(projects.core.presentation)

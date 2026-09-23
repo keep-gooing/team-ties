@@ -21,6 +21,9 @@ data object CongratsRoute : Route
 data object ChatsRoute : Route
 
 @Serializable
+data class ChatRoute(val chatId: String, val title: String) : Route
+
+@Serializable
 data object TasksRoute : Route
 
 @Serializable
