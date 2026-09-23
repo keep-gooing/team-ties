@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # Phase 0 — register the test accounts on the running Synapse homeserver.
 #
-# Creates 3 users (all password: password123):
+# Creates 5 users (all password: password123):
 #   @alice:localhost     — regular test user
 #   @bob:localhost       — second test user (to chat with alice)
+#   @carol:localhost     — third test user
+#   @david:localhost     — fourth test user
 #   @collabbot:localhost — service account used later by the Matrix bot
+#
+# alice/bob/carol/david mirror the employee directory served by the
+# integration service (directory.sample.json), so every person listed there
+# can actually be messaged.
 #
 # Requires the container to be running (docker compose up -d).
 # Re-running for an existing user is harmless (Synapse reports it already exists).
@@ -23,6 +29,8 @@ register() {
 
 register alice     password123 --no-admin
 register bob       password123 --no-admin
+register carol     password123 --no-admin
+register david     password123 --no-admin
 register collabbot password123 --admin
 
 echo "==> Test accounts ready (password for all: password123)."
