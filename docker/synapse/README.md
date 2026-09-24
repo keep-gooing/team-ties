@@ -1,4 +1,4 @@
-# Local Synapse (Matrix homeserver) — Phase 0
+# Local Synapse (Matrix homeserver)
 
 A self-hosted [Synapse](https://github.com/element-hq/synapse) homeserver for local
 development of the **corporate-interaction-system** project. The messenger app talks

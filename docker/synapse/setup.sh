@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Phase 0 — prepare the local Synapse homeserver.
-#
-# 1. Generates homeserver.yaml + signing keys on first run (idempotent).
-# 2. Enables open registration so the messenger sign-up flow works in tests.
-#
-# Usage:  ./setup.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,12 +11,10 @@ else
   echo "==> Config already exists, skipping generate."
 fi
 
-# Enable registration for testing (idempotent — only append once).
 if ! grep -q "^enable_registration:" "$CONFIG"; then
   echo "==> Enabling open registration for testing…"
   cat >> "$CONFIG" <<'YAML'
 
-# --- Added by docker/synapse/setup.sh (Phase 0, test only) ---
 enable_registration: true
 enable_registration_without_verification: true
 YAML
