@@ -8,10 +8,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-/**
- * Map the [originCall] of type `R` into a new [Call]
- * of type `Container.Completed<R>`.
- */
 internal class ContainerCall<R : Any>(
     private val originCall: Call<R?>,
     private val params: ContainerCallAdapter.Params,

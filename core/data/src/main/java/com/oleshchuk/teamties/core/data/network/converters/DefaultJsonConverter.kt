@@ -6,10 +6,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 
-/**
- * Create a default JSON serializer for converting DTO (data transfer
- * object) objects into JSON-messages and vise-versa.
- */
 internal fun createDefaultJson(
     isDebug: Boolean,
 ): Json {

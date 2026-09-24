@@ -7,34 +7,12 @@ import com.oleshchuk.teamties.core.presentation.base.getMixinState
 import kotlinx.coroutines.CompletableDeferred
 import javax.inject.Inject
 
-/**
- * A mixin that provides commonly used dependencies required by almost all view-models.
- */
 interface WithCommonDependencies : ViewModelMixin {
 
-    /**
-     * Get an exception handler instance from Hilt dependency graph.
-     */
     val exceptionHandler: ExceptionHandler get() = getMixinState().exceptionHandler
 
-    /**
-     * Get a default logger instance from Hilt dependency graph.
-     */
     val logger: Logger get() = getMixinState().logger
 
-    /**
-     * Await for all dependencies. This method ensures that dependencies
-     * are initialized and ready to use. Usage example:
-     *
-     * ```
-     * awaitDependencies()
-     * // now all dependencies are 100% available
-     * logger.log("hello)
-     * ```
-     *
-     * Usually you don't need to use this method. It is only required in some corner
-     * cases where there is uncertainty about initialization order.
-     */
     suspend fun awaitDependencies() = with(getAwaitDependenciesState()) {
         completableDeferred.await()
     }

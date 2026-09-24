@@ -4,10 +4,6 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
 
-/**
- * Add Authorization header to each HTTP-request if the user
- * is logged-in (auth token exists in the [tokenProvider]).
- */
 internal class AuthInterceptor @Inject constructor(
     private val tokenProvider: AuthTokenProvider,
 ) : Interceptor {
@@ -30,9 +26,6 @@ internal class AuthInterceptor @Inject constructor(
 
 interface AuthTokenProvider {
 
-    /**
-     * Get the current auth token (if it exists) or return `null` otherwise.
-     */
     fun provideToken(): String?
 
 }

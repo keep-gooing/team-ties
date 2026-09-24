@@ -13,11 +13,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 
-/**
- * Re-emit the first item within the [periodMillis] immediately, and
- * then emit the most actual subsequent item only when [periodMillis] timeout
- * expires.
- */
 fun <T> Flow<T>.throttle(
     periodMillis: Long,
 ): Flow<T> {

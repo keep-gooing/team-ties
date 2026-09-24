@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_connection_error_message">Помилка з\'єднання. Перевірте налаштування інтернету.</string>
+    <string name="common_backend_error_message">Помилка сервера (код %1$d): %2$s</string>
+    <string name="common_backend_server_error_message">Помилка сервера (код сервера %1$s, HTTP-код %2$d): %3$s</string>
+    <string name="common_unknown_error_message">Невідома помилка! Спробуйте пізніше.</string>
+    <string name="common_local_service_unavailable">Локальний сервіс (10.0.2.2) недоступний. Переконайтеся, що бекенд запущено на хост-машині.</string>
+    <string name="common_ok">OK</string>
+    <string name="common_error">Помилка!</string>
+    <string name="common_invalid_response_from_the_remote_server">Некоректна відповідь віддаленого сервера.</string>
+    <string name="common_too_many_requests">Забагато запитів. Спробуйте пізніше.</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_cancel">Скасувати</string>
+</resources>

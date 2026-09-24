@@ -1,27 +1,11 @@
 package com.oleshchuk.teamties.core.essentials.logger
 
-/**
- * Universal logger accessible from any location in the code.
- */
 interface Logger {
 
-    /**
-     * Log a debug [message].
-     */
     fun d(message: String)
 
-    /**
-     * Log an [exception] with optional [message].
-     */
     fun e(exception: Exception, message: String = "Error!")
 
-    /**
-     * A companion object that allows to access a [Logger] instance directly:
-     *
-     * ```
-     * Logger.d("test")
-     * ```
-     */
     companion object : Logger {
 
         private var instance: Logger = DefaultLogger

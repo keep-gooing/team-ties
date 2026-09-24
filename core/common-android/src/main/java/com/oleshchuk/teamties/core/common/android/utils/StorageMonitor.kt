@@ -5,17 +5,11 @@ import com.oleshchuk.teamties.core.essentials.logger.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Utility for monitoring available disk space.
- */
 @Singleton
 class StorageMonitor @Inject constructor(
     private val logger: Logger
 ) {
 
-    /**
-     * Check available space and log a warning if it's below the threshold.
-     */
     fun checkStorage(context: Context) {
         val usableSpace = context.filesDir.usableSpace
         val usableSpaceMb = usableSpace / (1024 * 1024)

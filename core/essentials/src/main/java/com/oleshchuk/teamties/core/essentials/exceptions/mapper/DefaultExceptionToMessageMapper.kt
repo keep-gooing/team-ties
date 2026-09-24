@@ -10,14 +10,9 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.inject.Inject
 
-/**
- * Default implementation of [ExceptionToMessageMapper] that gets localized
- * messages by using [StringProviderStore]. A localized message is extracted
- * from the exception itself, if it implements [WithLocalizedMessage] marker
- * interface. Otherwise, a default 'Unknown error' message is returned.
- */
 class DefaultExceptionToMessageMapper @Inject constructor(
     private val stringProviderStore: StringProviderStore,
+    private val localizers: Set<@JvmSuppressWildcards ExceptionLocalizer>,
 ) : ExceptionToMessageMapper {
 
     override fun getLocalizedMessage(exception: Exception): String {
@@ -27,6 +22,7 @@ class DefaultExceptionToMessageMapper @Inject constructor(
             }
             return stringProviderStore<CoreStringProvider>().connectionErrorMessage
         }
+        localizers.firstNotNullOfOrNull { it.localize(exception) }?.let { return it }
         return if (exception is WithLocalizedMessage) {
             exception.getLocalizedErrorMessage(stringProviderStore)
         } else {

@@ -11,10 +11,6 @@ import com.oleshchuk.teamties.core.essentials.exceptions.mapper.ExceptionToMessa
 import dagger.hilt.android.scopes.ActivityRetainedScoped
 import javax.inject.Inject
 
-/**
- * Default android implementation of [ExceptionHandler]. The implementation
- * displays an AlertDialog with error message to a user.
- */
 @ActivityRetainedScoped
 class AndroidExceptionHandler @Inject constructor(
     private val exceptionToMessageMapper: ExceptionToMessageMapper,

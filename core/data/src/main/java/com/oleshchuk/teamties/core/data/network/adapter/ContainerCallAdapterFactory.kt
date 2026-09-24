@@ -8,18 +8,6 @@ import retrofit2.Retrofit
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 
-/**
- * A custom Call Adapter Factory allowing to return [Container] and
- * [Container.Completed] responses from retrofit interfaces. Also,
- * this factory automatically maps retrofit and serialization exceptions
- * into in-app exceptions:
- * - `HttpException` is mapped to `BackendException`
- * - `IOException` is mapped to `ConnectionException`
- * - `SerializationException` is mapped to `InvalidBackendResponseException`
- * - Other exceptions are mapped to `UnknownException`
- * - Retrofit methods annotated with [MapHttpCodeToException] can additionally
- *   map `HttpException` -> `BackendException` -> any your custom exception.
- */
 internal class ContainerCallAdapterFactory(
     private val json: Json,
 ) : CallAdapter.Factory() {

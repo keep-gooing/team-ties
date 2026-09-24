@@ -20,11 +20,6 @@ import retrofit2.Callback
 import retrofit2.Response
 import kotlin.reflect.KClass
 
-/**
- * A retrofit call [Callback] accepting an origin response
- * of type [R] and wrapping it into a response of [Container.Completed], along
- * with exception mapping. See [ContainerCallAdapter] for more details.
- */
 internal class ContainerCallback<R : Any>(
     private val exceptionMapperCall: ContainerCall<R>,
     private val finalCallback: Callback<Completed<R>?>,

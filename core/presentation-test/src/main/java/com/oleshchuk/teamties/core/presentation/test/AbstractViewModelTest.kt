@@ -21,9 +21,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 
-/**
- * Abstract base class for testing view-models.
- */
 abstract class AbstractViewModelTest<T : AbstractViewModel> {
 
     @RelaxedMockK

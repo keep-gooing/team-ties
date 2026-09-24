@@ -5,9 +5,6 @@ import com.oleshchuk.teamties.core.essentials.entities.ServerCode
 import com.oleshchuk.teamties.core.essentials.exceptions.base.AbstractCoreAppException
 import com.oleshchuk.teamties.core.essentials.resources.CoreStringProvider
 
-/**
- * Represents a remote backend error.
- */
 class BackendException(
     val httpCode: HttpCode = HttpCode(400),
     val serverCode: ServerCode = ServerCode(""),

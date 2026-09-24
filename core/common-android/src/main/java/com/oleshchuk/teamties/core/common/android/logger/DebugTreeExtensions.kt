@@ -3,10 +3,6 @@ package com.oleshchuk.teamties.core.common.android.logger
 import timber.log.Timber
 import kotlin.reflect.KClass
 
-/**
- * Register the specified [classes] which class names should not be recorded
- * as LogCat tags.
- */
 @Suppress("UNCHECKED_CAST")
 internal fun Timber.DebugTree.addIgnoredClasses(
     vararg classes: KClass<*>,

@@ -17,9 +17,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/**
- * A mixin that provides a common methods for managing MVI state.
- */
 interface WithMviState<State> : ViewModelMixin, WithCommonDependencies {
 
     enum class HideProgressPolicy {
@@ -30,17 +27,8 @@ interface WithMviState<State> : ViewModelMixin, WithCommonDependencies {
     val reducerSharingStarted: SharingStarted
         get() = SharingStarted.WhileSubscribed(stopTimeoutMillis = 1000, replayExpirationMillis = 0)
 
-    /**
-     * A separate flow containing the current progress indicator status. This
-     * status is changed by [launch] call upon executing async actions.
-     */
     val progressStateFlow: StateFlow<Boolean> get() = getMixinState().progressStateFlow
 
-    /**
-     * Create a reducer for the origin flow. The created reducer includes
-     * a progress status from [progressStateFlow], along with data from the origin flow.
-     * May be useful if you want to include the progress status into a state class.
-     */
     fun <T> Flow<Container<T>>.containerToReducer(
         initialState: suspend (T, Boolean) -> State,
         nextState: suspend (State, T, Boolean) -> State,
@@ -76,10 +64,6 @@ interface WithMviState<State> : ViewModelMixin, WithCommonDependencies {
             )
     }
 
-    /**
-     * Create a reducer using a progress status from [progressStateFlow] without
-     * any additional external state.
-     */
     fun createReducer(
         initialState: State,
         nextState: suspend (State, Boolean) -> State,
@@ -87,9 +71,6 @@ interface WithMviState<State> : ViewModelMixin, WithCommonDependencies {
         return progressStateFlow.reduceIn(coroutineScope, reducerSharingStarted, initialState, nextState)
     }
 
-    /**
-     * Execute an async action, tracking its progress, and handling errors.
-     */
     fun launch(
         hideProgressPolicy: HideProgressPolicy = HideProgressPolicy.OnFinally,
         action: suspend () -> Unit,

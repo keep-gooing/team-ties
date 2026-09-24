@@ -7,10 +7,6 @@ import com.oleshchuk.teamties.core.essentials.resources.CoreStringProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-/**
- * An implementation of [CoreStringProvider] that reads text messages from
- * android string resources.
- */
 class CoreStringProviderImpl @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) : CoreStringProvider {

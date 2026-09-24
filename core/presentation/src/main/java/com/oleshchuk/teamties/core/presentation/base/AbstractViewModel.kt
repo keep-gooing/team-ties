@@ -5,27 +5,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlin.reflect.KClass
 
-/**
- * An abstract view-model that adds a support of mixins for any child view model.
- *
- * Usage example:
- *
- * ```
- * @HiltViewModel
- * class MyViewModel @Inject constructor(
- *     private val myRepository: MyRepository
- * ) : AbstractViewModel(),
- *     WithMixin1,
- *     WithMixin2, // <-- add any mixin here
- *     WithMixin3 {
- *
- *     // ...
- *
- * }
- * ```
- *
- * @see ViewModelMixin
- */
 abstract class AbstractViewModel : ViewModel(), ViewModelMixin {
 
     private val mixinStateMap = mutableMapOf<KClass<*>, Any>()

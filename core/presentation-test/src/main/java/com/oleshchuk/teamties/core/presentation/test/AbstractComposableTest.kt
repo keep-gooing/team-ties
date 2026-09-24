@@ -18,10 +18,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/**
- * A base abstract class for simplifying writing unit tests
- * and screenshot tests for Composable functions.
- */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(
@@ -32,25 +28,6 @@ abstract class AbstractComposableTest {
 
     @get:Rule val composeRule = createComposeRule()
 
-    /**
-     * Begin test of any composable function.
-     *
-     * Usage example:
-     *
-     * ```
-     * runTest {
-     *     // setup dependencies:
-     *     val state = State(...)
-     *
-     *     setContent {
-     *         // composable content
-     *         MyContent(state)
-     *     }
-     *
-     *     takeScreenshot()
-     * }
-     * ```
-     */
     protected fun runTest(
         block: ComposeTestScope.() -> Unit,
     ) {
@@ -59,14 +36,8 @@ abstract class AbstractComposableTest {
 
     interface ComposeTestScope : SemanticsNodeInteractionsProvider {
 
-        /**
-         * Get the current activity context.
-         */
         val context: Context
 
-        /**
-         * Set any composable function to be tested.
-         */
         fun setContent(
             autoAdvance: Boolean = true,
             content: @Composable () -> Unit,
@@ -74,10 +45,6 @@ abstract class AbstractComposableTest {
 
         fun takeScreenshot()
 
-        /**
-         * Advance virtual test time by [millis] ms. Works only
-         * with disabled `autoAdvance = false` argument assigned via [setContent].
-         */
         fun advanceTimeBy(millis: Long)
     }
 

@@ -7,12 +7,6 @@ import retrofit2.Call
 import retrofit2.CallAdapter
 import java.lang.reflect.Type
 
-/**
- * A call adepter created by [ContainerCallAdapterFactory] for each
- * Retrofit method returning either [Container] or [Container.Completed].
- *
- * @see ContainerCallAdapterFactory
- */
 internal class ContainerCallAdapter<R : Any>(
     private val type: Type,
     private val params: Params,

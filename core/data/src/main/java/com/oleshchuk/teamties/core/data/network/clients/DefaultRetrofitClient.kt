@@ -7,10 +7,6 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-/**
- * Create a type-safe HTTP client - Retrofit. It is used for creating
- * API interfaces (e.g. AccountsApi) for sending HTTP-requests.
- */
 internal fun createDefaultRetrofit(
     baseUrl: String,
     client: OkHttpClient,

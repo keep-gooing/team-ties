@@ -1,8 +1,5 @@
 package com.oleshchuk.teamties.core.essentials.entities
 
-/**
- * This class represents any entity identifier within the app.
- */
 @JvmInline
 value class Id(
     val value: String
