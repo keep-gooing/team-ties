@@ -2,8 +2,63 @@
 <resources>
     <string name="tasks_title">My Tasks</string>
     <string name="tasks_empty_message">You have no assigned tasks right now.</string>
+    <string name="tasks_empty_filtered">Nothing here — try another filter.</string>
     <string name="tasks_unassigned">Unassigned</string>
     <string name="tasks_open_action">Open tasks</string>
     <string name="tasks_change_status">Change status</string>
     <string name="tasks_error_unavailable">Failed to load tasks. Please try again later.</string>
+    <string name="tasks_new_task">New task</string>
+    <string name="tasks_progress">%1$d of %2$d done</string>
+
+    <string name="tasks_filter_all">All</string>
+    <string name="tasks_filter_todo">To Do</string>
+    <string name="tasks_filter_in_progress">In Progress</string>
+    <string name="tasks_filter_done">Done</string>
+
+    <string name="tasks_priority_highest">Highest</string>
+    <string name="tasks_priority_high">High</string>
+    <string name="tasks_priority_medium">Medium</string>
+    <string name="tasks_priority_low">Low</string>
+    <string name="tasks_priority_lowest">Lowest</string>
+    <string name="tasks_priority_content_description">Priority: %1$s</string>
+
+    <string name="tasks_due_overdue">Overdue · %1$s</string>
+    <string name="tasks_due_today">Due today</string>
+    <string name="tasks_due_tomorrow">Due tomorrow</string>
+    <string name="tasks_due_on">Due %1$s</string>
+    <string name="tasks_due_none">No date</string>
+    <string name="tasks_due_quick_today">Today</string>
+    <string name="tasks_due_quick_tomorrow">Tomorrow</string>
+    <string name="tasks_due_quick_next_week">In a week</string>
+    <string name="tasks_due_quick_pick">Pick a date</string>
+
+    <string name="tasks_create_title">New task</string>
+    <string name="tasks_create_summary">What needs to be done?</string>
+    <string name="tasks_create_summary_required">Give the task a short summary</string>
+    <string name="tasks_create_description">Details (optional)</string>
+    <string name="tasks_create_priority">Priority</string>
+    <string name="tasks_create_due_date">Due date</string>
+    <string name="tasks_create_hint">The task is created in Jira and assigned to you.</string>
+    <string name="tasks_create_action">Create in Jira</string>
+    <string name="tasks_create_smart_hint">Try \"Send the report tomorrow !high\" and the priority and date are picked up from the text</string>
+    <string name="tasks_create_detected">Picked up from your text</string>
+    <string name="tasks_create_similar">Already in your tasks</string>
+    <string name="tasks_create_done">%1$s created</string>
+    <string name="tasks_create_warning_extras">Jira did not accept the priority or due date, so they were left empty</string>
+    <string name="tasks_create_warning_sync">The chat could not be linked, so status updates will not appear there</string>
+    <string name="tasks_create_open">Open task</string>
+
+    <string name="tasks_details_section_move">Move to</string>
+    <string name="tasks_details_section_info">Details</string>
+    <string name="tasks_details_section_description">Description</string>
+    <string name="tasks_details_section_comments">Comments</string>
+    <string name="tasks_details_assignee">Assignee</string>
+    <string name="tasks_details_reporter">Reporter</string>
+    <string name="tasks_details_priority">Priority</string>
+    <string name="tasks_details_created">Created</string>
+    <string name="tasks_details_open_in_jira">Open in Jira</string>
+    <string name="tasks_details_open_chat">Discuss in chat</string>
+    <string name="tasks_details_no_comments">No comments yet.</string>
+    <string name="tasks_details_comment_hint">Add a comment</string>
+    <string name="tasks_details_send_comment">Send comment</string>
 </resources>

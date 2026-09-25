@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -11,6 +12,7 @@ android {
 }
 
 setupCompose()
+setupScreenshotTests()
 
 dependencies {
     api(projects.features.tasks.domain)
@@ -35,4 +37,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+
+    testImplementation(projects.core.presentationTest)
 }

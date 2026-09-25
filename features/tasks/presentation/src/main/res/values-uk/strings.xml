@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Мої задачі</string>
+    <string name="tasks_empty_message">Наразі вам не призначено жодних задач.</string>
+    <string name="tasks_empty_filtered">Тут порожньо — спробуйте інший фільтр.</string>
+    <string name="tasks_unassigned">Не призначено</string>
+    <string name="tasks_open_action">Відкрити задачі</string>
+    <string name="tasks_change_status">Змінити статус</string>
+    <string name="tasks_error_unavailable">Не вдалося завантажити задачі. Спробуйте пізніше.</string>
+    <string name="tasks_new_task">Нова задача</string>
+    <string name="tasks_progress">Виконано %1$d з %2$d</string>
+
+    <string name="tasks_filter_all">Усі</string>
+    <string name="tasks_filter_todo">До виконання</string>
+    <string name="tasks_filter_in_progress">У роботі</string>
+    <string name="tasks_filter_done">Виконано</string>
+
+    <string name="tasks_priority_highest">Найвищий</string>
+    <string name="tasks_priority_high">Високий</string>
+    <string name="tasks_priority_medium">Середній</string>
+    <string name="tasks_priority_low">Низький</string>
+    <string name="tasks_priority_lowest">Найнижчий</string>
+    <string name="tasks_priority_content_description">Пріоритет: %1$s</string>
+
+    <string name="tasks_due_overdue">Прострочено · %1$s</string>
+    <string name="tasks_due_today">Термін — сьогодні</string>
+    <string name="tasks_due_tomorrow">Термін — завтра</string>
+    <string name="tasks_due_on">Термін: %1$s</string>
+    <string name="tasks_due_none">Без дати</string>
+    <string name="tasks_due_quick_today">Сьогодні</string>
+    <string name="tasks_due_quick_tomorrow">Завтра</string>
+    <string name="tasks_due_quick_next_week">Через тиждень</string>
+    <string name="tasks_due_quick_pick">Обрати дату</string>
+
+    <string name="tasks_create_title">Нова задача</string>
+    <string name="tasks_create_summary">Що потрібно зробити?</string>
+    <string name="tasks_create_summary_required">Вкажіть короткий опис задачі</string>
+    <string name="tasks_create_description">Деталі (необов\'язково)</string>
+    <string name="tasks_create_priority">Пріоритет</string>
+    <string name="tasks_create_due_date">Термін виконання</string>
+    <string name="tasks_create_hint">Задачу буде створено в Jira та призначено вам.</string>
+    <string name="tasks_create_action">Створити в Jira</string>
+    <string name="tasks_create_smart_hint">Спробуйте «Надіслати звіт завтра !high» — пріоритет і дату буде розпізнано з тексту</string>
+    <string name="tasks_create_detected">Розпізнано з вашого тексту</string>
+    <string name="tasks_create_similar">Уже є серед ваших задач</string>
+    <string name="tasks_create_done">%1$s створено</string>
+    <string name="tasks_create_warning_extras">Jira не прийняла пріоритет або термін, тому їх залишено порожніми</string>
+    <string name="tasks_create_warning_sync">Не вдалося пов\'язати чат, тому оновлення статусу там не з\'являтимуться</string>
+    <string name="tasks_create_open">Відкрити задачу</string>
+
+    <string name="tasks_details_section_move">Перенести до</string>
+    <string name="tasks_details_section_info">Деталі</string>
+    <string name="tasks_details_section_description">Опис</string>
+    <string name="tasks_details_section_comments">Коментарі</string>
+    <string name="tasks_details_assignee">Виконавець</string>
+    <string name="tasks_details_reporter">Автор</string>
+    <string name="tasks_details_priority">Пріоритет</string>
+    <string name="tasks_details_created">Створено</string>
+    <string name="tasks_details_open_in_jira">Відкрити в Jira</string>
+    <string name="tasks_details_open_chat">Обговорити в чаті</string>
+    <string name="tasks_details_no_comments">Коментарів ще немає.</string>
+    <string name="tasks_details_comment_hint">Додати коментар</string>
+    <string name="tasks_details_send_comment">Надіслати коментар</string>
+</resources>
