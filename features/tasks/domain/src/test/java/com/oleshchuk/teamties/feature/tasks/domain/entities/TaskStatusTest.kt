@@ -27,3 +27,14 @@ class TaskStatusTest {
         assertEquals("In Review", TaskStatus("In Review").name)
     }
 }
+
+class TaskStatusFlowTest {
+
+    @Test
+    fun `next status walks to do, in progress, done`() {
+        assertEquals("In Progress", TaskStatus("Backlog").nextStatusName)
+        assertEquals("Done", TaskStatus("In Review").nextStatusName)
+        assertEquals(null, TaskStatus("Done").nextStatusName)
+        assertEquals(null, TaskStatus("Custom").nextStatusName)
+    }
+}

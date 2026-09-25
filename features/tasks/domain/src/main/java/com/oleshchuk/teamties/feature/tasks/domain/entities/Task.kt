@@ -1,46 +1,32 @@
 package com.oleshchuk.teamties.feature.tasks.domain.entities
 
 import com.oleshchuk.teamties.core.essentials.entities.Id
+import java.time.LocalDate
 
-/**
- * Represents a Jira task (issue) assigned to the current user.
- */
 interface Task {
 
-    /**
-     * Internal task identifier (Jira issue id).
-     */
     val id: Id
 
-    /**
-     * Human-readable issue key, e.g. `PROJ-1`.
-     */
     val key: String
 
-    /**
-     * Issue summary / title.
-     */
     val title: String
 
-    /**
-     * Current workflow status.
-     */
     val status: TaskStatus
 
-    /**
-     * Display name of the assignee (or `null` if unassigned).
-     */
     val assignee: String?
 
-    /**
-     * Web link to the issue in Jira.
-     */
     val url: String
 
-    /**
-     * Last update timestamp as returned by the source (ISO-8601 string).
-     */
     val updatedAt: String
+
+    val priority: TaskPriority? get() = null
+
+    val dueDate: LocalDate? get() = null
+
+    fun isOverdue(today: LocalDate): Boolean {
+        val due = dueDate ?: return false
+        return status.category != TaskStatus.Category.DONE && due.isBefore(today)
+    }
 
     data class Default(
         override val id: Id,
@@ -50,5 +36,7 @@ interface Task {
         override val assignee: String? = null,
         override val url: String = "",
         override val updatedAt: String = "",
+        override val priority: TaskPriority? = null,
+        override val dueDate: LocalDate? = null,
     ) : Task
 }

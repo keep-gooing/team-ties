@@ -1,16 +1,17 @@
 package com.oleshchuk.teamties.feature.tasks.domain
 
-import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
+import com.oleshchuk.teamties.core.essentials.entities.Id
+import com.oleshchuk.teamties.feature.tasks.domain.entities.NewTask
+import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskCreation
 
 interface CreateTaskUseCase {
 
-    /**
-     * Create a Jira task from a chat message in room [roomId].
-     */
+    suspend operator fun invoke(newTask: NewTask): TaskCreation
+
     suspend operator fun invoke(
-        roomId: String,
+        chatId: Id,
         summary: String,
         description: String? = null,
-    ): Task
+    ): TaskCreation = invoke(NewTask(summary = summary, description = description, chatId = chatId))
 
 }
