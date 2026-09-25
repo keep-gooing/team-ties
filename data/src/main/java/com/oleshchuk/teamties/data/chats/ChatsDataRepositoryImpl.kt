@@ -1,28 +1,39 @@
 package com.oleshchuk.teamties.data.chats
 
+import com.oleshchuk.teamties.core.data.network.NetworkConfig
 import com.oleshchuk.teamties.data.ChatsDataRepository
+import com.oleshchuk.teamties.data.chats.entities.DataAttachment
 import com.oleshchuk.teamties.data.chats.entities.DataChat
 import com.oleshchuk.teamties.data.chats.entities.DataMessage
 import com.oleshchuk.teamties.data.chats.exceptions.ChatsUnavailableDataException
+import com.oleshchuk.teamties.data.chats.media.LocalMediaReader
 import com.oleshchuk.teamties.data.chats.remote.ChatsApi
+import com.oleshchuk.teamties.data.chats.remote.FILE_MESSAGE_TYPE
+import com.oleshchuk.teamties.data.chats.remote.IMAGE_MESSAGE_TYPE
 import com.oleshchuk.teamties.data.chats.remote.MESSAGE_EVENT_TYPE
 import com.oleshchuk.teamties.data.chats.remote.dto.CreateRoomRequestDto
+import com.oleshchuk.teamties.data.chats.remote.dto.MediaInfoDto
+import com.oleshchuk.teamties.data.chats.remote.dto.SendMediaMessageRequestDto
 import com.oleshchuk.teamties.data.chats.remote.dto.SendMessageRequestDto
 import com.oleshchuk.teamties.data.chats.remote.memberIdsFromEvents
-import com.oleshchuk.teamties.data.chats.remote.resolveDirectChatTitle
+import com.oleshchuk.teamties.data.chats.remote.resolveChatTitle
+import com.oleshchuk.teamties.data.chats.remote.dto.InviteRequestDto
 import com.oleshchuk.teamties.data.chats.remote.toDataMessage
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.UUID
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 internal class ChatsDataRepositoryImpl @Inject constructor(
     private val chatsApi: ChatsApi,
+    private val networkConfig: NetworkConfig,
+    private val mediaReader: LocalMediaReader,
 ) : ChatsDataRepository {
 
     private val currentUserIdMutex = Mutex()
@@ -30,11 +41,6 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
 
     override suspend fun getChats(): List<DataChat> = wrapErrors("Failed to load chats") {
         val currentUserId = currentUserId()
-        // Synapse answers an initial /sync (one without a `since` token) from a
-        // cache, so it can still list rooms that were left and its timelines can
-        // lag a message behind. Membership therefore comes from /joined_rooms,
-        // and titles and last messages are read per room; /sync is kept only for
-        // the unread counters it reports.
         val joinedRoomIds = chatsApi.joinedRooms().joinedRooms
         val syncedRooms = runCatching { chatsApi.sync().rooms?.join.orEmpty() }
             .getOrDefault(emptyMap())
@@ -59,14 +65,12 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     }
 
     private suspend fun resolveTitle(roomId: String, currentUserId: String): String {
-        return runCatching {
-            chatsApi.getMembers(roomId).chunk.resolveDirectChatTitle(currentUserId)
-        }.getOrNull() ?: roomId
+        val state = runCatching { chatsApi.getState(roomId) }.getOrNull()
+            ?: return roomId
+        return state.resolveChatTitle(currentUserId, ignoredUserIds = setOf(networkConfig.botUserId)) ?: EMPTY_ROOM_TITLE
     }
 
     private suspend fun DataChat.withLatestMessage(): DataChat {
-        // `dir=b` walks backwards, so the first message event is the newest one.
-        // A room whose history cannot be read keeps whatever /sync reported.
         val latest = runCatching {
             chatsApi.getMessages(roomId, limit = LATEST_MESSAGE_LOOKUP)
                 .chunk
@@ -81,29 +85,65 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     override suspend fun getMessages(roomId: String): List<DataMessage> =
         wrapErrors("Failed to load messages") {
             val currentUserId = currentUserId()
-            // `dir=b` walks backwards from the latest event, so reverse for display.
             chatsApi.getMessages(roomId).chunk
                 .mapNotNull { it.toDataMessage(currentUserId) }
                 .reversed()
         }
 
-    override suspend fun sendMessage(roomId: String, body: String) =
+    override suspend fun sendMessage(roomId: String, body: String, clientId: String) =
         wrapErrors("Failed to send the message") {
             chatsApi.sendMessage(
                 roomId = roomId,
-                txnId = UUID.randomUUID().toString(),
+                txnId = clientId,
                 body = SendMessageRequestDto(body = body),
             )
             Unit
         }
 
+    override suspend fun sendAttachment(roomId: String, contentUri: String, clientId: String) =
+        wrapErrors("Failed to send the attachment") {
+            val media = mediaReader.read(contentUri)
+            val upload = chatsApi.upload(
+                fileName = media.name,
+                body = media.bytes.toRequestBody(media.mimeType.toMediaTypeOrNull()),
+            )
+            chatsApi.sendMediaMessage(
+                roomId = roomId,
+                txnId = clientId,
+                body = SendMediaMessageRequestDto(
+                    body = media.name,
+                    msgtype = if (media.isImage) IMAGE_MESSAGE_TYPE else FILE_MESSAGE_TYPE,
+                    url = upload.contentUri,
+                    info = MediaInfoDto(
+                        mimetype = media.mimeType,
+                        size = media.bytes.size.toLong(),
+                        w = media.width,
+                        h = media.height,
+                    ),
+                ),
+            )
+            Unit
+        }
+
+    override suspend fun downloadAttachment(attachment: DataAttachment): String =
+        wrapErrors("Failed to download ${attachment.name}") {
+            val target = mediaReader.cachedFile(attachment.mxcUri, attachment.name)
+            if (!target.exists()) {
+                val (serverName, mediaId) = attachment.mxcUri
+                    .removePrefix("mxc://")
+                    .split('/', limit = 2)
+                    .takeIf { it.size == 2 }
+                    ?: throw IllegalArgumentException("Invalid media uri ${attachment.mxcUri}")
+                val body = runCatching { chatsApi.download(serverName, mediaId) }
+                    .getOrElse { chatsApi.downloadLegacy(serverName, mediaId) }
+                mediaReader.save(body, target)
+            }
+            target.absolutePath
+        }
+
     override suspend fun startDirectChat(matrixUserId: String): String =
         wrapErrors("Failed to start the chat") {
             val currentUserId = currentUserId()
-            // Reuse a room that already holds exactly this person, so tapping
-            // "Start chat" twice does not pile up duplicate rooms. Only rooms
-            // reported by /joined_rooms qualify: a stale /sync would otherwise
-            // hand back a room that was left, and opening it fails with 403.
             val existingRoomId = coroutineScope {
                 chatsApi.joinedRooms().joinedRooms
                     .map { roomId -> async { roomId to membersOf(roomId) } }
@@ -123,14 +163,20 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
         }.getOrDefault(emptySet())
     }
 
+    override suspend fun inviteUser(roomId: String, userId: String) =
+        wrapErrors("Failed to invite $userId") {
+            chatsApi.invite(roomId, InviteRequestDto(userId = userId))
+        }
+
     override suspend fun deleteChat(roomId: String) = wrapErrors("Failed to delete the chat") {
         chatsApi.leaveRoom(roomId)
         chatsApi.forgetRoom(roomId)
     }
 
     private companion object {
-        /** How far back to look for the newest message of a chat. */
         const val LATEST_MESSAGE_LOOKUP = 20
+
+        const val EMPTY_ROOM_TITLE = "Empty room"
     }
 
     private suspend fun currentUserId(): String = currentUserIdMutex.withLock {

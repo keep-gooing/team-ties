@@ -10,4 +10,12 @@ internal fun EmployeeDto.toDataEmployee(): DataEmployee = DataEmployee(
     role = role,
     email = email,
     matrixUserId = matrixUserId,
+    phone = phone,
+    office = office,
+    timeZone = timeZone,
+    manager = manager,
+    status = status,
+    startDate = startDate,
+    skills = skills,
+    avatarUrl = avatarUrl,
 )

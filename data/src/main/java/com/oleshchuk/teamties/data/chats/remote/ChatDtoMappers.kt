@@ -1,44 +1,54 @@
 package com.oleshchuk.teamties.data.chats.remote
 
+import com.oleshchuk.teamties.data.chats.entities.DataAttachment
 import com.oleshchuk.teamties.data.chats.entities.DataMessage
 import com.oleshchuk.teamties.data.chats.remote.dto.RoomEventDto
 
 internal const val MESSAGE_EVENT_TYPE = "m.room.message"
+internal const val IMAGE_MESSAGE_TYPE = "m.image"
+internal const val FILE_MESSAGE_TYPE = "m.file"
+private val MEDIA_MESSAGE_TYPES = setOf(IMAGE_MESSAGE_TYPE, FILE_MESSAGE_TYPE, "m.video", "m.audio")
 private const val MEMBER_EVENT_TYPE = "m.room.member"
+private const val ROOM_NAME_EVENT_TYPE = "m.room.name"
 private val JOINED_OR_INVITED = setOf("join", "invite")
 
-/** `@alice:localhost` -> `alice`, so DM titles read like names. */
 private fun String.toReadableUserId(): String {
     return removePrefix("@").substringBefore(':').ifBlank { this }
 }
 
-/**
- * Members of a room as reported by `/rooms/{id}/members`, keeping everybody who
- * is in it or was invited to it.
- */
 internal fun List<RoomEventDto>.memberIdsFromEvents(): Set<String> {
     return filter { it.type == MEMBER_EVENT_TYPE && it.content?.membership in JOINED_OR_INVITED }
         .mapNotNull { it.stateKey }
         .toSet()
 }
 
-/**
- * Title of a direct chat: the display name of the other participant, falling
- * back to the readable part of their user id. `null` when the room holds
- * nobody but the current user.
- */
-internal fun List<RoomEventDto>.resolveDirectChatTitle(currentUserId: String): String? {
-    val other = filter {
+internal fun List<RoomEventDto>.resolveChatTitle(
+    currentUserId: String,
+    ignoredUserIds: Set<String> = emptySet(),
+): String? {
+    firstOrNull { it.type == ROOM_NAME_EVENT_TYPE }
+        ?.content?.name
+        ?.takeIf { it.isNotBlank() }
+        ?.let { return it.trim() }
+
+    val others = filter {
         it.type == MEMBER_EVENT_TYPE &&
             it.content?.membership in JOINED_OR_INVITED &&
             it.stateKey != null &&
-            it.stateKey != currentUserId
+            it.stateKey != currentUserId &&
+            it.stateKey !in ignoredUserIds
     }
-        // Prefer somebody who actually joined over somebody merely invited.
-        .minByOrNull { if (it.content?.membership == "join") 0 else 1 }
-        ?: return null
-    val displayName = other.content?.displayname?.takeIf { it.isNotBlank() }
-    return displayName ?: other.stateKey.orEmpty().toReadableUserId()
+        .sortedWith(compareBy({ if (it.content?.membership == "join") 0 else 1 }, { it.stateKey }))
+        .map { member ->
+            member.content?.displayname?.takeIf { it.isNotBlank() }
+                ?: member.stateKey.orEmpty().toReadableUserId()
+        }
+    return when (others.size) {
+        0 -> null
+        1 -> others[0]
+        2 -> "${others[0]} and ${others[1]}"
+        else -> "${others[0]} and ${others.size - 1} others"
+    }
 }
 
 internal fun RoomEventDto.toDataMessage(currentUserId: String): DataMessage? {
@@ -50,5 +60,21 @@ internal fun RoomEventDto.toDataMessage(currentUserId: String): DataMessage? {
         body = body,
         sentAt = originServerTs,
         isMine = sender == currentUserId,
+        attachment = toDataAttachment(),
+    )
+}
+
+private fun RoomEventDto.toDataAttachment(): DataAttachment? {
+    val content = content ?: return null
+    if (content.msgtype !in MEDIA_MESSAGE_TYPES) return null
+    val url = content.url?.takeIf { it.startsWith("mxc://") } ?: return null
+    return DataAttachment(
+        isImage = content.msgtype == IMAGE_MESSAGE_TYPE,
+        mxcUri = url,
+        name = content.body.orEmpty().ifBlank { url.substringAfterLast('/') },
+        mimeType = content.info?.mimetype,
+        sizeBytes = content.info?.size,
+        width = content.info?.w,
+        height = content.info?.h,
     )
 }

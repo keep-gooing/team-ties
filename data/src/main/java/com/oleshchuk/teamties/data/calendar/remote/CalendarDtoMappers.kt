@@ -16,4 +16,10 @@ internal fun CalendarEventDto.toDataEvent(): DataCalendarEvent = DataCalendarEve
     start = start,
     end = end,
     location = location,
+    meetingUrl = meetingUrl,
+    room = room,
+    address = address,
+    organizer = organizer,
+    attendees = attendees,
+    description = description,
 )

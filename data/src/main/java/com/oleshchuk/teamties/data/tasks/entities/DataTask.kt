@@ -1,9 +1,5 @@
 package com.oleshchuk.teamties.data.tasks.entities
 
-/**
- * Data-layer representation of a task returned by the integration service.
- * Decoupled from both the wire DTO and the domain entity.
- */
 data class DataTask(
     val id: String,
     val key: String,
@@ -12,4 +8,7 @@ data class DataTask(
     val assignee: String?,
     val url: String,
     val updatedAt: String,
+    val priority: String? = null,
+    val dueDate: String? = null,
+    val warnings: List<String> = emptyList(),
 )

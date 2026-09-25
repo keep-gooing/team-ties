@@ -9,29 +9,14 @@ import com.oleshchuk.teamties.data.accounts.exceptions.LoginNotAvailableDataExce
 
 interface AccountsDataRepository {
 
-    /**
-     * Sign-in with the specified [credentials].
-     *
-     * Custom exceptions wrapped into [Container]:
-     * - [InvalidCredentialsDataException]
-     */
     suspend fun signIn(
         credentials: AuthDataCredentials
     ): Container.Completed<AuthDataToken.Default>
 
-    /**
-     * Whether the specified [login] is available for registration or not.
-     */
     suspend fun isLoginAvailable(
         login: String
     ): Container.Completed<Boolean>
 
-    /**
-     * Create a new [account].
-     *
-     * Custom exceptions wrapped into [Container]:
-     * - [LoginNotAvailableDataException]
-     */
     suspend fun createAccount(
         account: NewDataAccount,
     ): Container.Completed<Unit>

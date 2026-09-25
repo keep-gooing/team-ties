@@ -12,16 +12,10 @@ android {
 dependencies {
     api(projects.core.essentials)
     implementation(projects.core.data)
-    implementation(projects.features.chats.domain)
-    implementation(projects.features.tasks.domain)
-    implementation(projects.features.directory.domain)
-    implementation(projects.features.calendar.domain)
-    implementation(projects.features.search.domain)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    // Second Retrofit instance pointed at the integration service.
     implementation(libs.okhttp)
     implementation(libs.retrofit.converter.kotlinx.serialization)
 

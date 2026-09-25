@@ -1,6 +1,5 @@
 package com.oleshchuk.teamties.data.directory.entities
 
-/** Data-layer representation of a directory employee. */
 data class DataEmployee(
     val id: String,
     val name: String,
@@ -8,4 +7,12 @@ data class DataEmployee(
     val role: String,
     val email: String?,
     val matrixUserId: String,
+    val phone: String? = null,
+    val office: String? = null,
+    val timeZone: String? = null,
+    val manager: String? = null,
+    val status: String? = null,
+    val startDate: String? = null,
+    val skills: List<String> = emptyList(),
+    val avatarUrl: String? = null,
 )

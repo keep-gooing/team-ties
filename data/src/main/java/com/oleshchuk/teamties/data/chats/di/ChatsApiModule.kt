@@ -13,7 +13,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 internal object ChatsApiModule {
 
-    /** Uses the default (Matrix) Retrofit instance, not the integration one. */
     @Provides
     @Singleton
     fun provideChatsApi(retrofit: Retrofit): ChatsApi {

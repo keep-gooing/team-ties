@@ -1,6 +1,5 @@
 package com.oleshchuk.teamties.data.search.entities
 
-/** Data-layer search result; [type] is "TASK" or "MESSAGE". */
 data class DataSearchResult(
     val type: String,
     val id: String,

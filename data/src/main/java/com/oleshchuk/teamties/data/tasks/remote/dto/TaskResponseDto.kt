@@ -2,10 +2,6 @@ package com.oleshchuk.teamties.data.tasks.remote.dto
 
 import kotlinx.serialization.Serializable
 
-/**
- * Wire DTO matching the JSON returned by the integration service
- * `GET /api/tasks` endpoint (camelCase field names).
- */
 @Serializable
 internal data class TaskResponseDto(
     val id: String,
@@ -15,4 +11,7 @@ internal data class TaskResponseDto(
     val assignee: String? = null,
     val url: String,
     val updatedAt: String,
+    val priority: String? = null,
+    val dueDate: String? = null,
+    val warnings: List<String> = emptyList(),
 )
