@@ -9,10 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 
-/**
- * Show a button that can be temporarily replaced by a progress indicator if
- * some async operation is in progress.
- */
 @Composable
 fun ProgressButton(
     isInProgress: Boolean,

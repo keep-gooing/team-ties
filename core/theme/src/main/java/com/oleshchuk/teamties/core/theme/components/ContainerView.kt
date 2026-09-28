@@ -26,9 +26,6 @@ import com.oleshchuk.teamties.core.theme.Dimens
 import com.oleshchuk.teamties.core.theme.MediumVerticalSpace
 import com.oleshchuk.teamties.core.theme.R
 
-/**
- * Render content represented by [container]: loading, error, or success.
- */
 @Composable
 fun <T> ContainerView(
     container: Container<T>,

@@ -13,12 +13,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import kotlin.math.max
 
-/**
- * Center the [text] and fit it into the component. The text is auto-scaled
- * depending on component size.
- *
- * The size must be explicitly set by [modifier].
- */
 @Composable
 fun AutoScaledText(
     text: String,

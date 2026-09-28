@@ -10,10 +10,6 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import kotlinx.coroutines.flow.scan
 
-/**
- * Execute [onFocusLost] action when the component transitions from focused
- * to unfocused state.
- */
 fun Modifier.onFocusLost(onFocusLost: () -> Unit): Modifier {
     return composed {
         val isFocusedState = remember { mutableStateOf(false) }

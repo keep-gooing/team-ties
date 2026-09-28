@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="try_again">Try Again</string>
+    <string name="brand_name" translatable="false">TeamTies</string>
+    <string name="brand_tagline">Your team, always connected</string>
 </resources>

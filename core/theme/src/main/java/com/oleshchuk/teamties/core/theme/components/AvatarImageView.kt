@@ -1,79 +1,192 @@
 package com.oleshchuk.teamties.core.theme.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
 import com.oleshchuk.teamties.core.essentials.entities.ImageSource
 import com.oleshchuk.teamties.core.theme.Dimens
-import kotlin.random.Random
+import kotlin.math.abs
 
-/**
- * Display Avatar Image.
- *
- * If [imageSource] is not empty, show the image. Otherwise, show the first capitalized
- * latter of the specified [name].
- */
 @Composable
 fun AvatarImageView(
     name: String,
     imageSource: ImageSource,
     modifier: Modifier,
 ) {
-    if (imageSource is ImageSource.Empty) {
-        FirstLetterAvatar(
-            name = name,
-            modifier = modifier,
+    when (imageSource) {
+        is ImageSource.Empty -> GeneratedPortrait(name, modifier)
+        is ImageSource.Remote -> SubcomposeAsyncImage(
+            model = imageSource.url,
+            modifier = modifier.clip(CircleShape),
+            contentDescription = "Avatar of $name",
+            error = { GeneratedPortrait(name, Modifier.matchParentSize()) },
         )
-    } else {
-        ImageView(
+        is ImageSource.Resource -> ImageView(
             imageSource = imageSource,
             modifier = modifier.clip(CircleShape),
-            contentDescription = "Avatar of $name"
+            contentDescription = "Avatar of $name",
         )
     }
 }
 
 @Composable
-private fun FirstLetterAvatar(
+private fun GeneratedPortrait(
     name: String,
     modifier: Modifier,
 ) {
-    val firstLetter = name.firstOrNull()?.uppercase() ?: "?"
-    val isDarkMode = isSystemInDarkTheme()
-    val color = Random(name.hashCode()).run {
-        val nextColor: () -> Int = if (isDarkMode) ::nextLight else ::nextDark
-        Color(nextColor(), nextColor(), nextColor())
-    }
-    AutoScaledText(
-        text = firstLetter,
-        color = if (isDarkMode) Color.Black else Color.White,
-        modifier = modifier
-            .background(
-                color = color,
-                shape = CircleShape,
+    val look = remember(name) { portraitLookOf(name) }
+    Canvas(modifier = modifier.clip(CircleShape)) {
+        val side = size.minDimension
+        val centerX = size.width / 2f
+
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(look.backgroundTop, look.backgroundBottom),
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
             ),
+            size = size,
+        )
+
+        drawCircle(
+            color = look.clothes,
+            radius = side * 0.42f,
+            center = Offset(centerX, size.height * 1.02f),
+        )
+
+        val headRadius = side * 0.19f
+        val headCenter = Offset(centerX, size.height * 0.45f)
+        drawCircle(color = look.skin, radius = headRadius, center = headCenter)
+
+        drawHair(look, headCenter, headRadius)
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHair(
+    look: PortraitLook,
+    headCenter: Offset,
+    headRadius: Float,
+) {
+    when (look.hairStyle) {
+        HairStyle.CROPPED -> drawArc(
+            color = look.hair,
+            startAngle = 180f,
+            sweepAngle = 180f,
+            useCenter = true,
+            topLeft = Offset(headCenter.x - headRadius, headCenter.y - headRadius),
+            size = Size(headRadius * 2f, headRadius * 1.15f),
+        )
+
+        HairStyle.LONG -> {
+            drawRoundRect(
+                color = look.hair,
+                topLeft = Offset(headCenter.x - headRadius * 1.1f, headCenter.y - headRadius),
+                size = Size(headRadius * 2.2f, headRadius * 2.1f),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius(headRadius * 0.9f),
+            )
+            drawCircle(color = look.skin, radius = headRadius * 0.92f, center = headCenter)
+        }
+
+        HairStyle.BUN -> {
+            drawCircle(
+                color = look.hair,
+                radius = headRadius * 0.42f,
+                center = Offset(headCenter.x, headCenter.y - headRadius * 1.15f),
+            )
+            drawArc(
+                color = look.hair,
+                startAngle = 180f,
+                sweepAngle = 180f,
+                useCenter = true,
+                topLeft = Offset(headCenter.x - headRadius, headCenter.y - headRadius),
+                size = Size(headRadius * 2f, headRadius * 1.0f),
+            )
+        }
+
+        HairStyle.SIDE_PART -> drawArc(
+            color = look.hair,
+            startAngle = 185f,
+            sweepAngle = 140f,
+            useCenter = true,
+            topLeft = Offset(headCenter.x - headRadius, headCenter.y - headRadius),
+            size = Size(headRadius * 2f, headRadius * 1.3f),
+        )
+    }
+}
+
+private enum class HairStyle { CROPPED, LONG, BUN, SIDE_PART }
+
+private data class PortraitLook(
+    val backgroundTop: Color,
+    val backgroundBottom: Color,
+    val clothes: Color,
+    val skin: Color,
+    val hair: Color,
+    val hairStyle: HairStyle,
+)
+
+private val BackgroundPairs = listOf(
+    Color(0xFF6C7BA8) to Color(0xFF3F4A70),
+    Color(0xFF4FA3A1) to Color(0xFF2E6D6B),
+    Color(0xFFB07AA1) to Color(0xFF7A4E6E),
+    Color(0xFFD0956B) to Color(0xFF9A6540),
+    Color(0xFF6FA36F) to Color(0xFF41703F),
+    Color(0xFF8A7BC8) to Color(0xFF574B8C),
+)
+
+private val ClothesColors = listOf(
+    Color(0xFF2E3A59), Color(0xFF37474F), Color(0xFF4E342E),
+    Color(0xFF1B5E5A), Color(0xFF4A148C), Color(0xFF263238),
+)
+
+private val SkinTones = listOf(
+    Color(0xFFF2D3B6), Color(0xFFE0B48F), Color(0xFFC68A62),
+    Color(0xFF9C6644), Color(0xFF6F4530),
+)
+
+private val HairColors = listOf(
+    Color(0xFF2B2118), Color(0xFF4E342E), Color(0xFF8D6E4F),
+    Color(0xFFC9A227), Color(0xFF7A3B2E), Color(0xFF9E9E9E),
+)
+
+private fun portraitLookOf(name: String): PortraitLook {
+    val seed = abs(name.trim().lowercase().hashCode())
+    val (top, bottom) = BackgroundPairs[seed % BackgroundPairs.size]
+    return PortraitLook(
+        backgroundTop = top,
+        backgroundBottom = bottom,
+        clothes = ClothesColors[(seed / 7) % ClothesColors.size],
+        skin = SkinTones[(seed / 13) % SkinTones.size],
+        hair = HairColors[(seed / 29) % HairColors.size],
+        hairStyle = HairStyle.entries[(seed / 53) % HairStyle.entries.size],
     )
-}
-
-private fun Random.nextDark(): Int {
-    return nextInt(128)
-}
-
-private fun Random.nextLight(): Int {
-    return nextInt(128, 256)
 }
 
 @Composable
 @Preview(showBackground = true)
-private fun FirstLetterAvatarPreview() {
-    FirstLetterAvatar(
-        name = "Gendalf",
-        modifier = Modifier.size(Dimens.MediumAvatarSize)
+private fun GeneratedPortraitPreview() {
+    GeneratedPortrait(
+        name = "Alice Anderson",
+        modifier = Modifier.size(Dimens.MediumAvatarSize),
+    )
+}
+
+@Composable
+@Preview(showBackground = true)
+private fun GeneratedPortraitLargePreview() {
+    GeneratedPortrait(
+        name = "David Davis",
+        modifier = Modifier.size(96.dp),
     )
 }

@@ -6,10 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.oleshchuk.teamties.core.theme.material.MessengerTheme
 
-/**
- * A wrapper composable function for rendering screens / components
- * using in-app default material theme.
- */
 @Composable
 fun PreviewScreenContent(
     content: @Composable () -> Unit

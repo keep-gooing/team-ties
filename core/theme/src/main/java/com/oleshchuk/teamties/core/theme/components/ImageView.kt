@@ -14,9 +14,6 @@ import com.oleshchuk.teamties.core.essentials.entities.ImageSource
 import com.oleshchuk.teamties.core.theme.R
 import com.oleshchuk.teamties.core.theme.Shapes
 
-/**
- * Load and display an image from the specified [imageSource].
- */
 @Composable
 fun ImageView(
     imageSource: ImageSource,

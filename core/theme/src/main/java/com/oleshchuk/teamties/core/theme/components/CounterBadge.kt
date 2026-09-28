@@ -1,30 +1,35 @@
 package com.oleshchuk.teamties.core.theme.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.oleshchuk.teamties.core.theme.Dimens
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun CounterBadge(
     count: Int,
+    modifier: Modifier = Modifier,
 ) {
-    val counterText = count
-        .takeIf { it < 10 }
-        ?.toString()
-        ?: "9+"
-    AutoScaledText(
-        text = counterText,
-        color = MaterialTheme.colorScheme.onPrimaryFixed,
-        fraction = 0.6f,
-        modifier = Modifier
-            .size(Dimens.BadgeMediumSize)
-            .background(
-                color = MaterialTheme.colorScheme.primaryFixedDim,
-                shape = CircleShape,
-            )
-    )
+    Box(
+        modifier = modifier
+            .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+            .background(MaterialTheme.colorScheme.primary, CircleShape)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (count > 99) "99+" else count.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+    }
 }
