@@ -5,9 +5,6 @@ import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
 
 interface GetChatsUseCase {
 
-    /**
-     * Observe the list of all available chats.
-     */
     operator fun invoke(): ListContainerFlow<Chat>
 
 }

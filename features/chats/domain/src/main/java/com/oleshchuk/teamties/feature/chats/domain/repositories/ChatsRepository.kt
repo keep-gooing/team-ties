@@ -12,16 +12,8 @@ interface ChatsRepository {
 
     suspend fun getChatById(chatId: Id): Chat
 
-    /**
-     * Re-reads the chat list from the server so that last messages and unread
-     * counters reflect what happened while the list was off screen.
-     */
     suspend fun refreshChats()
 
-    /**
-     * Returns the id of the direct chat with [matrixUserId], creating the
-     * chat first if it does not exist yet.
-     */
-    suspend fun startDirectChat(matrixUserId: String): Id
+    suspend fun startDirectChat(userId: Id): Id
 
 }
