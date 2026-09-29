@@ -10,11 +10,20 @@ import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.RefreshChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.chats.domain.entities.hasUnreadMessages
+import com.oleshchuk.teamties.feature.chats.presentation.effects.ChatsUserChoices
+import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEvent
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
+import com.oleshchuk.teamties.feature.tasks.domain.FindSimilarTasksUseCase
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraft
+import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
@@ -23,8 +32,10 @@ class ChatsViewModel @Inject constructor(
     getChatsUseCase: GetChatsUseCase,
     private val deleteChatUseCase: DeleteChatUseCase,
     private val createTaskUseCase: CreateTaskUseCase,
+    private val findSimilarTasksUseCase: FindSimilarTasksUseCase,
     private val refreshChatsUseCase: RefreshChatsUseCase,
     private val router: ChatsRouter,
+    private val userChoices: ChatsUserChoices,
 ) : AbstractViewModel(),
     WithMviState<ChatsViewModel.State> {
 
@@ -37,44 +48,61 @@ class ChatsViewModel @Inject constructor(
 
     val stateFlow: StateFlow<Container<State>> = reducer.stateFlow
 
+    private val _taskEvents = MutableSharedFlow<TaskCreationEvent>(extraBufferCapacity = 4)
+    val taskEvents: SharedFlow<TaskCreationEvent> = _taskEvents
+
+    private var isCreatingTask = false
+
     fun executeAction(action: ChatsAction) = when (action) {
-        is ChatsAction.DeleteChat -> deleteChat(chatId = action.chatId)
+        is ChatsAction.DeleteChat -> deleteChat(action.chat)
         is ChatsAction.OpenChat -> router.openChat(action.chatId.value, action.title)
         is ChatsAction.CreateChat -> router.launchDirectory()
         is ChatsAction.OpenTasks -> router.launchTasks()
         is ChatsAction.OpenDirectory -> router.launchDirectory()
         is ChatsAction.OpenCalendar -> router.launchCalendar()
         is ChatsAction.OpenSearch -> router.launchSearch()
-        is ChatsAction.CreateTask -> createTask(action.roomId, action.summary)
+        is ChatsAction.CreateTask -> createTask(action.chatId, action.draft)
+        is ChatsAction.ToggleUnreadFilter -> toggleUnreadFilter()
     }
 
-    /**
-     * Re-reads the chats so the list shows the latest message of every chat
-     * without having to open it. Called whenever the list comes back on screen
-     * (for example after leaving a conversation).
-     *
-     * Failures are ignored on purpose: the already displayed list is more
-     * useful here than an error screen replacing it.
-     */
     fun refresh() = launch {
         try {
             refreshChatsUseCase()
         } catch (_: Exception) {
-            // keep showing the previously loaded chats
         }
     }
 
-    private fun createTask(roomId: String, summary: String) = launch {
-        createTaskUseCase(roomId = roomId, summary = summary)
+    suspend fun findSimilarTasks(summary: String): List<Task> = findSimilarTasksUseCase(summary)
+
+    private fun createTask(chatId: Id, draft: TaskDraft) {
+        if (draft.summary.isBlank() || isCreatingTask) return
+        isCreatingTask = true
+        launch {
+            try {
+                _taskEvents.emit(TaskCreationEvent.Created(createTaskUseCase(draft.toNewTask(chatId))))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _taskEvents.emit(TaskCreationEvent.Failed)
+            } finally {
+                isCreatingTask = false
+            }
+        }
     }
 
-    private fun deleteChat(chatId: Id) = launch {
+    private fun deleteChat(chat: Chat) = launch {
+        if (!userChoices.confirmChatRemoval(chat)) return@launch
+        val chatId = chat.id
         try {
             disableChat(chatId)
             deleteChatUseCase.invoke(chatId)
         } finally {
             enableChat(chatId)
         }
+    }
+
+    private fun toggleUnreadFilter() = reducer.updateState { oldState ->
+        oldState.copy(isUnreadOnly = !oldState.isUnreadOnly)
     }
 
     private fun enableChat(chatId: Id) = reducer.updateState { oldState ->
@@ -87,13 +115,20 @@ class ChatsViewModel @Inject constructor(
 
     interface State {
         val chats: ImmutableList<UiChat>
+        val hasChats: Boolean get() = chats.isNotEmpty()
+        val isUnreadOnly: Boolean get() = false
+        val unreadChatCount: Int get() = 0
     }
 
     private data class StateImpl(
         val originChats: List<Chat>,
         val disabledChatIds: Set<Id> = emptySet(),
+        override val isUnreadOnly: Boolean = false,
     ) : State {
+        override val hasChats: Boolean = originChats.isNotEmpty()
+        override val unreadChatCount: Int = originChats.count { it.hasUnreadMessages }
         override val chats: ImmutableList<UiChat> = originChats
+            .filter { !isUnreadOnly || it.hasUnreadMessages }
             .map { originChat ->
                 UiChat(
                     origin = originChat,

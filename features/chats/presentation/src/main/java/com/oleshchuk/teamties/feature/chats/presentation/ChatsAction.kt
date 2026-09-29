@@ -1,50 +1,27 @@
 package com.oleshchuk.teamties.feature.chats.presentation
 
 import com.oleshchuk.teamties.core.essentials.entities.Id
+import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraft
 
-/**
- * Actions executed by [chatsScreen].
- */
 sealed class ChatsAction {
 
-    /**
-     * Delete a chat with the specified [chatId].
-     */
-    data class DeleteChat(val chatId: Id) : ChatsAction()
+    data class DeleteChat(val chat: Chat) : ChatsAction()
 
-    /**
-     * Open the conversation with the specified [chatId].
-     */
     data class OpenChat(val chatId: Id, val title: String) : ChatsAction()
 
-    /**
-     * Open the directory to pick somebody to start a new chat with.
-     */
     data object CreateChat : ChatsAction()
 
-    /**
-     * Open the "My Tasks" screen.
-     */
     data object OpenTasks : ChatsAction()
 
-    /**
-     * Open the employee directory.
-     */
     data object OpenDirectory : ChatsAction()
 
-    /**
-     * Open the calendar.
-     */
     data object OpenCalendar : ChatsAction()
 
-    /**
-     * Open cross-cutting search.
-     */
     data object OpenSearch : ChatsAction()
 
-    /**
-     * Create a Jira task from a chat, linked to the chat's room.
-     */
-    data class CreateTask(val roomId: String, val summary: String) : ChatsAction()
+    data object ToggleUnreadFilter : ChatsAction()
+
+    data class CreateTask(val chatId: Id, val draft: TaskDraft) : ChatsAction()
 
 }

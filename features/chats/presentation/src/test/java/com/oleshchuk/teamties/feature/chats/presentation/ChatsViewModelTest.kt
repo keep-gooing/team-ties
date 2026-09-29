@@ -11,7 +11,9 @@ import com.oleshchuk.teamties.feature.chats.domain.DeleteChatUseCase
 import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.RefreshChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
+import com.oleshchuk.teamties.feature.chats.presentation.effects.ChatsUserChoices
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
+import com.oleshchuk.teamties.feature.tasks.domain.FindSimilarTasksUseCase
 import io.mockk.awaits
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -38,21 +40,30 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
     private lateinit var createTaskUseCase: CreateTaskUseCase
 
     @RelaxedMockK
+    private lateinit var findSimilarTasksUseCase: FindSimilarTasksUseCase
+
+    @RelaxedMockK
     private lateinit var refreshChatsUseCase: RefreshChatsUseCase
 
     @RelaxedMockK
     private lateinit var router: ChatsRouter
 
+    @MockK
+    private lateinit var userChoices: ChatsUserChoices
+
     private val chatsFlow = MutableStateFlow<Container<List<Chat>>>(successContainer(emptyList()))
 
     override fun createViewModel(): ChatsViewModel {
         every { getChatsUseCase.invoke() } returns chatsFlow
+        coEvery { userChoices.confirmChatRemoval(any()) } returns true
         return ChatsViewModel(
             getChatsUseCase,
             deleteChatUseCase,
             createTaskUseCase,
+            findSimilarTasksUseCase,
             refreshChatsUseCase,
             router,
+            userChoices,
         )
     }
 
@@ -108,7 +119,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         coEvery { deleteChatUseCase.invoke(chatId) } just awaits
         val collector = startCollectingState()
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
 
         val lastState = collector.lastItem.unwrap()
         assertFalse(lastState.chats[0].isEnabled)
@@ -122,7 +133,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         chatsFlow.value = successContainer(expectedChats)
         coEvery { deleteChatUseCase.invoke(chatId) } just runs
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
 
         coVerify(exactly = 1) {
             deleteChatUseCase.invoke(chatId)
@@ -141,7 +152,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         coEvery { deleteChatUseCase.invoke(chatId) } throws expectedException
         val collector = startCollectingState()
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
         advanceUntilIdle()
 
         val lastState = collector.lastItem.unwrap()
@@ -157,7 +168,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         val expectedException = RuntimeException("Deletion failed")
         coEvery { deleteChatUseCase.invoke(chatId) } throws expectedException
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
@@ -178,9 +189,9 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         chatsFlow.value = successContainer(expectedChats)
         coEvery { deleteChatUseCase.invoke(any()) } just awaits
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId1))
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId2))
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId3))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId1, title = "Chat")))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId2, title = "Chat")))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId3, title = "Chat")))
         advanceUntilIdle()
 
         coVerify(exactly = 1) {
@@ -207,8 +218,8 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         coEvery { deleteChatUseCase.invoke(any()) } just awaits
         val collector = startCollectingState()
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId1))
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId2))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId1, title = "Chat")))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId2, title = "Chat")))
 
         val lastState = collector.lastItem.unwrap()
         assertFalse(lastState.chats[0].isEnabled)
@@ -228,7 +239,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         coEvery { deleteChatUseCase.invoke(chatId) } just awaits
         val collector = startCollectingState()
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
 
         val lastState = collector.lastItem.unwrap()
         assertTrue(lastState.chats[0].isEnabled)
@@ -260,7 +271,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         coEvery { deleteChatUseCase.invoke(chatId) } just awaits
         val collector = startCollectingState()
 
-        viewModel.executeAction(ChatsAction.DeleteChat(chatId))
+        viewModel.executeAction(ChatsAction.DeleteChat(createChat(id = chatId, title = "Chat")))
 
         val updatedChats = listOf(
             createChat(id = chatId, title = "Chat 1 Updated"),
@@ -271,7 +282,54 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
         assertFalse(lastState.chats[0].isEnabled)
     }
 
+    @Test
+    fun `GIVEN rejected removal WHEN delete chat action is executed THEN chat is not deleted`() = runFlowTest {
+        val chat = createChat(id = Id(1L), title = "Chat 1")
+        chatsFlow.value = successContainer(listOf(chat))
+        coEvery { userChoices.confirmChatRemoval(chat) } returns false
+        val collector = startCollectingState()
+
+        viewModel.executeAction(ChatsAction.DeleteChat(chat))
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { deleteChatUseCase.invoke(any()) }
+        assertTrue(collector.lastItem.unwrap().chats[0].isEnabled)
+    }
+
+    @Test
+    fun `GIVEN chat WHEN delete chat action is executed THEN ask user for confirmation`() = runFlowTest {
+        val chat = createChat(id = Id(1L), title = "Chat 1")
+        chatsFlow.value = successContainer(listOf(chat))
+
+        viewModel.executeAction(ChatsAction.DeleteChat(chat))
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { userChoices.confirmChatRemoval(chat) }
+    }
+
     private fun FlowTestScope.startCollectingState() = viewModel.stateFlow.startCollecting()
+
+    @Test
+    fun `GIVEN chats with unread WHEN unread filter is toggled THEN only unread chats are listed`() = runFlowTest {
+        chatsFlow.value = successContainer(
+            listOf(
+                createChat(id = Id(1L), title = "Read"),
+                createChat(id = Id(2L), title = "Unread", unreadMessageCount = 3),
+            )
+        )
+        val collector = startCollectingState()
+
+        viewModel.executeAction(ChatsAction.ToggleUnreadFilter)
+
+        val filtered = collector.lastItem.unwrap()
+        assertEquals(listOf("Unread"), filtered.chats.map { it.title })
+        assertEquals(1, filtered.unreadChatCount)
+        assertTrue(filtered.hasChats)
+
+        viewModel.executeAction(ChatsAction.ToggleUnreadFilter)
+
+        assertEquals(2, collector.lastItem.unwrap().chats.size)
+    }
 
     private fun createChat(
         id: Id,

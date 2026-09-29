@@ -2,7 +2,7 @@ package com.oleshchuk.teamties.feature.chats.presentation.resources
 
 import android.content.Context
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
-import com.oleshchuk.teamties.feature.chats.domain.resources.ChatsStringProvider
+import com.oleshchuk.teamties.feature.chats.presentation.resources.ChatsStringProvider
 import com.oleshchuk.teamties.feature.chats.presentation.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

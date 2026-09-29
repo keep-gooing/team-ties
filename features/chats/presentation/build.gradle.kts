@@ -16,7 +16,6 @@ setupScreenshotTests()
 
 dependencies {
     api(projects.features.chats.domain)
-    // Create-task-from-chat action reuses the tasks domain use case.
     implementation(projects.features.tasks.domain)
     implementation(projects.core.essentials)
     implementation(projects.core.theme)
@@ -36,6 +35,10 @@ dependencies {
     implementation(libs.material.icons.extended)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.coil.compose)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

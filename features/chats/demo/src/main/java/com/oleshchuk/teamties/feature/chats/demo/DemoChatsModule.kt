@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.feature.chats.demo
 
+import com.oleshchuk.teamties.feature.chats.domain.repositories.ChatAppearanceRepository
 import com.oleshchuk.teamties.feature.chats.domain.repositories.ChatsRepository
 import com.oleshchuk.teamties.feature.chats.domain.repositories.MessagesRepository
 import dagger.Binds
@@ -16,5 +17,8 @@ internal interface DemoChatsModule {
 
     @Binds
     fun bindMessagesRepository(impl: DemoMessagesRepository): MessagesRepository
+
+    @Binds
+    fun bindChatAppearanceRepository(impl: DemoChatAppearanceRepository): ChatAppearanceRepository
 
 }

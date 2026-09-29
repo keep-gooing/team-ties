@@ -19,18 +19,21 @@ internal class DemoChatsRepository @Inject constructor() : ChatsRepository {
 
     private val subject = ReloadableSource<List<Chat>> {
         delay(1000)
+        val now = System.currentTimeMillis()
         emit(listOf(
             Chat.Default(
                 id = Id(1),
                 title = "John",
                 lastMessage = "Hello!",
                 unreadMessageCount = 19,
+                lastMessageAt = now - 15 * 60 * 1000L,
             ),
             Chat.Default(
                 id = Id(2),
                 title = "Jane",
                 lastMessage = "Lorem Ipsum Test Test",
                 unreadMessageCount = 1,
+                lastMessageAt = now - 26 * 60 * 60 * 1000L,
             ),
             Chat.Default(
                 id = Id(3),
@@ -61,14 +64,13 @@ internal class DemoChatsRepository @Inject constructor() : ChatsRepository {
     }
 
     override suspend fun refreshChats() {
-        // Demo data lives in memory and is always up to date.
     }
 
-    override suspend fun startDirectChat(matrixUserId: String): Id {
+    override suspend fun startDirectChat(userId: Id): Id {
         delay(500)
         val newChat = Chat.Default(
-            id = Id(matrixUserId),
-            title = matrixUserId.removePrefix("@").substringBefore(':'),
+            id = userId,
+            title = userId.value.removePrefix("@").substringBefore(':'),
             lastMessage = null,
         )
         subject.updateIfSuccess { chats ->
