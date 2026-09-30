@@ -2,44 +2,70 @@ package com.oleshchuk.teamties.glue.tasks
 
 import com.oleshchuk.teamties.core.essentials.container.ListContainerFlow
 import com.oleshchuk.teamties.core.essentials.container.ReloadableSource
+import com.oleshchuk.teamties.core.data.network.NetworkConfig
+import com.oleshchuk.teamties.data.ChatsDataRepository
 import com.oleshchuk.teamties.data.TasksDataRepository
+import com.oleshchuk.teamties.feature.tasks.domain.entities.NewTask
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
+import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskComment
+import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskCreation
+import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskDetails
 import com.oleshchuk.teamties.feature.tasks.domain.repositories.TasksRepository
+import com.oleshchuk.teamties.glue.tasks.mappers.toDataNewTask
+import com.oleshchuk.teamties.glue.tasks.mappers.toDomainComment
 import com.oleshchuk.teamties.glue.tasks.mappers.toDomainTask
+import com.oleshchuk.teamties.glue.tasks.mappers.toDomainTaskDetails
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.oleshchuk.teamties.glue.tasks.mappers.mapTasksErrors
 
-/**
- * Binds the domain [TasksRepository] to the data layer: loads tasks from the
- * integration service via [TasksDataRepository] and maps them into domain
- * entities. Backed by a [LazyFlowSubject] so the screen gets reloadable
- * (pull-to-refresh) behaviour for free.
- */
 @Singleton
 internal class TasksRepositoryImpl @Inject constructor(
     private val dataRepository: TasksDataRepository,
+    private val chatsDataRepository: ChatsDataRepository,
+    private val networkConfig: NetworkConfig,
 ) : TasksRepository {
 
     private val subject = ReloadableSource<List<Task>> {
-        emit(dataRepository.getMyTasks().map { it.toDomainTask() })
+        emit(mapTasksErrors { dataRepository.getMyTasks() }.map { it.toDomainTask() })
     }
 
     override fun getMyTasks(): ListContainerFlow<Task> {
         return subject.listen()
     }
 
-    override suspend fun createTask(roomId: String, summary: String, description: String?): Task {
-        val task = dataRepository.createTask(roomId, summary, description).toDomainTask()
-        // Prepend to the cached list so the new task shows up immediately.
+    override suspend fun getTaskDetails(taskKey: String): TaskDetails {
+        val details = mapTasksErrors { dataRepository.getTaskDetails(taskKey) }.toDomainTaskDetails()
+        subject.updateIfSuccess { tasks -> tasks.map { if (it.key == taskKey) details.task else it } }
+        return details
+    }
+
+    override suspend fun createTask(newTask: NewTask): TaskCreation {
+        val warnings = mutableSetOf<TaskCreation.Warning>()
+        newTask.chatId?.let { chatId ->
+            runCatching { chatsDataRepository.inviteUser(chatId.value, networkConfig.botUserId) }
+                .onFailure { warnings += TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE }
+        }
+        val created = mapTasksErrors { dataRepository.createTask(newTask.toDataNewTask()) }
+        val task = created.toDomainTask()
         subject.updateIfSuccess { tasks -> listOf(task) + tasks.filterNot { it.key == task.key } }
-        return task
+        return TaskCreation(task = task, warnings = warnings + created.warnings.mapNotNull(::warningOf))
+    }
+
+    private fun warningOf(code: String): TaskCreation.Warning? = when (code) {
+        "extras_dropped" -> TaskCreation.Warning.EXTRAS_DROPPED
+        "chat_sync_unavailable" -> TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE
+        else -> null
     }
 
     override suspend fun changeStatus(taskKey: String, targetStatus: String): Task {
-        val updated = dataRepository.transitionTask(taskKey, targetStatus).toDomainTask()
-        // Reflect the new status in the cached list.
+        val updated = mapTasksErrors { dataRepository.transitionTask(taskKey, targetStatus) }.toDomainTask()
         subject.updateIfSuccess { tasks -> tasks.map { if (it.key == updated.key) updated else it } }
         return updated
+    }
+
+    override suspend fun addComment(taskKey: String, body: String): TaskComment {
+        return mapTasksErrors { dataRepository.addComment(taskKey, body) }.toDomainComment()
     }
 
 }

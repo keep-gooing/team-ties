@@ -6,6 +6,7 @@ import com.oleshchuk.teamties.feature.search.domain.repositories.SearchRepositor
 import com.oleshchuk.teamties.glue.search.mappers.toDomainOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.oleshchuk.teamties.glue.search.mappers.mapSearchErrors
 
 @Singleton
 internal class SearchRepositoryImpl @Inject constructor(
@@ -13,7 +14,7 @@ internal class SearchRepositoryImpl @Inject constructor(
 ) : SearchRepository {
 
     override suspend fun search(query: String): List<SearchResult> {
-        return dataRepository.search(query).mapNotNull { it.toDomainOrNull() }
+        return mapSearchErrors { dataRepository.search(query) }.mapNotNull { it.toDomainOrNull() }
     }
 
 }

@@ -4,7 +4,6 @@ import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.data.search.entities.DataSearchResult
 import com.oleshchuk.teamties.feature.search.domain.entities.SearchResult
 
-/** Maps a data-layer search result into the domain sealed type (null if unknown). */
 fun DataSearchResult.toDomainOrNull(): SearchResult? = when (type.uppercase()) {
     "TASK" -> SearchResult.TaskResult(
         id = Id(id),
@@ -17,8 +16,8 @@ fun DataSearchResult.toDomainOrNull(): SearchResult? = when (type.uppercase()) {
         id = Id(id),
         title = title,
         subtitle = subtitle,
-        roomId = roomId.orEmpty(),
-        eventId = eventId.orEmpty(),
+        chatId = Id(roomId.orEmpty()),
+        messageId = Id(eventId.orEmpty()),
     )
     else -> null
 }

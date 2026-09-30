@@ -9,19 +9,15 @@ import com.oleshchuk.teamties.glue.calendar.mappers.toDomainOverview
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.oleshchuk.teamties.glue.calendar.mappers.mapCalendarErrors
 
-/**
- * Binds the domain [CalendarRepository] to the data layer: loads the calendar
- * overview from the integration service and maps it to a domain model. Backed
- * by a [LazyFlowSubject] for reloadable behaviour.
- */
 @Singleton
 internal class CalendarRepositoryImpl @Inject constructor(
     private val dataRepository: CalendarDataRepository,
 ) : CalendarRepository {
 
     private val subject = ReloadableSource<CalendarOverview> {
-        emit(dataRepository.getCalendar().toDomainOverview())
+        emit(mapCalendarErrors { dataRepository.getCalendar() }.toDomainOverview())
     }
 
     override fun getCalendar(): Flow<Container<CalendarOverview>> {

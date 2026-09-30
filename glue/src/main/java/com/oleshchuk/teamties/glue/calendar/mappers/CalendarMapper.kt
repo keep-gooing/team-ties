@@ -18,6 +18,12 @@ internal fun DataCalendarEvent.toDomainEvent(): CalendarEvent = CalendarEvent.De
     start = start,
     end = end,
     location = location,
+    meetingUrl = meetingUrl,
+    room = room,
+    address = address,
+    organizer = organizer,
+    attendees = attendees,
+    description = description,
 )
 
 internal fun String.toAvailability(): Availability =

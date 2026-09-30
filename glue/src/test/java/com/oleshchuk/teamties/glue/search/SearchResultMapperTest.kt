@@ -26,8 +26,8 @@ class SearchResultMapperTest {
         val result = data.toDomainOrNull()
         assertTrue(result is SearchResult.MessageResult)
         result as SearchResult.MessageResult
-        assertEquals("!room", result.roomId)
-        assertEquals("\$e", result.eventId)
+        assertEquals("!room", result.chatId.value)
+        assertEquals("\$e", result.messageId.value)
     }
 
     @Test

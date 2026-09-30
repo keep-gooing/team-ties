@@ -25,6 +25,6 @@ class EmployeeMapperTest {
         assertEquals("Engineering", employee.department)
         assertEquals("Android Developer", employee.role)
         assertEquals("alice@corp.local", employee.email)
-        assertEquals("@alice:localhost", employee.matrixUserId)
+        assertEquals("@alice:localhost", employee.messengerUserId.value)
     }
 }
