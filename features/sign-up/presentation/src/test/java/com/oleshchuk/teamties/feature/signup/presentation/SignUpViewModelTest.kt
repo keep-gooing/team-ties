@@ -8,7 +8,7 @@ import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
 import com.oleshchuk.teamties.feature.signup.domain.entities.NewAccount
 import com.oleshchuk.teamties.feature.signup.domain.entities.ValidationResult
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.base.AbstractValidationException
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
+import com.oleshchuk.teamties.feature.signup.presentation.resources.SignUpStringProvider
 import com.oleshchuk.teamties.feature.signup.presentation.SignUpViewModel.Companion.VALIDATION_PERIOD_MILLIS
 import io.mockk.awaits
 import io.mockk.coEvery
@@ -110,7 +110,7 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
         val account = NewAccount.Default()
         val expectedException = mockk<AbstractValidationException>()
         every { expectedException.inputField } returns InputField.RepeatPassword
-        every { expectedException.getLocalizedErrorMessage(any<SignUpStringProvider>()) } returns "message"
+        every { stringProvider.validationError(expectedException) } returns "message"
         coEvery { signUpUseCase.invoke(account) } throws expectedException
 
         viewModel.executeAction(SignUpAction.SignUp(account))
@@ -127,7 +127,7 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
         val expectedInputField = InputField.RepeatPassword
         val expectedErrorMessage = "Error!"
         every { expectedException.inputField } returns expectedInputField
-        every { expectedException.getLocalizedErrorMessage(stringProvider) } returns expectedErrorMessage
+        every { stringProvider.validationError(expectedException) } returns expectedErrorMessage
         coEvery { signUpUseCase.invoke(account) } throws expectedException
         val collector = startCollectingState()
 
@@ -163,7 +163,6 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
 
         viewModel.executeAction(SignUpAction.Validate(account1))
 
-        // only 1st validation is executed, since requests are submitted too frequently
         coVerify(exactly = 1) {
             validateAccountUseCase.invoke(refEq(account1))
         }
@@ -173,7 +172,6 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
         advanceTimeBy(VALIDATION_PERIOD_MILLIS / 4)
         viewModel.executeAction(SignUpAction.Validate(account3))
 
-        // after 1001ms -> only the last validation request should be processed
         advanceTimeBy(VALIDATION_PERIOD_MILLIS / 2 + 1)
         coVerify(exactly = 0) {
             validateAccountUseCase.invoke(refEq(account2))
@@ -223,9 +221,9 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
         val expectedException1 = mockk<AbstractValidationException>()
         val expectedException2 = mockk<AbstractValidationException>()
         every { expectedException1.inputField } returns expectedField1
-        every { expectedException1.getLocalizedErrorMessage(stringProvider) } returns expectedMessage1
+        every { stringProvider.validationError(expectedException1) } returns expectedMessage1
         every { expectedException2.inputField } returns expectedField2
-        every { expectedException2.getLocalizedErrorMessage(stringProvider) } returns expectedMessage2
+        every { stringProvider.validationError(expectedException2) } returns expectedMessage2
         coEvery { validateAccountUseCase.invoke(account) } returns ValidationResult.Failure(
             listOf(expectedException1, expectedException2)
         )
@@ -254,9 +252,9 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
         val expectedException1 = mockk<AbstractValidationException>()
         val expectedException2 = mockk<AbstractValidationException>()
         every { expectedException1.inputField } returns expectedField1
-        every { expectedException1.getLocalizedErrorMessage(stringProvider) } returns expectedMessage1
+        every { stringProvider.validationError(expectedException1) } returns expectedMessage1
         every { expectedException2.inputField } returns expectedField2
-        every { expectedException2.getLocalizedErrorMessage(stringProvider) } returns expectedMessage2
+        every { stringProvider.validationError(expectedException2) } returns expectedMessage2
         coEvery { validateAccountUseCase.invoke(account) } returns ValidationResult.Failure(
             listOf(expectedException1, expectedException2)
         )
@@ -280,4 +278,3 @@ class SignUpViewModelTest : AbstractViewModelTest<SignUpViewModel>() {
     private fun FlowTestScope.startCollectingState() = viewModel.stateFlow.startCollecting()
 
 }
-

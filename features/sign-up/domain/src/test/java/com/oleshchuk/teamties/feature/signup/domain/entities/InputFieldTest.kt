@@ -9,8 +9,6 @@ import kotlin.test.assertIs
 
 class InputFieldTest {
 
-    // ========== Login Field Tests ==========
-
     @Test
     fun `GIVEN empty string WHEN Login validate is called THEN returns Failure with EmptyFieldException`() {
         val result = InputField.Login.validate("")
@@ -78,8 +76,6 @@ class InputFieldTest {
         assertIs<ValidationResult.Success>(result)
     }
 
-    // ========== Password Field Tests ==========
-
     @Test
     fun `GIVEN empty string WHEN Password validate is called THEN returns Failure with EmptyFieldException`() {
         val result = InputField.Password.validate("")
@@ -145,8 +141,6 @@ class InputFieldTest {
 
         assertIs<ValidationResult.Success>(result)
     }
-
-    // ========== RepeatPassword Field Tests ==========
 
     @Test
     fun `GIVEN empty string WHEN RepeatPassword validate is called THEN returns Failure with EmptyFieldException`() {
@@ -214,8 +208,6 @@ class InputFieldTest {
         assertIs<ValidationResult.Success>(result)
     }
 
-    // ========== FirstName Field Tests ==========
-
     @Test
     fun `GIVEN empty string WHEN FirstName validate is called THEN returns Failure with EmptyFieldException`() {
         val result = InputField.FirstName.validate("")
@@ -281,8 +273,6 @@ class InputFieldTest {
 
         assertIs<ValidationResult.Success>(result)
     }
-
-    // ========== LastName Field Tests ==========
 
     @Test
     fun `GIVEN empty string WHEN LastName validate is called THEN returns Failure with EmptyFieldException`() {

@@ -37,7 +37,7 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
     }
 
     @Test
-    fun `GIVEN key feature is shown WHEN init THEN state is Success`() = runTest {
+    fun `GIVEN key feature is shown WHEN init THEN state is Success`() = runFlowTest {
         val keyFeature = mockk<KeyFeature>()
         every { showKeyFeatureUseCase() } returns flowOf(ShowKeyFeatureResult.Show(keyFeature))
 
@@ -51,7 +51,7 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
     }
 
     @Test
-    fun `GIVEN skip key feature AND authorized WHEN init THEN launch chats`() = runTest {
+    fun `GIVEN skip key feature AND authorized WHEN init THEN launch chats`() = runFlowTest {
         every { showKeyFeatureUseCase() } returns flowOf(ShowKeyFeatureResult.Skip)
         coEvery { isAuthorizedUseCase() } returns true
 
@@ -59,11 +59,11 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
         this.runCurrent()
         this.advanceUntilIdle()
 
-        coVerify(exactly = 1) { router.launchChats() }
+        coVerify(exactly = 1) { router.launchHome() }
     }
 
     @Test
-    fun `GIVEN skip key feature AND not authorized WHEN init THEN launch sign in`() = runTest {
+    fun `GIVEN skip key feature AND not authorized WHEN init THEN launch sign in`() = runFlowTest {
         every { showKeyFeatureUseCase() } returns flowOf(ShowKeyFeatureResult.Skip)
         coEvery { isAuthorizedUseCase() } returns false
 
@@ -75,7 +75,7 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
     }
 
     @Test
-    fun `GIVEN skip key feature AND error WHEN init THEN state is Error`() = runTest {
+    fun `GIVEN skip key feature AND error WHEN init THEN state is Error`() = runFlowTest {
         val exception = IllegalStateException()
         every { showKeyFeatureUseCase() } returns flowOf(ShowKeyFeatureResult.Skip)
         coEvery { isAuthorizedUseCase() } throws exception
@@ -90,18 +90,17 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
     }
 
     @Test
-    fun `GIVEN authorized WHEN letsGo is called THEN launch chats`() = runTest {
+    fun `GIVEN authorized WHEN letsGo is called THEN launch chats`() = runFlowTest {
         coEvery { isAuthorizedUseCase() } returns true
 
         viewModel.letsGo()
-        // Wait for coroutine to start and finish
         scope.runCurrent()
 
-        coVerify(exactly = 1) { router.launchChats() }
+        coVerify(exactly = 1) { router.launchHome() }
     }
 
     @Test
-    fun `GIVEN not authorized WHEN letsGo is called THEN launch sign in`() = runTest {
+    fun `GIVEN not authorized WHEN letsGo is called THEN launch sign in`() = runFlowTest {
         coEvery { isAuthorizedUseCase() } returns false
 
         viewModel.letsGo()
@@ -111,7 +110,7 @@ class InitViewModelTest : AbstractViewModelTest<InitViewModel>() {
     }
 
     @Test
-    fun `GIVEN progress is active WHEN letsGo is called THEN does nothing`() = runTest {
+    fun `GIVEN progress is active WHEN letsGo is called THEN does nothing`() = runFlowTest {
         coEvery { isAuthorizedUseCase() } coAnswers {
             kotlinx.coroutines.delay(1000)
             true

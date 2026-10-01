@@ -10,14 +10,6 @@ import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooShortValueExce
 
 interface SignUpUseCase {
 
-    /**
-     * @throws EmptyFieldException
-     * @throws InvalidRangeException
-     * @throws LoginAlreadyExistsException
-     * @throws PasswordMismatchException
-     * @throws TooLongValueException
-     * @throws TooShortValueException
-     */
     suspend operator fun invoke(account: NewAccount)
 
 }

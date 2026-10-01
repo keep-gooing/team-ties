@@ -36,7 +36,7 @@ import com.oleshchuk.teamties.core.theme.previews.PreviewScreenContent
 import com.oleshchuk.teamties.core.theme.previews.ScreenPreview
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
 import com.oleshchuk.teamties.feature.signup.domain.entities.NewAccount
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
+import com.oleshchuk.teamties.feature.signup.presentation.resources.SignUpStringProvider
 import com.oleshchuk.teamties.feature.signup.presentation.SignUpViewModel.State
 import com.oleshchuk.teamties.feature.signup.presentation.resources.SignUpStringProviderImpl
 import kotlinx.collections.immutable.ImmutableMap
@@ -165,7 +165,7 @@ private fun SignUpUiState.SignUpTextField(
         supportingText = errorMessages[inputField]?.let {
             { Text(it) }
         },
-        label = { Text(inputField.fieldName(stringProvider)) },
+        label = { Text(stringProvider.fieldName(inputField)) },
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboardType,
             imeAction = imeAction,

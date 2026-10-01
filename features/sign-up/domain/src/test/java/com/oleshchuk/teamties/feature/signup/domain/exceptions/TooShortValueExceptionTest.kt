@@ -1,25 +1,11 @@
 package com.oleshchuk.teamties.feature.signup.domain.exceptions
 
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
-import io.mockk.MockKAnnotations
-import io.mockk.every
-import io.mockk.impl.annotations.MockK
-import io.mockk.verify
-import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class TooShortValueExceptionTest {
-
-    @MockK
-    private lateinit var stringProvider: SignUpStringProvider
-
-    @Before
-    fun setUp() {
-        MockKAnnotations.init(this, relaxed = true)
-    }
 
     @Test
     fun `GIVEN TooShortValueException WHEN created THEN has correct inputField`() {
@@ -81,30 +67,6 @@ class TooShortValueExceptionTest {
         assertTrue(message!!.contains("LastName"))
         assertTrue(message.contains("4"))
         assertTrue(message.contains("3"))
-    }
-
-    @Test
-    fun `GIVEN TooShortValueException WHEN getLocalizedErrorMessage is called THEN calls stringProvider tooShortValueError`() {
-        val exception = TooShortValueException(InputField.Login, "abc")
-        val expectedMessage = "Login is too short"
-        every { stringProvider.tooShortValueError(InputField.Login) } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.tooShortValueError(InputField.Login) }
-    }
-
-    @Test
-    fun `GIVEN TooShortValueException with Password WHEN getLocalizedErrorMessage is called THEN calls stringProvider with correct field`() {
-        val exception = TooShortValueException(InputField.Password, "abc")
-        val expectedMessage = "Password is too short"
-        every { stringProvider.tooShortValueError(InputField.Password) } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.tooShortValueError(InputField.Password) }
     }
 
     @Test

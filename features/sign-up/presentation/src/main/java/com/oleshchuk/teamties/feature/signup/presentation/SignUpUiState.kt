@@ -4,7 +4,7 @@ import androidx.compose.runtime.Stable
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
 import com.oleshchuk.teamties.feature.signup.domain.entities.NewAccount
 import androidx.compose.runtime.State
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
+import com.oleshchuk.teamties.feature.signup.presentation.resources.SignUpStringProvider
 import kotlinx.collections.immutable.ImmutableMap
 
 @Stable

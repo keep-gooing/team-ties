@@ -61,7 +61,7 @@ class InitViewModel @Inject constructor(
         awaitDependencies()
         val isAuthorized = isAuthorizedUseCase()
         if (isAuthorized) {
-            router.launchChats()
+            router.launchHome()
         } else {
             router.launchSignIn()
         }

@@ -106,7 +106,7 @@ fun SignInContent(
         if (isPortrait) {
             Image(
                 modifier = Modifier.size(Dimens.LargeImageSize),
-                painter = painterResource(R.drawable.sign_in_logo),
+                painter = painterResource(R.drawable.signin_logo),
                 contentDescription = "logo"
             )
             MediumVerticalSpace()

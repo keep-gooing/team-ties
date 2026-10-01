@@ -5,30 +5,14 @@ import com.oleshchuk.teamties.feature.signup.domain.exceptions.EmptyFieldExcepti
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.InvalidRangeException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooLongValueException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooShortValueException
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
 
-/**
- * Represents any input field within the Sign-Up feature.
- */
 sealed interface InputField<T : Any> {
 
-    /**
-     * Localized name of the input field.
-     */
-    val fieldName: SignUpStringProvider.() -> String
-
-    /**
-     * Validate the specified [value], entered into this input field.
-     */
     fun validate(value: T): ValidationResult
 
-    /**
-     * Subtype for all text input fields.
-     */
     sealed class Text(
-        override val fieldName: SignUpStringProvider.() -> String,
-        val minChars: Int, // <-- can be also replaced by IntRange
-        val maxChars: Int, //
+        val minChars: Int,
+        val maxChars: Int,
     ) : InputField<String> {
 
         override fun validate(value: String): ValidationResult {
@@ -43,11 +27,7 @@ sealed interface InputField<T : Any> {
 
     }
 
-    /**
-     * Subtype for all int input fields.
-     */
     sealed class Number(
-        override val fieldName: SignUpStringProvider.() -> String,
         val range: IntRange = Int.MIN_VALUE..Int.MAX_VALUE,
     ) : InputField<Int> {
         override fun validate(value: Int): ValidationResult {
@@ -60,37 +40,31 @@ sealed interface InputField<T : Any> {
     }
 
     data object Login : Text(
-        fieldName = { loginField },
         minChars = 4,
         maxChars = 16,
     )
 
     data object Password : Text(
-        fieldName = { passwordField },
         minChars = MIN_PASSWORD_LENGTH,
         maxChars = MAX_PASSWORD_LENGTH,
     )
 
     data object RepeatPassword : Text(
-        fieldName = { repeatPasswordField },
         minChars = MIN_PASSWORD_LENGTH,
         maxChars = MAX_PASSWORD_LENGTH,
     )
 
     data object FirstName : Text(
-        fieldName = { firstNameField },
         minChars = 2,
         maxChars = 32,
     )
 
     data object LastName : Text(
-        fieldName = { lastNameField },
         minChars = 4,
         maxChars = 32,
     )
 
     data object Age : Number(
-        fieldName = { ageField },
         range = 18..150
     )
 

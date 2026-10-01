@@ -1,25 +1,11 @@
 package com.oleshchuk.teamties.feature.signup.domain.exceptions
 
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
-import io.mockk.MockKAnnotations
-import io.mockk.every
-import io.mockk.impl.annotations.MockK
-import io.mockk.verify
-import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class LoginAlreadyExistsExceptionTest {
-
-    @MockK
-    private lateinit var stringProvider: SignUpStringProvider
-
-    @Before
-    fun setUp() {
-        MockKAnnotations.init(this, relaxed = true)
-    }
 
     @Test
     fun `GIVEN LoginAlreadyExistsException WHEN created THEN has correct login property`() {
@@ -56,29 +42,6 @@ class LoginAlreadyExistsExceptionTest {
 
         val message = exception.message
         assertTrue(message!!.contains(login))
-    }
-
-    @Test
-    fun `GIVEN LoginAlreadyExistsException WHEN getLocalizedErrorMessage is called THEN calls stringProvider loginAlreadyExistsError`() {
-        val exception = LoginAlreadyExistsException("testuser")
-        val expectedMessage = "This login already exists"
-        every { stringProvider.loginAlreadyExistsError } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.loginAlreadyExistsError }
-    }
-
-    @Test
-    fun `GIVEN LoginAlreadyExistsException WHEN getLocalizedErrorMessage is called with different message THEN returns correct localized message`() {
-        val exception = LoginAlreadyExistsException("testuser")
-        val expectedMessage = "Ce login existe déjà"
-        every { stringProvider.loginAlreadyExistsError } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
     }
 
     @Test

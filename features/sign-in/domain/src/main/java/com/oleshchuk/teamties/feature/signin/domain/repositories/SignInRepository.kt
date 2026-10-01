@@ -6,11 +6,6 @@ import com.oleshchuk.teamties.feature.signin.domain.exceptions.InvalidCredential
 
 interface SignInRepository {
 
-    /**
-     * Exchange the specified [credentials] for a token.
-     *
-     * @throws InvalidCredentialsException
-     */
     suspend fun signIn(credentials: Credentials): Token
 
 }

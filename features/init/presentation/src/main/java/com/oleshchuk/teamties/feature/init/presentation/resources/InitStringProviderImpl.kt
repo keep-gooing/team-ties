@@ -1,7 +1,7 @@
 package com.oleshchuk.teamties.feature.init.presentation.resources
 
 import android.content.Context
-import com.oleshchuk.teamties.feature.init.domain.resources.InitStringProvider
+import com.oleshchuk.teamties.feature.init.presentation.resources.InitStringProvider
 import com.oleshchuk.teamties.feature.init.presentation.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

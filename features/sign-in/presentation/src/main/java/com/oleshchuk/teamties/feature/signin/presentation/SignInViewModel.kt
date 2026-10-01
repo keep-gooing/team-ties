@@ -7,7 +7,7 @@ import com.oleshchuk.teamties.feature.signin.domain.SignInUseCase
 import com.oleshchuk.teamties.feature.signin.domain.entities.Credentials
 import com.oleshchuk.teamties.feature.signin.domain.entities.InputField
 import com.oleshchuk.teamties.feature.signin.domain.exceptions.EmptyFieldException
-import com.oleshchuk.teamties.feature.signin.domain.resources.SignInStringProvider
+import com.oleshchuk.teamties.feature.signin.presentation.resources.SignInStringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject

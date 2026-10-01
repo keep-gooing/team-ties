@@ -1,25 +1,11 @@
 package com.oleshchuk.teamties.feature.signup.domain.exceptions
 
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
-import io.mockk.MockKAnnotations
-import io.mockk.every
-import io.mockk.impl.annotations.MockK
-import io.mockk.verify
-import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class TooLongValueExceptionTest {
-
-    @MockK
-    private lateinit var stringProvider: SignUpStringProvider
-
-    @Before
-    fun setUp() {
-        MockKAnnotations.init(this, relaxed = true)
-    }
 
     @Test
     fun `GIVEN TooLongValueException WHEN created THEN has correct inputField`() {
@@ -97,30 +83,6 @@ class TooLongValueExceptionTest {
         assertTrue(message!!.contains("RepeatPassword"))
         assertTrue(message.contains("24"))
         assertTrue(message.contains("25"))
-    }
-
-    @Test
-    fun `GIVEN TooLongValueException WHEN getLocalizedErrorMessage is called THEN calls stringProvider tooLongValueError`() {
-        val exception = TooLongValueException(InputField.Login, "a".repeat(20))
-        val expectedMessage = "Login is too long"
-        every { stringProvider.tooLongValueError(InputField.Login) } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.tooLongValueError(InputField.Login) }
-    }
-
-    @Test
-    fun `GIVEN TooLongValueException with Password WHEN getLocalizedErrorMessage is called THEN calls stringProvider with correct field`() {
-        val exception = TooLongValueException(InputField.Password, "a".repeat(30))
-        val expectedMessage = "Password is too long"
-        every { stringProvider.tooLongValueError(InputField.Password) } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.tooLongValueError(InputField.Password) }
     }
 
     @Test

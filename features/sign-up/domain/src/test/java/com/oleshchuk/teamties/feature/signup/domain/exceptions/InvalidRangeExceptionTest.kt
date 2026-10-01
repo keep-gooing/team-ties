@@ -1,25 +1,11 @@
 package com.oleshchuk.teamties.feature.signup.domain.exceptions
 
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
-import io.mockk.MockKAnnotations
-import io.mockk.every
-import io.mockk.impl.annotations.MockK
-import io.mockk.verify
-import org.junit.Before
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class InvalidRangeExceptionTest {
-
-    @MockK
-    private lateinit var stringProvider: SignUpStringProvider
-
-    @Before
-    fun setUp() {
-        MockKAnnotations.init(this, relaxed = true)
-    }
 
     @Test
     fun `GIVEN InvalidRangeException WHEN created THEN has correct inputField`() {
@@ -67,18 +53,6 @@ class InvalidRangeExceptionTest {
 
         assertTrue(message!!.contains("Age"))
         assertTrue(message.contains("18..150"))
-    }
-
-    @Test
-    fun `GIVEN InvalidRangeException WHEN getLocalizedErrorMessage is called THEN calls stringProvider invalidRangeError`() {
-        val exception = InvalidRangeException(InputField.Age, 15)
-        val expectedMessage = "Age is out of valid range"
-        every { stringProvider.invalidRangeError(InputField.Age) } returns expectedMessage
-
-        val result = exception.getLocalizedErrorMessage(stringProvider)
-
-        assertEquals(expectedMessage, result)
-        verify(exactly = 1) { stringProvider.invalidRangeError(InputField.Age) }
     }
 
     @Test

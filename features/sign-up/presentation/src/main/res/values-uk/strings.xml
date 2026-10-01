@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signup_title">Реєстрація</string>
+    <string name="signup_login">Логін</string>
+    <string name="signup_password">Пароль</string>
+    <string name="signup_repeat_password">Повторіть пароль</string>
+    <string name="signup_first_name">Ім\'я</string>
+    <string name="signup_last_name">Прізвище</string>
+    <string name="signup_age">Вік</string>
+    <string name="signup_login_already_exists_error">Такий логін уже існує</string>
+    <string name="signup_password_mismatch_error">Паролі не збігаються</string>
+    <string name="signup_empty_field_error">Поле «%1$s» порожнє</string>
+    <string name="signup_invalid_range_error">Значення «%1$s» має бути від %2$d до %3$d</string>
+    <string name="signup_too_long_value_error">Значення «%1$s» задовге (максимум %2$d символів)</string>
+    <string name="signup_too_short_value_error">Значення «%1$s» закоротке (мінімум %2$d символів)</string>
+    <string name="signup_create_account">Створити обліковий запис</string>
+    <string name="signup_congratulations">Вітаємо!\nОбліковий запис успішно створено!</string>
+    <string name="signup_go_to_login">Перейти до входу</string>
+    <string name="signup_congratulations_title">Вітаємо</string>
+</resources>

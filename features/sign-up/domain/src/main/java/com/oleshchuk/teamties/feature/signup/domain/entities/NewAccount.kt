@@ -2,9 +2,6 @@ package com.oleshchuk.teamties.feature.signup.domain.entities
 
 import kotlin.String
 
-/**
- * Data required for registering a new account.
- */
 interface NewAccount {
 
     val login: String
@@ -28,10 +25,6 @@ interface NewAccount {
     }
 }
 
-/**
- * Convert all properties from [NewAccount] into a list of fields that
- * can be validated or used for easier rendering.
- */
 fun NewAccount.toFieldValues(): List<InputFieldValue<*>> {
     return listOf(
         InputFieldValue(InputField.Login, login),

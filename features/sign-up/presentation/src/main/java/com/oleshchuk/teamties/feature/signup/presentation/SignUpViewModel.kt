@@ -16,7 +16,7 @@ import com.oleshchuk.teamties.feature.signup.domain.entities.NewAccount
 import com.oleshchuk.teamties.feature.signup.domain.entities.ValidationResult
 import com.oleshchuk.teamties.feature.signup.domain.entities.toFieldValues
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.base.AbstractValidationException
-import com.oleshchuk.teamties.feature.signup.domain.resources.SignUpStringProvider
+import com.oleshchuk.teamties.feature.signup.presentation.resources.SignUpStringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
@@ -71,7 +71,7 @@ class SignUpViewModel @Inject constructor(
             router.launchCongrats()
         } catch (e: AbstractValidationException) {
             renderValidationException(account, e)
-            throw e // <-- process by default exceptionHandler (show error dialog)
+            throw e
         }
     }
 
@@ -128,7 +128,7 @@ class SignUpViewModel @Inject constructor(
     }
 
     private fun toErrorMessagePair(e: AbstractValidationException) =
-        e.inputField to e.getLocalizedErrorMessage(stringProvider)
+        e.inputField to stringProvider.validationError(e)
 
     interface State {
         val isSignUpInProgress: Boolean
