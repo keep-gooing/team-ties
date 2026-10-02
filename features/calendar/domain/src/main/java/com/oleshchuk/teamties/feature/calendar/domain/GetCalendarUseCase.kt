@@ -6,9 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface GetCalendarUseCase {
 
-    /**
-     * Observe the user's calendar overview.
-     */
     operator fun invoke(): Flow<Container<CalendarOverview>>
 
 }

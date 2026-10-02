@@ -2,9 +2,6 @@ package com.oleshchuk.teamties.feature.directory.domain.entities
 
 import com.oleshchuk.teamties.core.essentials.entities.Id
 
-/**
- * An employee in the corporate directory.
- */
 interface Employee {
 
     val id: Id
@@ -17,10 +14,23 @@ interface Employee {
 
     val email: String?
 
-    /**
-     * Matrix user id (e.g. `@alice:localhost`) used to start a chat.
-     */
-    val matrixUserId: String
+    val messengerUserId: Id
+
+    val phone: String?
+
+    val office: String?
+
+    val timeZone: String?
+
+    val manager: String?
+
+    val status: String?
+
+    val startDate: String?
+
+    val skills: List<String>
+
+    val avatarUrl: String?
 
     data class Default(
         override val id: Id,
@@ -28,6 +38,14 @@ interface Employee {
         override val department: String,
         override val role: String,
         override val email: String? = null,
-        override val matrixUserId: String,
+        override val messengerUserId: Id,
+        override val phone: String? = null,
+        override val office: String? = null,
+        override val timeZone: String? = null,
+        override val manager: String? = null,
+        override val status: String? = null,
+        override val startDate: String? = null,
+        override val skills: List<String> = emptyList(),
+        override val avatarUrl: String? = null,
     ) : Employee
 }

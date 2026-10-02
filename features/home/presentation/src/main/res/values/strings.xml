@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Corporate Workspace</string>
+
+    <string name="home_chats_title">Chats</string>
+    <string name="home_chats_subtitle">Talk to your colleagues</string>
+
+    <string name="home_directory_title">Contacts</string>
+    <string name="home_directory_subtitle">Find people and their details</string>
+
+    <string name="home_tasks_title">My Tasks</string>
+    <string name="home_tasks_subtitle">Jira issues assigned to you</string>
+
+    <string name="home_calendar_title">Calendar</string>
+    <string name="home_calendar_subtitle">Availability and upcoming meetings</string>
+
+    <string name="home_search_title">Search</string>
+    <string name="home_search_subtitle">Across tasks and messages</string>
+</resources>

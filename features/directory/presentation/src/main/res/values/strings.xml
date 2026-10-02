@@ -9,4 +9,14 @@
     <string name="directory_matrix_id">Matrix ID</string>
     <string name="directory_start_chat">Start chat</string>
     <string name="directory_error_unavailable">Failed to load directory. Please try again later.</string>
+
+    <string name="directory_section_contact">Contact</string>
+    <string name="directory_section_organisation">Organisation</string>
+    <string name="directory_section_skills">Skills</string>
+    <string name="directory_phone">Phone</string>
+    <string name="directory_time_zone">Time zone</string>
+    <string name="directory_employee_id">Employee ID</string>
+    <string name="directory_manager">Manager</string>
+    <string name="directory_office">Office</string>
+    <string name="directory_start_date">With the company since</string>
 </resources>

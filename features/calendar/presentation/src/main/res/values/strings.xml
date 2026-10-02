@@ -1,11 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="calendar_title">Calendar</string>
-    <string name="calendar_empty_message">No upcoming events.</string>
+    <string name="calendar_empty_day_message">No meetings on this day.</string>
     <string name="calendar_open_action">Open calendar</string>
     <string name="calendar_available">Available</string>
     <string name="calendar_busy">Busy</string>
     <string name="calendar_availability_unknown">Availability unknown</string>
     <string name="calendar_no_location">No location</string>
     <string name="calendar_error_unavailable">Failed to load calendar. Please try again later.</string>
+
+    <string name="calendar_detail_time">When</string>
+    <string name="calendar_detail_link">Join link</string>
+    <string name="calendar_detail_room">Meeting room</string>
+    <string name="calendar_detail_address">Address</string>
+    <string name="calendar_detail_organizer">Organiser</string>
+    <string name="calendar_detail_attendees">Attendees</string>
+    <string name="calendar_detail_notes">Notes</string>
+    <string name="calendar_detail_none">No joining details for this meeting.</string>
+    <string name="calendar_detail_close">Close</string>
 </resources>

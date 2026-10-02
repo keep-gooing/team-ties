@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="directory_title">Довідник</string>
+    <string name="directory_search_hint">Пошук за іменем або відділом</string>
+    <string name="directory_empty_message">Співробітників не знайдено.</string>
+    <string name="directory_open_action">Відкрити довідник</string>
+    <string name="directory_role_department">%1$s · %2$s</string>
+    <string name="directory_email">Електронна пошта</string>
+    <string name="directory_matrix_id">Matrix ID</string>
+    <string name="directory_start_chat">Почати чат</string>
+    <string name="directory_error_unavailable">Не вдалося завантажити довідник. Спробуйте пізніше.</string>
+
+    <string name="directory_section_contact">Контакти</string>
+    <string name="directory_section_organisation">Організація</string>
+    <string name="directory_section_skills">Навички</string>
+    <string name="directory_phone">Телефон</string>
+    <string name="directory_time_zone">Часовий пояс</string>
+    <string name="directory_employee_id">Табельний номер</string>
+    <string name="directory_manager">Керівник</string>
+    <string name="directory_office">Офіс</string>
+    <string name="directory_start_date">У компанії з</string>
+</resources>

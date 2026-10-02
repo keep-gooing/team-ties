@@ -6,10 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface CalendarRepository {
 
-    /**
-     * Observe the user's calendar overview (availability + upcoming events).
-     * The flow is reloadable (supports pull-to-refresh).
-     */
     fun getCalendar(): Flow<Container<CalendarOverview>>
 
 }

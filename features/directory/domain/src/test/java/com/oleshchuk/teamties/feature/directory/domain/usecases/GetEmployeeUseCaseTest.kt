@@ -16,7 +16,7 @@ class GetEmployeeUseCaseTest {
 
     @Test
     fun `delegates employee lookup to repository`() = runTest {
-        val employee = Employee.Default(Id("1"), "Alice", "Eng", "Dev", matrixUserId = "@alice:localhost")
+        val employee = Employee.Default(Id("1"), "Alice", "Eng", "Dev", messengerUserId = Id("@alice:localhost"))
         coEvery { repository.getEmployee("1") } returns employee
 
         assertEquals(employee, useCase.invoke("1"))

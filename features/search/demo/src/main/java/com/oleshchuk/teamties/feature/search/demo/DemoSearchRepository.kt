@@ -13,8 +13,8 @@ internal class DemoSearchRepository @Inject constructor() : SearchRepository {
     private val all: List<SearchResult> = listOf(
         SearchResult.TaskResult(Id("PROJ-1"), "PROJ-1 — Fix login bug", "In Progress", "PROJ-1", "https://example.atlassian.net/browse/PROJ-1"),
         SearchResult.TaskResult(Id("PROJ-7"), "PROJ-7 — Login analytics", "To Do", "PROJ-7", "https://example.atlassian.net/browse/PROJ-7"),
-        SearchResult.MessageResult(Id("\$e1"), "@alice:localhost", "the login screen is broken again", "!room1:localhost", "\$e1"),
-        SearchResult.MessageResult(Id("\$e2"), "@bob:localhost", "let's sync on the release", "!room2:localhost", "\$e2"),
+        SearchResult.MessageResult(Id("\$e1"), "@alice:localhost", "the login screen is broken again", Id("!room1:localhost"), Id("\$e1")),
+        SearchResult.MessageResult(Id("\$e2"), "@bob:localhost", "let's sync on the release", Id("!room2:localhost"), Id("\$e2")),
     )
 
     override suspend fun search(query: String): List<SearchResult> {

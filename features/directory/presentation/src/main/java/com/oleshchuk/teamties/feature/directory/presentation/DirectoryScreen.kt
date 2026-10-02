@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.oleshchuk.teamties.core.essentials.container.Container
-import com.oleshchuk.teamties.core.essentials.entities.Id
+import com.oleshchuk.teamties.core.essentials.entities.ImageSource
 import com.oleshchuk.teamties.core.navigation.dsl.ScreenScope
 import com.oleshchuk.teamties.core.navigation.dsl.toolbar.toolbar
 import com.oleshchuk.teamties.core.navigation.dsl.viewModel
@@ -116,7 +116,7 @@ private fun EmployeeRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AvatarImageView(
-            imageSource = com.oleshchuk.teamties.core.essentials.entities.ImageSource.Empty,
+            imageSource = employee.avatarSource(),
             name = employee.name,
             modifier = Modifier.size(Dimens.MediumAvatarSize),
         )
@@ -135,9 +135,21 @@ private fun EmployeeRow(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.outline,
             )
+            employee.status?.takeIf { it.isNotBlank() }?.let { status ->
+                Text(
+                    text = status,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
+
+internal fun Employee.avatarSource(): ImageSource =
+    avatarUrl?.takeIf { it.isNotBlank() }?.let(ImageSource::Remote) ?: ImageSource.Empty
 
 @Composable
 private fun BoxScope.EmptyDirectory() {

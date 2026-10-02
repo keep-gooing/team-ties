@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title">Пошук</string>
+    <string name="search_hint">Пошук по задачах і повідомленнях</string>
+    <string name="search_empty_message">Нічого не знайдено.</string>
+    <string name="search_prompt">Введіть запит для пошуку задач і повідомлень.</string>
+    <string name="search_open_action">Пошук</string>
+    <string name="search_group_tasks">Задачі</string>
+    <string name="search_group_messages">Повідомлення</string>
+    <string name="search_error_unavailable">Пошук наразі недоступний. Спробуйте пізніше.</string>
+</resources>

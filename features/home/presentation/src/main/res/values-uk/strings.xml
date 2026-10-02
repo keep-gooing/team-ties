@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Корпоративний простір</string>
+
+    <string name="home_chats_title">Чати</string>
+    <string name="home_chats_subtitle">Спілкуйтеся з колегами</string>
+
+    <string name="home_directory_title">Контакти</string>
+    <string name="home_directory_subtitle">Знаходьте людей та їхні дані</string>
+
+    <string name="home_tasks_title">Мої задачі</string>
+    <string name="home_tasks_subtitle">Задачі Jira, призначені вам</string>
+
+    <string name="home_calendar_title">Календар</string>
+    <string name="home_calendar_subtitle">Доступність і найближчі зустрічі</string>
+
+    <string name="home_search_title">Пошук</string>
+    <string name="home_search_subtitle">По задачах і повідомленнях</string>
+</resources>

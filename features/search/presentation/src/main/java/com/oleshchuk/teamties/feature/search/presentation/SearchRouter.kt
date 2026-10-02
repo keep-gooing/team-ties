@@ -1,12 +1,12 @@
 package com.oleshchuk.teamties.feature.search.presentation
 
+import com.oleshchuk.teamties.core.essentials.entities.Id
+
 interface SearchRouter {
 
     fun navigateUp()
 
-    /** Navigate to the task identified by [taskKey]. */
     fun openTask(taskKey: String)
 
-    /** Navigate to the message [eventId] in room [roomId]. */
-    fun openMessage(roomId: String, eventId: String)
+    fun openMessage(chatId: Id, messageId: Id)
 }

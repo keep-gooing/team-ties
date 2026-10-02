@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -45,6 +46,12 @@ fun ScreenScope.searchScreen() {
     content {
         val query: String by viewModel.query.collectAsState()
         val container: Container<List<SearchResult>> by viewModel.results.collectAsState()
+        val uriHandler = LocalUriHandler.current
+        val openResult: (SearchResult) -> Unit = { result ->
+            val url = (result as? SearchResult.TaskResult)?.url.orEmpty()
+            val opened = url.isNotBlank() && runCatching { uriHandler.openUri(url) }.isSuccess
+            if (!opened) viewModel.openResult(result)
+        }
         Column(Modifier.fillMaxSize()) {
             OutlinedTextField(
                 value = query,
@@ -64,7 +71,7 @@ fun ScreenScope.searchScreen() {
                         modifier = Modifier.fillMaxSize(),
                         container = container,
                     ) { results ->
-                        SearchResults(results = results, onClick = viewModel::openResult)
+                        SearchResults(results = results, onClick = openResult)
                     }
                 }
             }

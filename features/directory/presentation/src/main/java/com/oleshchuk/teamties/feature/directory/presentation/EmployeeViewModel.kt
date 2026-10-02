@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.feature.directory.presentation
 
+import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.core.essentials.container.Container
 import com.oleshchuk.teamties.core.essentials.container.errorContainer
 import com.oleshchuk.teamties.core.essentials.container.pendingContainer
@@ -29,7 +30,6 @@ class EmployeeViewModel @Inject constructor(
 
     private var loadedId: String? = null
 
-    /** Loads the employee once for [id] (idempotent across recompositions). */
     fun load(id: String) {
         if (loadedId == id) return
         loadedId = id
@@ -42,16 +42,12 @@ class EmployeeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Opens (creating it first if needed) the direct chat with [matrixUserId]
-     * and navigates straight into that conversation.
-     */
-    fun startChat(matrixUserId: String, title: String) {
+    fun startChat(userId: Id, title: String) {
         if (_isStartingChat.value) return
         coroutineScope.launch {
             _isStartingChat.value = true
             try {
-                val chatId = startChatUseCase(matrixUserId)
+                val chatId = startChatUseCase(userId)
                 router.openChat(chatId.value, title)
             } catch (e: Exception) {
                 _stateFlow.value = errorContainer(e)

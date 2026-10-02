@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Календар</string>
+    <string name="calendar_empty_day_message">У цей день зустрічей немає.</string>
+    <string name="calendar_open_action">Відкрити календар</string>
+    <string name="calendar_available">Вільний</string>
+    <string name="calendar_busy">Зайнятий</string>
+    <string name="calendar_availability_unknown">Доступність невідома</string>
+    <string name="calendar_no_location">Місце не вказано</string>
+    <string name="calendar_error_unavailable">Не вдалося завантажити календар. Спробуйте пізніше.</string>
+
+    <string name="calendar_detail_time">Коли</string>
+    <string name="calendar_detail_link">Посилання для приєднання</string>
+    <string name="calendar_detail_room">Переговорна</string>
+    <string name="calendar_detail_address">Адреса</string>
+    <string name="calendar_detail_organizer">Організатор</string>
+    <string name="calendar_detail_attendees">Учасники</string>
+    <string name="calendar_detail_notes">Нотатки</string>
+    <string name="calendar_detail_none">Для цієї зустрічі немає даних для приєднання.</string>
+    <string name="calendar_detail_close">Закрити</string>
+</resources>

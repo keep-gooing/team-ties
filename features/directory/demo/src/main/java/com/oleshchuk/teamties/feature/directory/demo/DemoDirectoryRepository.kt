@@ -20,10 +20,10 @@ internal class DemoDirectoryRepository @Inject constructor() : DirectoryReposito
         delay(1000)
         emit(
             listOf(
-                Employee.Default(Id("1"), "Alice Anderson", "Engineering", "Android Developer", "alice@corp.local", "@alice:localhost"),
-                Employee.Default(Id("2"), "Bob Brown", "Engineering", "Backend Developer", "bob@corp.local", "@bob:localhost"),
-                Employee.Default(Id("3"), "Carol Clarke", "Product", "Product Manager", "carol@corp.local", "@carol:localhost"),
-                Employee.Default(Id("4"), "David Davis", "Design", "UX Designer", "david@corp.local", "@david:localhost"),
+                Employee.Default(Id("1"), "Alice Anderson", "Engineering", "Android Developer", "alice@corp.local", Id("@alice:localhost")),
+                Employee.Default(Id("2"), "Bob Brown", "Engineering", "Backend Developer", "bob@corp.local", Id("@bob:localhost")),
+                Employee.Default(Id("3"), "Carol Clarke", "Product", "Product Manager", "carol@corp.local", Id("@carol:localhost")),
+                Employee.Default(Id("4"), "David Davis", "Design", "UX Designer", "david@corp.local", Id("@david:localhost")),
             )
         )
     }

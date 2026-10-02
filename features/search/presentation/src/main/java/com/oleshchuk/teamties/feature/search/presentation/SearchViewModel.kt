@@ -37,7 +37,7 @@ class SearchViewModel @Inject constructor(
             return
         }
         searchJob = coroutineScope.launch {
-            delay(300) // debounce
+            delay(300)
             _results.value = pendingContainer()
             _results.value = try {
                 successContainer(searchUseCase(newQuery))
@@ -49,6 +49,6 @@ class SearchViewModel @Inject constructor(
 
     fun openResult(result: SearchResult) = when (result) {
         is SearchResult.TaskResult -> router.openTask(result.taskKey)
-        is SearchResult.MessageResult -> router.openMessage(result.roomId, result.eventId)
+        is SearchResult.MessageResult -> router.openMessage(result.chatId, result.messageId)
     }
 }
