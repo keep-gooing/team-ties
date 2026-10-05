@@ -26,7 +26,6 @@ import kotlin.test.assertTrue
 class ApplicationTest {
 
     private val jiraConfig = JiraConfig("https://acme.atlassian.net", "olha@acme.com", "token")
-    // matrix not configured -> module skips startup login
     private val matrixConfig = MatrixConfig("http://localhost:8008", "", "")
     private val appConfig = AppConfig(port = 0, jira = jiraConfig, matrix = matrixConfig)
 
@@ -38,7 +37,7 @@ class ApplicationTest {
 
         assertTrue(body.contains("\"status\""))
         assertTrue(body.contains("\"jiraConfigured\""))
-        assertTrue(body.contains("true")) // jira is configured
+        assertTrue(body.contains("true"))
     }
 
     @Test
@@ -68,8 +67,6 @@ class ApplicationTest {
         assertEquals("To Do", tasks[0].status)
         assertEquals("https://acme.atlassian.net/browse/PROJ-1", tasks[0].url)
     }
-
-    // --- helpers ---
 
     private fun jiraClient(engine: MockEngine) = JiraClient(mockJsonClient(engine), jiraConfig)
     private fun matrixBot() = MatrixBotClient(mockJsonClient(emptySearch()), matrixConfig)

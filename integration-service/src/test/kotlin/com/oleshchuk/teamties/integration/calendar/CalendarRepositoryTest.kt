@@ -5,6 +5,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CalendarRepositoryTest {
@@ -15,11 +16,29 @@ class CalendarRepositoryTest {
     @Test
     fun `returns upcoming events sorted by start`() {
         val response = repo.getCalendar()
-        assertEquals(3, response.events.size)
+        assertEquals(13, response.events.size)
         val starts = response.events.map { it.start }
         assertEquals(starts.sorted(), starts)
-        // all events are in the future relative to now
         assertTrue(response.events.all { Instant.parse(it.start).isAfter(now) })
+    }
+
+    @Test
+    fun `carries the joining details that apply to each event`() {
+        val events = repo.getCalendar().events.associateBy { it.title }
+
+        val videoCall = events.getValue("Sprint review")
+        assertEquals("https://zoom.example.com/j/8421337", videoCall.meetingUrl)
+        assertNull(videoCall.room)
+
+        val onSite = events.getValue("Daily standup")
+        assertEquals("Room A (6 seats), 4th floor", onSite.room)
+        assertEquals("12 Peremohy Ave, Kyiv", onSite.address)
+        assertNull(onSite.meetingUrl)
+
+        val oneOnOne = events.getValue("1:1 with manager")
+        assertNull(oneOnOne.meetingUrl)
+        assertNull(oneOnOne.room)
+        assertEquals(listOf("Alice Anderson"), oneOnOne.attendees)
     }
 
     @Test

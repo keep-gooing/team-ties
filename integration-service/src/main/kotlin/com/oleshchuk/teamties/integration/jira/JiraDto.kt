@@ -1,8 +1,7 @@
 package com.oleshchuk.teamties.integration.jira
 
 import kotlinx.serialization.Serializable
-
-/** Wire-format DTOs for the Jira Cloud REST API v3 issue-search response. */
+import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class JiraSearchResponse(
@@ -22,15 +21,31 @@ data class JiraFieldsDto(
     val status: JiraStatusDto? = null,
     val assignee: JiraUserDto? = null,
     val updated: String? = null,
+    val priority: JiraPriorityDto? = null,
+    val duedate: String? = null,
+    val created: String? = null,
+    val reporter: JiraUserDto? = null,
+    val description: JsonElement? = null,
+)
+
+@Serializable
+data class JiraPriorityDto(
+    val name: String? = null,
 )
 
 @Serializable
 data class JiraStatusDto(
     val name: String? = null,
+    val statusCategory: JiraStatusCategoryDto? = null,
 )
 
 @Serializable
 data class JiraUserDto(
     val displayName: String? = null,
     val emailAddress: String? = null,
+)
+
+@Serializable
+data class JiraStatusCategoryDto(
+    val key: String? = null,
 )

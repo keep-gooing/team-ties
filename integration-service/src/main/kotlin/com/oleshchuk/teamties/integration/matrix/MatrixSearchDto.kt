@@ -3,15 +3,12 @@ package com.oleshchuk.teamties.integration.matrix
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** A message returned by a Matrix search. */
 data class MatrixMessage(
     val roomId: String,
     val eventId: String,
     val sender: String,
     val body: String,
 )
-
-/** Request/response DTOs for the Matrix Client-Server search API. */
 
 @Serializable
 data class MatrixSearchRequest(

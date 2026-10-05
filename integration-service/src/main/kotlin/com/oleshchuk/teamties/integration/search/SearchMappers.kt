@@ -3,7 +3,6 @@ package com.oleshchuk.teamties.integration.search
 import com.oleshchuk.teamties.integration.matrix.MatrixMessage
 import com.oleshchuk.teamties.integration.model.Task
 
-/** Maps a Jira [Task] into a unified [SearchResult]. */
 fun Task.toSearchResult(): SearchResult = SearchResult(
     type = SearchResultType.TASK,
     id = key,
@@ -12,7 +11,6 @@ fun Task.toSearchResult(): SearchResult = SearchResult(
     url = url,
 )
 
-/** Maps a [MatrixMessage] into a unified [SearchResult]. */
 fun MatrixMessage.toSearchResult(): SearchResult = SearchResult(
     type = SearchResultType.MESSAGE,
     id = eventId,
@@ -22,10 +20,6 @@ fun MatrixMessage.toSearchResult(): SearchResult = SearchResult(
     eventId = eventId,
 )
 
-/**
- * Aggregates Jira tasks and Matrix messages into a single response, tasks first.
- * Pure function so the aggregation can be unit-tested.
- */
 fun aggregateSearch(
     query: String,
     tasks: List<Task>,

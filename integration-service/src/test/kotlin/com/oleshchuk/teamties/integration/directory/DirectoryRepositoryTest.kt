@@ -41,6 +41,28 @@ class DirectoryRepositoryTest {
     fun `falls back to the bundled sample when no file configured`() {
         val repo = DirectoryRepository(filePath = "")
         assertTrue(repo.getAll().isNotEmpty())
-        assertEquals("@alice:localhost", repo.findById("1")?.matrixUserId)
+        assertEquals("@alice:localhost", repo.findById("EMP-1042")?.matrixUserId)
+    }
+
+    @Test
+    fun `reads the extended profile fields of the bundled sample`() {
+        val alice = DirectoryRepository(filePath = "").findById("EMP-1042")
+
+        assertEquals("alice.anderson@corp.example.com", alice?.email)
+        assertEquals("Europe/Kyiv", alice?.timeZone)
+        assertEquals("Erik Eriksson", alice?.manager)
+        assertTrue(alice?.skills.orEmpty().contains("Kotlin"))
+    }
+
+    @Test
+    fun `keeps optional profile fields null when the source omits them`() {
+        file.writeText(
+            """[{"id":"1","name":"Alice","department":"Eng","role":"Dev","matrixUserId":"@alice:localhost"}]"""
+        )
+        val alice = DirectoryRepository(file.toString()).findById("1")
+
+        assertNull(alice?.phone)
+        assertNull(alice?.manager)
+        assertEquals(emptyList(), alice?.skills)
     }
 }

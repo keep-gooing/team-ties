@@ -25,7 +25,7 @@ class AppConfigTest {
         )
 
         assertEquals(9090, config.port)
-        assertEquals("https://acme.atlassian.net", config.jira.baseUrl) // trailing slash trimmed
+        assertEquals("https://acme.atlassian.net", config.jira.baseUrl)
         assertEquals("olha@acme.com", config.jira.email)
         assertEquals("PROJ", config.jira.projectKey)
         assertEquals("http://localhost:8008", config.matrix.baseUrl)
@@ -39,7 +39,6 @@ class AppConfigTest {
     @Test
     fun `polling interval has a sane default and lower bound`() {
         assertEquals(60, AppConfig.from(emptyMap()).polling.intervalSeconds)
-        // values below the floor are clamped
         assertEquals(5, AppConfig.from(mapOf("POLL_INTERVAL_SECONDS" to "1")).polling.intervalSeconds)
     }
 
@@ -59,7 +58,7 @@ class AppConfigTest {
             mapOf("JIRA_BASE_URL" to "https://acme.atlassian.net", "JIRA_EMAIL" to "x@y.z")
         )
 
-        assertFalse(config.jira.isConfigured) // token missing
+        assertFalse(config.jira.isConfigured)
     }
 
     @Test

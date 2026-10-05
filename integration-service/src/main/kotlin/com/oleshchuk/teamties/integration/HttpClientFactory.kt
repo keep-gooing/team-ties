@@ -6,7 +6,6 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-/** Shared outbound HTTP client (Jira + Matrix), JSON-configured and lenient. */
 fun createHttpClient(): HttpClient = HttpClient(CIO) {
     expectSuccess = false
     install(ContentNegotiation) {
@@ -14,8 +13,6 @@ fun createHttpClient(): HttpClient = HttpClient(CIO) {
             Json {
                 ignoreUnknownKeys = true
                 isLenient = true
-                // Serialize default values (e.g. Matrix `type` / `m.id.user`
-                // discriminators) so request bodies are well-formed.
                 encodeDefaults = true
             }
         )

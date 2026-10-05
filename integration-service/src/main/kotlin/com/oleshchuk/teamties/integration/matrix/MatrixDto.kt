@@ -3,8 +3,6 @@ package com.oleshchuk.teamties.integration.matrix
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Wire-format DTOs for the Matrix Client-Server API used by the bot. */
-
 @Serializable
 data class LoginRequest(
     val type: String = "m.login.password",

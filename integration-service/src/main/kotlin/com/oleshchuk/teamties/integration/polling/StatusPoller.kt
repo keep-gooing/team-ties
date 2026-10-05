@@ -12,13 +12,6 @@ import kotlinx.coroutines.launch
 import org.slf4j.LoggerFactory
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * Periodically polls Jira for status changes of tracked tasks and publishes a
- * notification to the linked Matrix room via the bot when a status changes.
- *
- * Polling (rather than webhooks) is used deliberately — see README. The job
- * runs on the application's coroutine scope and stops when the app stops.
- */
 class StatusPoller(
     private val jiraClient: JiraClient,
     private val botClient: MatrixBotClient,
@@ -36,7 +29,6 @@ class StatusPoller(
         }
     }
 
-    /** Runs a single polling cycle. Exposed for testing. */
     suspend fun pollOnce() {
         for (link in repository.all()) {
             val task = runCatching { jiraClient.getIssue(link.taskKey) }
@@ -45,6 +37,7 @@ class StatusPoller(
             if (task != null && task.status != link.lastStatus) {
                 log.info("Status change for {}: {} -> {}", link.taskKey, link.lastStatus, task.status)
                 runCatching {
+                    runCatching { botClient.joinRoom(link.roomId) }
                     botClient.sendMessage(
                         roomId = link.roomId,
                         text = formatStatusUpdate(task.key, task.status, task.url),

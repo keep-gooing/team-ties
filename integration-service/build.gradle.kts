@@ -14,7 +14,6 @@ val logbackVersion = "1.5.12"
 val serializationVersion = "1.7.3"
 
 dependencies {
-    // Ktor server
     implementation("io.ktor:ktor-server-core:$ktorVersion")
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
@@ -22,7 +21,6 @@ dependencies {
     implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
     implementation("io.ktor:ktor-server-call-logging:$ktorVersion")
 
-    // Ktor client (Jira + Matrix)
     implementation("io.ktor:ktor-client-core:$ktorVersion")
     implementation("io.ktor:ktor-client-cio:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
@@ -30,7 +28,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationVersion")
     implementation("ch.qos.logback:logback-classic:$logbackVersion")
 
-    // Tests
     testImplementation(kotlin("test"))
     testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
     testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
@@ -51,10 +48,16 @@ tasks.test {
     useJUnitPlatform()
 }
 
-/** Standalone check that the Matrix bot can log in (see README). */
 tasks.register<JavaExec>("runBotLoginCheck") {
     group = "verification"
     description = "Logs the Matrix bot in using env vars and prints the user id."
     mainClass.set("com.oleshchuk.teamties.integration.matrix.BotLoginCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
+tasks.register<JavaExec>("runJiraSetup") {
+    group = "setup"
+    description = "Checks Jira credentials, creates JIRA_PROJECT_KEY if missing and seeds demo issues."
+    mainClass.set("com.oleshchuk.teamties.integration.jira.JiraSetupKt")
     classpath = sourceSets["main"].runtimeClasspath
 }

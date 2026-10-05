@@ -50,4 +50,26 @@ class JiraRequestBuildersTest {
         val type = body["fields"]!!.jsonObject["issuetype"]!!.jsonObject["name"]!!.jsonPrimitive.content
         assertTrue(type == "Bug")
     }
+
+    @Test
+    fun `assignee account id is set when provided`() {
+        val body = buildCreateIssueBody("PROJ", "Fix", assigneeAccountId = "acc-1")
+        val assignee = body["fields"]!!.jsonObject["assignee"]!!.jsonObject
+        assertEquals("acc-1", assignee["accountId"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun `assignee is omitted when not provided`() {
+        val body = buildCreateIssueBody("PROJ", "Fix")
+        assertEquals(null, body["fields"]!!.jsonObject["assignee"])
+    }
+
+    @Test
+    fun `create project body describes a kanban software project led by the user`() {
+        val body = buildCreateProjectBody("PROJ", "Corporate Messenger", leadAccountId = "acc-1")
+        assertEquals("PROJ", body["key"]!!.jsonPrimitive.content)
+        assertEquals("software", body["projectTypeKey"]!!.jsonPrimitive.content)
+        assertEquals("acc-1", body["leadAccountId"]!!.jsonPrimitive.content)
+        assertTrue(body["projectTemplateKey"]!!.jsonPrimitive.content.contains("kanban"))
+    }
 }

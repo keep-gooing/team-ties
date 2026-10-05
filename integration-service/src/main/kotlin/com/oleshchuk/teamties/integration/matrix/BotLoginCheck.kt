@@ -4,16 +4,6 @@ import com.oleshchuk.teamties.integration.config.AppConfig
 import com.oleshchuk.teamties.integration.createHttpClient
 import kotlinx.coroutines.runBlocking
 
-/**
- * Standalone check that the Matrix bot can log in, runnable on its own:
- *
- * ```
- * MATRIX_BASE_URL=http://localhost:8008 BOT_USER=collabbot BOT_PASSWORD=password123 \
- *   ./gradlew -q runBotLoginCheck
- * ```
- *
- * Prints the resulting user id on success; exits non-zero on failure.
- */
 fun main() {
     val config = AppConfig.from()
     if (!config.matrix.isConfigured) {

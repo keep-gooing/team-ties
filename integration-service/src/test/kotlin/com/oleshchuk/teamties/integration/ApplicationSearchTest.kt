@@ -21,10 +21,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * Integration test of `GET /api/search`: the route aggregates results from a
- * mocked Jira and a mocked Matrix homeserver into one unified response.
- */
 class ApplicationSearchTest {
 
     private val jiraConfig = JiraConfig("https://acme.atlassian.net", "olha@acme.com", "token", "PROJ")
@@ -39,10 +35,8 @@ class ApplicationSearchTest {
 
         val body = client.get("/api/search?q=login").bodyAsText()
 
-        // Jira task contribution
         assertTrue(body.contains("\"TASK\""), "expected a TASK result: $body")
         assertTrue(body.contains("PROJ-1"))
-        // Matrix message contribution
         assertTrue(body.contains("\"MESSAGE\""), "expected a MESSAGE result: $body")
         assertTrue(body.contains("login broke"))
     }
@@ -52,8 +46,6 @@ class ApplicationSearchTest {
         application { module(appConfig, jiraClient(), matrixBotClient()) }
         assertEquals(HttpStatusCode.BadRequest, client.get("/api/search").status)
     }
-
-    // --- mocks ---
 
     private fun jiraClient(): JiraClient {
         val engine = MockEngine {

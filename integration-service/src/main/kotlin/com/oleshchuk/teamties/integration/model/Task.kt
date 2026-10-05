@@ -2,11 +2,6 @@ package com.oleshchuk.teamties.integration.model
 
 import kotlinx.serialization.Serializable
 
-/**
- * Internal, normalized representation of a Jira issue exposed by the REST API.
- * Independent of Jira's wire format so future sources (e.g. other trackers)
- * can map onto the same model.
- */
 @Serializable
 data class Task(
     val id: String,
@@ -16,4 +11,38 @@ data class Task(
     val assignee: String?,
     val url: String,
     val updatedAt: String,
+    val priority: String? = null,
+    val dueDate: String? = null,
+    val warnings: List<String> = emptyList(),
+)
+
+object TaskWarnings {
+    const val EXTRAS_DROPPED = "extras_dropped"
+    const val CHAT_SYNC_UNAVAILABLE = "chat_sync_unavailable"
+}
+
+@Serializable
+data class TaskDetails(
+    val task: Task,
+    val description: String? = null,
+    val reporter: String? = null,
+    val createdAt: String = "",
+    val roomId: String? = null,
+    val transitions: List<TaskTransition> = emptyList(),
+    val comments: List<TaskComment> = emptyList(),
+)
+
+@Serializable
+data class TaskTransition(
+    val id: String,
+    val name: String,
+    val toStatus: String,
+)
+
+@Serializable
+data class TaskComment(
+    val id: String,
+    val author: String,
+    val body: String,
+    val createdAt: String,
 )

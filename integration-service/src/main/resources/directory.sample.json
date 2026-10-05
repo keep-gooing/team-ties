@@ -1,34 +1,66 @@
 [
   {
-    "id": "1",
+    "id": "EMP-1042",
     "name": "Alice Anderson",
     "department": "Engineering",
-    "role": "Android Developer",
-    "email": "alice@corp.local",
-    "matrixUserId": "@alice:localhost"
+    "role": "Senior Android Developer",
+    "email": "alice.anderson@corp.example.com",
+    "matrixUserId": "@alice:localhost",
+    "phone": "+380 44 200 10 42",
+    "office": "Kyiv HQ, 4th floor, desk 4-12",
+    "timeZone": "Europe/Kyiv",
+    "manager": "Erik Eriksson",
+    "status": "Working on the release build",
+    "startDate": "2021-03-15",
+    "skills": ["Kotlin", "Jetpack Compose", "Coroutines", "CI/CD"],
+    "avatarUrl": "https://randomuser.me/api/portraits/women/44.jpg"
   },
   {
-    "id": "2",
+    "id": "EMP-1077",
     "name": "Bob Brown",
     "department": "Engineering",
     "role": "Backend Developer",
-    "email": "bob@corp.local",
-    "matrixUserId": "@bob:localhost"
+    "email": "bob.brown@corp.example.com",
+    "matrixUserId": "@bob:localhost",
+    "phone": "+380 44 200 10 77",
+    "office": "Kyiv HQ, 4th floor, desk 4-08",
+    "timeZone": "Europe/Kyiv",
+    "manager": "Erik Eriksson",
+    "status": "Available",
+    "startDate": "2022-09-01",
+    "skills": ["Kotlin", "Ktor", "PostgreSQL", "Docker"],
+    "avatarUrl": "https://randomuser.me/api/portraits/men/32.jpg"
   },
   {
-    "id": "3",
+    "id": "EMP-2015",
     "name": "Carol Clarke",
     "department": "Product",
     "role": "Product Manager",
-    "email": "carol@corp.local",
-    "matrixUserId": "@carol:localhost"
+    "email": "carol.clarke@corp.example.com",
+    "matrixUserId": "@carol:localhost",
+    "phone": "+380 44 200 20 15",
+    "office": "Kyiv HQ, 5th floor, desk 5-03",
+    "timeZone": "Europe/Kyiv",
+    "manager": "Fiona Fischer",
+    "status": "In meetings until 16:00",
+    "startDate": "2020-06-22",
+    "skills": ["Roadmapping", "Jira", "User research", "Analytics"],
+    "avatarUrl": "https://randomuser.me/api/portraits/women/68.jpg"
   },
   {
-    "id": "4",
+    "id": "EMP-2088",
     "name": "David Davis",
     "department": "Design",
     "role": "UX Designer",
-    "email": "david@corp.local",
-    "matrixUserId": "@david:localhost"
+    "email": "david.davis@corp.example.com",
+    "matrixUserId": "@david:localhost",
+    "phone": "+380 44 200 20 88",
+    "office": "Remote (Lviv)",
+    "timeZone": "Europe/Kyiv",
+    "manager": "Fiona Fischer",
+    "status": "Focus time — replies after lunch",
+    "startDate": "2023-01-09",
+    "skills": ["Figma", "Design systems", "Prototyping", "Accessibility"],
+    "avatarUrl": "https://randomuser.me/api/portraits/men/75.jpg"
   }
 ]

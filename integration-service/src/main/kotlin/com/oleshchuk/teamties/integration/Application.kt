@@ -3,9 +3,12 @@ package com.oleshchuk.teamties.integration
 import com.oleshchuk.teamties.integration.calendar.CalendarRepository
 import com.oleshchuk.teamties.integration.config.AppConfig
 import com.oleshchuk.teamties.integration.directory.DirectoryRepository
+import com.oleshchuk.teamties.integration.jira.IssueNotFoundException
 import com.oleshchuk.teamties.integration.jira.JiraClient
 import com.oleshchuk.teamties.integration.jira.JiraException
 import com.oleshchuk.teamties.integration.links.TaskRoomRepository
+import com.oleshchuk.teamties.integration.model.TaskWarnings
+import com.oleshchuk.teamties.integration.notifications.formatTaskCreated
 import com.oleshchuk.teamties.integration.matrix.MatrixBotClient
 import com.oleshchuk.teamties.integration.polling.StatusPoller
 import com.oleshchuk.teamties.integration.search.SearchService
@@ -29,6 +32,7 @@ import kotlinx.serialization.json.Json
 import org.slf4j.event.Level
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
+import java.time.LocalDate
 
 private val log = LoggerFactory.getLogger("com.oleshchuk.teamties.integration.Application")
 
@@ -39,10 +43,6 @@ fun main() {
     }.start(wait = true)
 }
 
-/**
- * Wires plugins, dependencies and routes. Accepts ready-made collaborators so
- * tests can inject mock HTTP engines and a temporary links file.
- */
 fun Application.module(
     config: AppConfig,
     jiraClient: JiraClient = JiraClient(createHttpClient(), config.jira),
@@ -62,6 +62,9 @@ fun Application.module(
         exception<IllegalArgumentException> { call, cause ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.message ?: "Bad request"))
         }
+        exception<IssueNotFoundException> { call, cause ->
+            call.respond(HttpStatusCode.NotFound, ErrorResponse(cause.message ?: "Not found"))
+        }
         exception<JiraException> { call, cause ->
             log.warn("Jira error", cause)
             call.respond(HttpStatusCode.BadGateway, ErrorResponse(cause.message ?: "Jira error"))
@@ -72,7 +75,6 @@ fun Application.module(
         }
     }
 
-    // Start the bot + status poller when both integrations are configured.
     if (config.matrix.isConfigured) {
         launch {
             runCatching { matrixBotClient.login() }
@@ -107,18 +109,56 @@ fun Application.module(
             call.respond(jiraClient.getMyAssignedTasks())
         }
 
-        // Create a Jira issue from a chat message and link it to the room.
         post("/api/tasks") {
             val request = call.receive<CreateTaskRequest>()
             require(request.summary.isNotBlank()) { "summary must not be blank" }
-            val task = jiraClient.createIssue(request.summary, request.description)
-            if (request.roomId.isNotBlank()) {
-                repository.link(task.key, request.roomId, task.status)
+            require(request.summary.trim().length <= MAX_SUMMARY_LENGTH) { "summary must not exceed $MAX_SUMMARY_LENGTH characters" }
+            request.dueDate?.let { date ->
+                require(runCatching { LocalDate.parse(date) }.isSuccess) { "dueDate must be yyyy-MM-dd" }
             }
+            val created = jiraClient.createIssue(
+                summary = request.summary.trim(),
+                description = request.description?.trim(),
+                priority = request.priority,
+                dueDate = request.dueDate,
+            )
+            val warnings = created.warnings.toMutableList()
+            if (request.roomId.isNotBlank()) {
+                repository.link(created.key, request.roomId, created.status)
+                val synced = config.matrix.isConfigured && runCatching {
+                    matrixBotClient.joinRoom(request.roomId)
+                    matrixBotClient.sendMessage(
+                        request.roomId,
+                        formatTaskCreated(
+                            key = created.key,
+                            title = created.title,
+                            status = created.status,
+                            priority = created.priority,
+                            dueDate = created.dueDate,
+                            url = created.url,
+                        ),
+                    )
+                }.onFailure { log.warn("Bot could not announce in {}: {}", request.roomId, it.message) }.isSuccess
+                if (!synced) warnings += TaskWarnings.CHAT_SYNC_UNAVAILABLE
+            }
+            val task = created.copy(warnings = warnings.distinct())
             call.respond(HttpStatusCode.Created, task)
         }
 
-        // Change the status of an issue.
+        get("/api/tasks/{key}") {
+            val key = call.parameters["key"].orEmpty()
+            require(key.isNotBlank()) { "task key must not be blank" }
+            call.respond(jiraClient.getIssueDetails(key, roomId = repository.find(key)?.roomId))
+        }
+
+        post("/api/tasks/{key}/comments") {
+            val key = call.parameters["key"].orEmpty()
+            require(key.isNotBlank()) { "task key must not be blank" }
+            val request = call.receive<CommentRequest>()
+            require(request.body.isNotBlank()) { "comment body must not be blank" }
+            call.respond(HttpStatusCode.Created, jiraClient.addComment(key, request.body.trim()))
+        }
+
         post("/api/tasks/{key}/transition") {
             val key = call.parameters["key"].orEmpty()
             require(key.isNotBlank()) { "task key must not be blank" }
@@ -129,7 +169,6 @@ fun Application.module(
             call.respond(task)
         }
 
-        // Employee directory (read-only).
         get("/api/directory") {
             call.respond(directoryRepository.getAll())
         }
@@ -140,12 +179,10 @@ fun Application.module(
             call.respond(employee)
         }
 
-        // Calendar (read-only): upcoming events + free/busy availability.
         get("/api/calendar") {
             call.respond(calendarRepository.getCalendar())
         }
 
-        // Cross-cutting search: Jira tasks + Matrix messages.
         get("/api/search") {
             val query = call.request.queryParameters["q"].orEmpty()
             require(query.isNotBlank()) { "query parameter 'q' must not be blank" }
@@ -154,11 +191,20 @@ fun Application.module(
     }
 }
 
+private const val MAX_SUMMARY_LENGTH = 255
+
 @Serializable
 data class CreateTaskRequest(
     val roomId: String = "",
     val summary: String,
     val description: String? = null,
+    val priority: String? = null,
+    val dueDate: String? = null,
+)
+
+@Serializable
+data class CommentRequest(
+    val body: String,
 )
 
 @Serializable

@@ -1,28 +1,13 @@
 package com.oleshchuk.teamties.integration.config
 
-/**
- * Application configuration, sourced exclusively from environment variables.
- * No secrets are hard-coded — Jira token and bot password come from the
- * environment only (see README).
- */
 data class AppConfig(
     val port: Int,
     val jira: JiraConfig,
     val matrix: MatrixConfig,
     val polling: PollingConfig = PollingConfig(intervalSeconds = 60, linksFile = "data/task-room-links.json"),
-    /**
-     * Path to the employee-directory seed JSON. Blank => use the bundled
-     * `directory.sample.json` resource.
-     */
     val directoryFile: String = "",
 ) {
     companion object {
-        /**
-         * Builds [AppConfig] from an environment map (defaults to the real
-         * process environment). Missing optional values fall back to blanks;
-         * [JiraConfig.isConfigured] / [MatrixConfig.isConfigured] report whether
-         * the respective integration is usable.
-         */
         fun from(env: Map<String, String> = System.getenv()): AppConfig = AppConfig(
             port = env["PORT"]?.toIntOrNull() ?: 8080,
             jira = JiraConfig(

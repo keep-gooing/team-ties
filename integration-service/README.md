@@ -1,9 +1,9 @@
-# Integration Service (Phase 1)
+# Integration Service
 
 Ktor (Kotlin) backend that sits between the Android messenger and corporate
-services. **Phase 1** delivers the skeleton: a health endpoint, read-only Jira
-task fetching (`GET /api/tasks`), and a Matrix bot that can log in (`@collabbot`).
-Two-way Jira actions and bot publishing arrive in later phases.
+services: Jira tasks (read, create, transition), employee directory, calendar,
+cross-cutting search, and the `@collabbot` Matrix bot that posts task status
+changes into the linked chat room.
 
 It is a **separate Gradle build** (`integration-service/`), independent of the
 Android app build.
@@ -30,6 +30,25 @@ No secrets in code — everything comes from the environment:
 Jira vars (creating also needs `JIRA_PROJECT_KEY`); the bot logs in and the
 status poller starts only when the Matrix vars are set.
 
+## Connect Jira (one-off)
+
+1. Have a Jira Cloud site (a free one from
+   [atlassian.com/software/jira/free](https://www.atlassian.com/software/jira/free) is enough)
+   on which you are an administrator.
+2. Create an API token at
+   [id.atlassian.com → Security → API tokens](https://id.atlassian.com/manage-profile/security/api-tokens).
+3. In `scripts/.env` set `JIRA_BASE_URL` (`https://<site>.atlassian.net`), `JIRA_EMAIL`
+   (the Atlassian account email), `JIRA_TOKEN` and `JIRA_PROJECT_KEY` (e.g. `PROJ`).
+4. Run `./scripts/jira-setup.sh` from the repo root. It checks the credentials,
+   creates the project as a company-managed Kanban project (To Do → In Progress →
+   Done, the statuses the app offers) if it does not exist, and seeds three demo
+   issues assigned to you when "My Tasks" is empty. Re-running it is harmless.
+5. Restart the service (`kill $(lsof -ti :8080) && ./scripts/start-backend.sh`);
+   `/health` must report `"jiraConfigured": true`.
+
+Issues created from a chat are assigned to the token owner, so they show up in
+"My Tasks" (`assignee = currentUser()`).
+
 ## Run locally
 
 From `integration-service/` (JDK 21 required):
@@ -38,7 +57,7 @@ From `integration-service/` (JDK 21 required):
 export JIRA_BASE_URL="https://your-org.atlassian.net"
 export JIRA_EMAIL="you@your-org.com"
 export JIRA_TOKEN="••••••"
-export MATRIX_BASE_URL="http://localhost:8008"   # local Synapse from Phase 0
+export MATRIX_BASE_URL="http://localhost:8008"   # local Synapse 
 export BOT_USER="collabbot"
 export BOT_PASSWORD="password123"
 
@@ -47,7 +66,7 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew run
 
 ### Verify the Matrix bot login on its own
 
-Requires the Phase 0 Synapse to be running (`docker/synapse`):
+Requires the local Synapse to be running (`docker/synapse`):
 
 ```bash
 MATRIX_BASE_URL=http://localhost:8008 BOT_USER=collabbot BOT_PASSWORD=password123 \
@@ -106,6 +125,26 @@ curl -X POST http://localhost:8080/api/tasks \
 ```
 Responds `201 Created` with the created `Task` (same shape as above). `roomId`
 is optional; when present the task is tracked for status notifications.
+
+### `GET /api/tasks/{key}` — task details
+
+One issue with its plain-text description, the workflow transitions Jira allows
+right now, the comment thread and the linked chat room (if it was created from chat).
+
+```bash
+curl http://localhost:8080/api/tasks/PROJ-1
+```
+
+### `POST /api/tasks/{key}/comments` — add a comment
+
+```bash
+curl -X POST http://localhost:8080/api/tasks/PROJ-1/comments \
+  -H 'Content-Type: application/json' -d '{"body":"On it"}'
+```
+
+`POST /api/tasks` also accepts optional `priority` (`Highest`…`Lowest`) and
+`dueDate` (`yyyy-MM-dd`); `roomId` may be omitted for tasks created outside a chat.
+If the project's create screen lacks those fields, the issue is created without them.
 
 ### `POST /api/tasks/{key}/transition` — change status
 

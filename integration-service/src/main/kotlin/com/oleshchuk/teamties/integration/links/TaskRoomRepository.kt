@@ -9,18 +9,6 @@ import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/**
- * Persists task↔room links to a JSON file.
- *
- * A flat JSON file is chosen deliberately for this thesis project: the data set
- * is tiny (one entry per task created from chat), it needs no queries beyond
- * "list all" and "lookup by key", and it keeps the service dependency-free and
- * trivially inspectable. A relational store (SQLite/Postgres) would be the
- * natural upgrade if link volume or query complexity grew.
- *
- * Access is synchronized; reads/writes are infrequent (driven by user actions
- * and the poll interval), so coarse locking is sufficient.
- */
 class TaskRoomRepository(
     private val file: Path,
     private val json: Json = Json { prettyPrint = true; ignoreUnknownKeys = true },
@@ -44,13 +32,11 @@ class TaskRoomRepository(
         }.onFailure { log.warn("Failed to read links file {}: {}", file, it.message) }
     }
 
-    /** Adds or replaces the link for a task and persists. */
     fun link(taskKey: String, roomId: String, status: String): Unit = synchronized(lock) {
         links[taskKey] = TaskRoomLink(taskKey, roomId, status)
         persist()
     }
 
-    /** Updates the last-seen status for [taskKey] and persists (no-op if absent). */
     fun updateStatus(taskKey: String, status: String): Unit = synchronized(lock) {
         val existing = links[taskKey] ?: return@synchronized
         links[taskKey] = existing.copy(lastStatus = status)

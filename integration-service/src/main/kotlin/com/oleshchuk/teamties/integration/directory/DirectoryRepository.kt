@@ -7,13 +7,6 @@ import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.io.path.readText
 
-/**
- * Read-only employee directory, sourced from a JSON seed file.
- *
- * The seed file is configurable ([filePath]); when not provided it falls back
- * to the bundled `directory.sample.json` resource so the service works out of
- * the box. See the README for how to point this at a real HR/LDAP source.
- */
 class DirectoryRepository(
     private val filePath: String = "",
     private val json: Json = Json { ignoreUnknownKeys = true },
