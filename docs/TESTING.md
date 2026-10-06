@@ -66,6 +66,10 @@ JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew :app:installDebug    # аб�
 **Instrumented-тест (Android):** `OpenTasksInstrumentedTest` — наскрізний сценарій
 «відкрити Мої задачі → побачити список» на демо-збірці.
 
+**Статичний аналіз і локалізація:** `./gradlew lintDebug` перевіряє всі модулі, зокрема
+повноту українського перекладу (відсутні переклади є помилкою збірки). Збірка й тести
+запускаються в CI (`.github/workflows/ci.yml`).
+
 **Як запускати:**
 ```bash
 # усі JVM-тести Android-модулів (debug-варіант)
