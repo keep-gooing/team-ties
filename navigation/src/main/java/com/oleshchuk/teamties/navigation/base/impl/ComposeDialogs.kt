@@ -10,11 +10,6 @@ import com.oleshchuk.teamties.core.essentials.dialogs.Dialogs
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
-/**
- * Implementation of [Dialogs] interface that can render multiple
- * dialogs at once and renders them by using Jetpack Compose AlertDialog
- * component.
- */
 class ComposeDialogs : Dialogs {
 
     private val dialogsStateList = SnapshotStateList<DialogRecord>()

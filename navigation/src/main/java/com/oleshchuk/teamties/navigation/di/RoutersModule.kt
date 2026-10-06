@@ -10,6 +10,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import com.oleshchuk.teamties.feature.signup.presentation.SignUpRouter
 import com.oleshchuk.teamties.navigation.routers.SignUpRouterImpl
+import com.oleshchuk.teamties.feature.home.presentation.HomeRouter
+import com.oleshchuk.teamties.navigation.routers.HomeRouterImpl
 import com.oleshchuk.teamties.feature.chats.presentation.ChatsRouter
 import com.oleshchuk.teamties.navigation.routers.ChatsRouterImpl
 import com.oleshchuk.teamties.feature.tasks.presentation.TasksRouter
@@ -24,6 +26,9 @@ import com.oleshchuk.teamties.navigation.routers.SearchRouterImpl
 @Module
 @InstallIn(ViewModelComponent::class)
 interface RoutersModule {
+
+    @Binds
+    fun bindHomeRouter(impl: HomeRouterImpl): HomeRouter
 
     @Binds
     fun bindChatsRouter(impl: ChatsRouterImpl): ChatsRouter

@@ -12,6 +12,7 @@ android {
 setupCompose()
 
 dependencies {
+    implementation(projects.features.home.presentation)
     implementation(projects.features.chats.presentation)
     implementation(projects.features.tasks.presentation)
     implementation(projects.features.directory.presentation)

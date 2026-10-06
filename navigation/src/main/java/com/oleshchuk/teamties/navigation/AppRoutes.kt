@@ -18,6 +18,9 @@ data object SignUpRoute : Route
 data object CongratsRoute : Route
 
 @Serializable
+data object HomeRoute : Route
+
+@Serializable
 data object ChatsRoute : Route
 
 @Serializable
@@ -25,6 +28,12 @@ data class ChatRoute(val chatId: String, val title: String) : Route
 
 @Serializable
 data object TasksRoute : Route
+
+@Serializable
+data class TaskDetailsRoute(val taskKey: String) : Route
+
+@Serializable
+data object CreateTaskRoute : Route
 
 @Serializable
 data object DirectoryRoute : Route

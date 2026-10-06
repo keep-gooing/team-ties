@@ -1,8 +1,9 @@
 package com.oleshchuk.teamties.navigation.routers
 
+import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.feature.search.presentation.SearchRouter
-import com.oleshchuk.teamties.navigation.ChatsRoute
-import com.oleshchuk.teamties.navigation.TasksRoute
+import com.oleshchuk.teamties.navigation.ChatRoute
+import com.oleshchuk.teamties.navigation.TaskDetailsRoute
 import com.oleshchuk.teamties.navigation.base.AppRouter
 import javax.inject.Inject
 
@@ -14,16 +15,12 @@ class SearchRouterImpl @Inject constructor(
         appRouter.goBack()
     }
 
-    // No task-detail screen yet — navigate to the tasks list. A deep link to the
-    // specific issue is a follow-up.
     override fun openTask(taskKey: String) {
-        appRouter.launch(TasksRoute)
+        appRouter.launch(TaskDetailsRoute(taskKey))
     }
 
-    // No per-room message screen yet — navigate to the chats list. Opening the
-    // specific room/event is a follow-up once chats are backed by Matrix.
-    override fun openMessage(roomId: String, eventId: String) {
-        appRouter.launch(ChatsRoute)
+    override fun openMessage(chatId: Id, messageId: Id) {
+        appRouter.launch(ChatRoute(chatId.value, "Chat"))
     }
 
 }

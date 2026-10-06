@@ -2,7 +2,11 @@
 
 package com.oleshchuk.teamties.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenu
@@ -19,7 +23,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import com.oleshchuk.teamties.core.navigation.dsl.ContextMenuItem
 import com.oleshchuk.teamties.core.navigation.dsl.ScreenToolbar
 import com.oleshchuk.teamties.core.navigation.dsl.ToolbarAction
@@ -31,11 +39,19 @@ fun AppToolbar(
     showBackButton: Boolean,
     onBackPressed: () -> Unit,
 ) {
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
     TopAppBar(
         title = {
             Text(
                 text = toolbar.title,
-                color = MaterialTheme.colorScheme.onPrimary,
+                style = if (showBackButton) {
+                    MaterialTheme.typography.titleLarge
+                } else {
+                    MaterialTheme.typography.headlineSmall
+                },
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         navigationIcon = {
@@ -63,9 +79,15 @@ fun AppToolbar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     )
+    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
 @Composable
@@ -110,7 +132,6 @@ private fun ToolbarActionButton(
     ) {
         Icon(
             imageVector = icon,
-            tint = MaterialTheme.colorScheme.onPrimary,
             contentDescription = null,
         )
     }

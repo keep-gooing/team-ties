@@ -2,4 +2,10 @@
 <resources>
 
     <style name="Theme.Messenger" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Messenger.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_indigo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_teamties_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Messenger</item>
+    </style>
 </resources>
