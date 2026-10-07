@@ -1,6 +1,8 @@
 package com.oleshchuk.teamties.data.chats
 
 import com.oleshchuk.teamties.core.data.network.NetworkConfig
+import com.oleshchuk.teamties.core.essentials.coroutines.rethrowWrapped
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.data.ChatsDataRepository
 import com.oleshchuk.teamties.data.chats.entities.DataAttachment
 import com.oleshchuk.teamties.data.chats.entities.DataChat
@@ -42,7 +44,7 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     override suspend fun getChats(): List<DataChat> = wrapErrors("Failed to load chats") {
         val currentUserId = currentUserId()
         val joinedRoomIds = chatsApi.joinedRooms().joinedRooms
-        val syncedRooms = runCatching { chatsApi.sync().rooms?.join.orEmpty() }
+        val syncedRooms = runCatchingCancellable { chatsApi.sync().rooms?.join.orEmpty() }
             .getOrDefault(emptyMap())
 
         coroutineScope {
@@ -65,13 +67,13 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     }
 
     private suspend fun resolveTitle(roomId: String, currentUserId: String): String {
-        val state = runCatching { chatsApi.getState(roomId) }.getOrNull()
+        val state = runCatchingCancellable { chatsApi.getState(roomId) }.getOrNull()
             ?: return roomId
         return state.resolveChatTitle(currentUserId, ignoredUserIds = setOf(networkConfig.botUserId)) ?: EMPTY_ROOM_TITLE
     }
 
     private suspend fun DataChat.withLatestMessage(): DataChat {
-        val latest = runCatching {
+        val latest = runCatchingCancellable {
             chatsApi.getMessages(roomId, limit = LATEST_MESSAGE_LOOKUP)
                 .chunk
                 .firstOrNull { it.type == MESSAGE_EVENT_TYPE }
@@ -134,7 +136,7 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
                     .split('/', limit = 2)
                     .takeIf { it.size == 2 }
                     ?: throw IllegalArgumentException("Invalid media uri ${attachment.mxcUri}")
-                val body = runCatching { chatsApi.download(serverName, mediaId) }
+                val body = runCatchingCancellable { chatsApi.download(serverName, mediaId) }
                     .getOrElse { chatsApi.downloadLegacy(serverName, mediaId) }
                 mediaReader.save(body, target)
             }
@@ -158,7 +160,7 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
         }
 
     private suspend fun membersOf(roomId: String): Set<String> {
-        return runCatching {
+        return runCatchingCancellable {
             chatsApi.getMembers(roomId).chunk.memberIdsFromEvents()
         }.getOrDefault(emptySet())
     }
@@ -184,13 +186,7 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     }
 
     private inline fun <T> wrapErrors(message: String, block: () -> T): T {
-        return try {
-            block()
-        } catch (e: ChatsUnavailableDataException) {
-            throw e
-        } catch (e: Exception) {
-            throw ChatsUnavailableDataException(message, e)
-        }
+        return rethrowWrapped({ e -> e as? ChatsUnavailableDataException ?: ChatsUnavailableDataException(message, e) }, block)
     }
 
 }

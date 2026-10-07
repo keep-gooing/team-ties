@@ -11,4 +11,5 @@
     <string name="common_too_many_requests">Забагато запитів. Спробуйте пізніше.</string>
     <string name="common_delete">Видалити</string>
     <string name="common_cancel">Скасувати</string>
+    <string name="common_language_switched">Мову змінено на українську</string>
 </resources>

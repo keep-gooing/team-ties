@@ -13,6 +13,7 @@ import com.oleshchuk.teamties.core.essentials.exceptions.InvalidBackendResponseE
 import com.oleshchuk.teamties.core.essentials.exceptions.RateLimitException
 import com.oleshchuk.teamties.core.essentials.exceptions.UnknownException
 import com.oleshchuk.teamties.core.essentials.logger.Logger
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import okio.IOException
 import retrofit2.Call
@@ -42,10 +43,10 @@ internal class ContainerCallback<R : Any>(
     }
 
     override fun onFailure(call: Call<R?>, t: Throwable) {
-        val mappedException = if (t is IOException) {
-            ConnectionException(t)
-        } else {
-            UnknownException(t)
+        val mappedException = when (t) {
+            is IOException -> ConnectionException(t)
+            is SerializationException -> InvalidBackendResponseException(t)
+            else -> UnknownException(t)
         }
         val container: Completed<R> = errorContainer(mappedException)
         finalCallback.onResponse(

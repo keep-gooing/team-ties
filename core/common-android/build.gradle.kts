@@ -13,6 +13,7 @@ setupCompose()
 
 dependencies {
     api(projects.core.essentials)
+    implementation(projects.core.navigationDsl)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
@@ -22,6 +23,8 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.material.icons.core)
+    implementation(libs.material.icons.extended)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 

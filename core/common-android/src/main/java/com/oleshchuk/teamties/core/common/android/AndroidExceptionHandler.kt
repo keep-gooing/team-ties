@@ -10,6 +10,7 @@ import com.oleshchuk.teamties.core.essentials.exceptions.handler.ExceptionHandle
 import com.oleshchuk.teamties.core.essentials.exceptions.mapper.ExceptionToMessageMapper
 import dagger.hilt.android.scopes.ActivityRetainedScoped
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @ActivityRetainedScoped
 class AndroidExceptionHandler @Inject constructor(
@@ -19,6 +20,7 @@ class AndroidExceptionHandler @Inject constructor(
     private val errorMessageState = mutableStateOf<String?>(null)
 
     override fun handleException(exception: Exception) {
+        if (exception is CancellationException) return
         val message = exceptionToMessageMapper.getLocalizedMessage(exception)
         errorMessageState.value = message
     }

@@ -5,6 +5,7 @@ import com.oleshchuk.teamties.data.search.entities.DataSearchResult
 import com.oleshchuk.teamties.data.search.exceptions.SearchUnavailableDataException
 import com.oleshchuk.teamties.data.search.remote.SearchApi
 import com.oleshchuk.teamties.data.search.remote.toDataSearchResult
+import com.oleshchuk.teamties.core.essentials.coroutines.rethrowWrapped
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,10 +15,8 @@ internal class SearchDataRepositoryImpl @Inject constructor(
 ) : SearchDataRepository {
 
     override suspend fun search(query: String): List<DataSearchResult> {
-        return try {
+        return rethrowWrapped({ SearchUnavailableDataException(cause = it) }) {
             searchApi.search(query).results.map { it.toDataSearchResult() }
-        } catch (e: Exception) {
-            throw SearchUnavailableDataException(cause = e)
         }
     }
 

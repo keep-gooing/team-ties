@@ -2,7 +2,5 @@
 build/
 *.iml
 .idea/
-# Local secrets — never commit Jira tokens / bot passwords
 .env
-# Runtime task<->room links (generated)
 data/

@@ -20,6 +20,11 @@ internal class SessionManagerImpl @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) : SessionProvider, SessionManager, AuthTokenProvider {
 
+    private val tokenLock = Any()
+
+    @Volatile
+    private var cachedToken: AuthDataToken? = null
+
     override fun getToken(): Flow<AuthDataToken> {
         return dataStore.data.map { preferences ->
             preferences[tokenKey]
@@ -35,13 +40,15 @@ internal class SessionManagerImpl @Inject constructor(
                 AuthDataToken.Empty -> preferences.remove(tokenKey)
             }
         }
+        synchronized(tokenLock) { cachedToken = token }
     }
 
     override fun provideToken(): String? {
-        return runBlocking {
-            (getToken().first() as? AuthDataToken.Default)
-                ?.accessToken
+        val token = cachedToken ?: run {
+            val loaded = runBlocking { getToken().first() }
+            synchronized(tokenLock) { cachedToken ?: loaded.also { cachedToken = it } }
         }
+        return (token as? AuthDataToken.Default)?.accessToken
     }
 
     private companion object {

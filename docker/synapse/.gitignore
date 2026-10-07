@@ -1,3 +1,1 @@
-# Generated Synapse runtime: config, signing keys, database, logs, media.
-# Must NOT be committed (contains per-install secrets).
 data/
