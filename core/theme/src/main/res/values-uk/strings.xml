@@ -2,4 +2,5 @@
 <resources>
     <string name="try_again">Спробувати знову</string>
     <string name="brand_tagline">Ваша команда завжди на зв\'язку</string>
+    <string name="avatar_content_description">Аватар: %1$s</string>
 </resources>

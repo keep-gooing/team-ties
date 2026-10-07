@@ -35,4 +35,5 @@ fun formatDateTime(epochMillis: Long): String {
         .format(Date(epochMillis))
 }
 
-private val weekdayFormat = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())
+private val weekdayFormat: java.text.SimpleDateFormat
+    get() = java.text.SimpleDateFormat("EEE", java.util.Locale.getDefault())

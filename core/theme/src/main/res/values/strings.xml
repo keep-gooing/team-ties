@@ -3,4 +3,5 @@
     <string name="try_again">Try Again</string>
     <string name="brand_name" translatable="false">TeamTies</string>
     <string name="brand_tagline">Your team, always connected</string>
+    <string name="avatar_content_description">Avatar of %1$s</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.core.theme.components
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,11 +15,14 @@ fun ProgressButton(
     isInProgress: Boolean,
     text: String,
     modifier: Modifier = Modifier,
+    fillWidth: Boolean = false,
     onClick: () -> Unit,
 ) {
     Box(modifier) {
         Button(
-            modifier = if (isInProgress) Modifier.alpha(0f) else Modifier,
+            modifier = Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+                .then(if (isInProgress) Modifier.alpha(0f) else Modifier),
             enabled = !isInProgress,
             onClick = onClick,
         ) {

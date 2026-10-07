@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.core.theme.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -11,11 +12,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.oleshchuk.teamties.core.essentials.entities.ImageSource
 import com.oleshchuk.teamties.core.theme.Dimens
+import com.oleshchuk.teamties.core.theme.R
 import kotlin.math.abs
 
 @Composable
@@ -24,20 +29,59 @@ fun AvatarImageView(
     imageSource: ImageSource,
     modifier: Modifier,
 ) {
+    val photo = remember(name) { colleaguePhotoOf(name) }
+    val description = stringResource(R.string.avatar_content_description, name)
+    if (photo != null) {
+        Image(
+            painter = painterResource(photo),
+            contentDescription = description,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(CircleShape),
+        )
+        return
+    }
     when (imageSource) {
         is ImageSource.Empty -> GeneratedPortrait(name, modifier)
         is ImageSource.Remote -> SubcomposeAsyncImage(
             model = imageSource.url,
             modifier = modifier.clip(CircleShape),
-            contentDescription = "Avatar of $name",
+            contentDescription = description,
             error = { GeneratedPortrait(name, Modifier.matchParentSize()) },
         )
         is ImageSource.Resource -> ImageView(
             imageSource = imageSource,
             modifier = modifier.clip(CircleShape),
-            contentDescription = "Avatar of $name",
+            contentDescription = description,
         )
     }
+}
+
+private val ColleaguePhotos = mapOf(
+    "alice" to R.drawable.avatar_alice,
+    "carol" to R.drawable.avatar_carol,
+    "jane" to R.drawable.avatar_jane,
+    "olha" to R.drawable.avatar_olha,
+    "bob" to R.drawable.avatar_bob,
+    "david" to R.drawable.avatar_david,
+    "john" to R.drawable.avatar_john,
+    "gandalf" to R.drawable.avatar_gandalf,
+    "аліса" to R.drawable.avatar_alice,
+    "керол" to R.drawable.avatar_carol,
+    "джейн" to R.drawable.avatar_jane,
+    "ольга" to R.drawable.avatar_olha,
+    "боб" to R.drawable.avatar_bob,
+    "девід" to R.drawable.avatar_david,
+    "джон" to R.drawable.avatar_john,
+    "гендальф" to R.drawable.avatar_gandalf,
+)
+
+private fun colleaguePhotoOf(name: String): Int? {
+    val key = name.trim()
+        .removePrefix("@")
+        .substringBefore(':')
+        .substringBefore(' ')
+        .lowercase()
+    return ColleaguePhotos[key]
 }
 
 @Composable

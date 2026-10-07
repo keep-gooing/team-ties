@@ -8,6 +8,7 @@ object Dimens {
     val ExtraSmallPadding = 8.dp
     val SmallPadding = 12.dp
     val MediumPadding = 16.dp
+    val LargePadding = 28.dp
     val TinySpace = 4.dp
     val SmallSpace = 8.dp
     val MediumSpace = 16.dp
@@ -18,8 +19,14 @@ object Dimens {
 
     val MediumImageSize = 48.dp
     val LargeImageSize = 200.dp
+    val HeroImageSize = 240.dp
+
+    val MaxTextWidth = 480.dp
 
     val MediumIconSize = 24.dp
+
+    val HeaderBadgeSize = 80.dp
+    val HeaderBadgeIconSize = 40.dp
 
     val SplashLogoSize = 240.dp
     val SplashWordmarkOffset = (-64).dp
