@@ -3,6 +3,7 @@ package com.oleshchuk.teamties.feature.signup.domain.entities
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.EmptyFieldException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooLongValueException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooShortValueException
+import com.oleshchuk.teamties.feature.signup.domain.exceptions.WeakPasswordException
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -96,7 +97,7 @@ class InputFieldTest {
 
     @Test
     fun `GIVEN value below minChars WHEN Password validate is called THEN returns Failure with TooShortValueException`() {
-        val result = InputField.Password.validate("pass1")
+        val result = InputField.Password.validate("Pa1!xyz")
 
         assertIs<ValidationResult.Failure>(result)
         val exception = result.exceptions.first()
@@ -106,21 +107,21 @@ class InputFieldTest {
 
     @Test
     fun `GIVEN value at minChars WHEN Password validate is called THEN returns Success`() {
-        val result = InputField.Password.validate("pass12")
+        val result = InputField.Password.validate("Pa1!xyzw")
 
         assertIs<ValidationResult.Success>(result)
     }
 
     @Test
     fun `GIVEN value within range WHEN Password validate is called THEN returns Success`() {
-        val result = InputField.Password.validate("password123")
+        val result = InputField.Password.validate("Password123!")
 
         assertIs<ValidationResult.Success>(result)
     }
 
     @Test
     fun `GIVEN value at maxChars WHEN Password validate is called THEN returns Success`() {
-        val result = InputField.Password.validate("a".repeat(24))
+        val result = InputField.Password.validate("Aa1!" + "a".repeat(20))
 
         assertIs<ValidationResult.Success>(result)
     }
@@ -136,8 +137,51 @@ class InputFieldTest {
     }
 
     @Test
+    fun `GIVEN only lowercase letters WHEN Password validate is called THEN returns Failure with all other missing requirements`() {
+        val result = InputField.Password.validate("onlylowercase")
+
+        assertIs<ValidationResult.Failure>(result)
+        val exception = result.exceptions.single()
+        assertIs<WeakPasswordException>(exception)
+        assertEquals(InputField.Password, exception.inputField)
+        assertEquals(
+            setOf(PasswordRequirement.Uppercase, PasswordRequirement.Digit, PasswordRequirement.SpecialChar),
+            exception.missingRequirements,
+        )
+    }
+
+    @Test
+    fun `GIVEN digits only WHEN Password validate is called THEN returns Failure with WeakPasswordException`() {
+        val result = InputField.Password.validate("12345678")
+
+        assertIs<ValidationResult.Failure>(result)
+        val exception = result.exceptions.single()
+        assertIs<WeakPasswordException>(exception)
+        assertEquals(
+            setOf(PasswordRequirement.Lowercase, PasswordRequirement.Uppercase, PasswordRequirement.SpecialChar),
+            exception.missingRequirements,
+        )
+    }
+
+    @Test
+    fun `GIVEN password without special char WHEN Password validate is called THEN only SpecialChar is missing`() {
+        val result = InputField.Password.validate("Password123")
+
+        assertIs<ValidationResult.Failure>(result)
+        val exception = assertIs<WeakPasswordException>(result.exceptions.single())
+        assertEquals(setOf(PasswordRequirement.SpecialChar), exception.missingRequirements)
+    }
+
+    @Test
+    fun `GIVEN weak value WHEN RepeatPassword validate is called THEN returns Success`() {
+        val result = InputField.RepeatPassword.validate("12345678")
+
+        assertIs<ValidationResult.Success>(result)
+    }
+
+    @Test
     fun `GIVEN value with leading and trailing whitespace WHEN Password validate is called THEN whitespace is trimmed`() {
-        val result = InputField.Password.validate("  password  ")
+        val result = InputField.Password.validate("  Passw0rd!  ")
 
         assertIs<ValidationResult.Success>(result)
     }
@@ -162,7 +206,7 @@ class InputFieldTest {
 
     @Test
     fun `GIVEN value below minChars WHEN RepeatPassword validate is called THEN returns Failure with TooShortValueException`() {
-        val result = InputField.RepeatPassword.validate("pass1")
+        val result = InputField.RepeatPassword.validate("Pa1!xyz")
 
         assertIs<ValidationResult.Failure>(result)
         val exception = result.exceptions.first()
@@ -172,21 +216,21 @@ class InputFieldTest {
 
     @Test
     fun `GIVEN value at minChars WHEN RepeatPassword validate is called THEN returns Success`() {
-        val result = InputField.RepeatPassword.validate("pass12")
+        val result = InputField.RepeatPassword.validate("Pa1!xyzw")
 
         assertIs<ValidationResult.Success>(result)
     }
 
     @Test
     fun `GIVEN value within range WHEN RepeatPassword validate is called THEN returns Success`() {
-        val result = InputField.RepeatPassword.validate("password123")
+        val result = InputField.RepeatPassword.validate("Password123!")
 
         assertIs<ValidationResult.Success>(result)
     }
 
     @Test
     fun `GIVEN value at maxChars WHEN RepeatPassword validate is called THEN returns Success`() {
-        val result = InputField.RepeatPassword.validate("a".repeat(24))
+        val result = InputField.RepeatPassword.validate("Aa1!" + "a".repeat(20))
 
         assertIs<ValidationResult.Success>(result)
     }

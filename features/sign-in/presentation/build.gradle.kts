@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.core.essentials)
     implementation(projects.core.theme)
     implementation(projects.core.navigationDsl)
+    implementation(projects.core.commonAndroid)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

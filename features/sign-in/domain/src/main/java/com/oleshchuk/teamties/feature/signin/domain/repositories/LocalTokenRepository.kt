@@ -6,4 +6,6 @@ interface LocalTokenRepository {
 
     suspend fun saveToken(token: Token)
 
+    suspend fun clearToken()
+
 }

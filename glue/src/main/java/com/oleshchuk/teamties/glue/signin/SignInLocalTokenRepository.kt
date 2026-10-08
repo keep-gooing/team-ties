@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.glue.signin
 
 import com.oleshchuk.teamties.data.SessionManager
+import com.oleshchuk.teamties.data.session.entities.AuthDataToken
 import com.oleshchuk.teamties.feature.signin.domain.entities.Token
 import com.oleshchuk.teamties.feature.signin.domain.repositories.LocalTokenRepository
 import com.oleshchuk.teamties.glue.signin.mappers.MappedToken
@@ -14,6 +15,10 @@ internal class SignInLocalTokenRepository @Inject constructor(
         (token as? MappedToken)
             ?.origin
             ?.let { sessionManager.saveToken(it) }
+    }
+
+    override suspend fun clearToken() {
+        sessionManager.saveToken(AuthDataToken.Empty)
     }
 
 }

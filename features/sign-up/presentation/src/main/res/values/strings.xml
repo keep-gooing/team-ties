@@ -9,6 +9,11 @@
     <string name="signup_age">Age</string>
     <string name="signup_login_already_exists_error">This login already exists</string>
     <string name="signup_password_mismatch_error">Passwords do not match</string>
+    <string name="signup_weak_password_error">Password is too weak. Add: %1$s</string>
+    <string name="signup_password_requirement_lowercase">a lowercase letter</string>
+    <string name="signup_password_requirement_uppercase">an uppercase letter</string>
+    <string name="signup_password_requirement_digit">a digit</string>
+    <string name="signup_password_requirement_special_char">a special character (!@#$…)</string>
     <string name="signup_empty_field_error">%1$s is empty</string>
     <string name="signup_invalid_range_error">%1$s must be between %2$d and %3$d</string>
     <string name="signup_too_long_value_error">%1$s is too long (maximum %2$d characters)</string>
@@ -17,4 +22,8 @@
     <string name="signup_congratulations">Congratulations!\nYou\'ve successfully created a new account!</string>
     <string name="signup_go_to_login">Go to Login</string>
     <string name="signup_congratulations_title">Congratulations</string>
+    <string name="signup_header_title">Create your account</string>
+    <string name="signup_header_subtitle">Fill in a few details to get started</string>
+    <string name="signup_show_password">Show password</string>
+    <string name="signup_hide_password">Hide password</string>
 </resources>

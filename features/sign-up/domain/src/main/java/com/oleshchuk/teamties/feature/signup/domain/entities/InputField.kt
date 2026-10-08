@@ -5,6 +5,7 @@ import com.oleshchuk.teamties.feature.signup.domain.exceptions.EmptyFieldExcepti
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.InvalidRangeException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooLongValueException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooShortValueException
+import com.oleshchuk.teamties.feature.signup.domain.exceptions.WeakPasswordException
 
 sealed interface InputField<T : Any> {
 
@@ -47,7 +48,18 @@ sealed interface InputField<T : Any> {
     data object Password : Text(
         minChars = MIN_PASSWORD_LENGTH,
         maxChars = MAX_PASSWORD_LENGTH,
-    )
+    ) {
+        override fun validate(value: String): ValidationResult {
+            val lengthResult = super.validate(value)
+            if (lengthResult is Failure) return lengthResult
+            val missingRequirements = PasswordRequirement.missingIn(value.trim())
+            return if (missingRequirements.isEmpty()) {
+                ValidationResult.Success
+            } else {
+                Failure(WeakPasswordException(missingRequirements))
+            }
+        }
+    }
 
     data object RepeatPassword : Text(
         minChars = MIN_PASSWORD_LENGTH,
@@ -70,5 +82,5 @@ sealed interface InputField<T : Any> {
 
 }
 
-private const val MIN_PASSWORD_LENGTH = 6
+private const val MIN_PASSWORD_LENGTH = 8
 private const val MAX_PASSWORD_LENGTH = 24

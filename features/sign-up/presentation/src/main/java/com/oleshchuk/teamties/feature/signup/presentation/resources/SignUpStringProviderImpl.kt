@@ -2,12 +2,14 @@ package com.oleshchuk.teamties.feature.signup.presentation.resources
 
 import android.content.Context
 import com.oleshchuk.teamties.feature.signup.domain.entities.InputField
+import com.oleshchuk.teamties.feature.signup.domain.entities.PasswordRequirement
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.EmptyFieldException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.InvalidRangeException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.LoginAlreadyExistsException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.PasswordMismatchException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooLongValueException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.TooShortValueException
+import com.oleshchuk.teamties.feature.signup.domain.exceptions.WeakPasswordException
 import com.oleshchuk.teamties.feature.signup.domain.exceptions.base.AbstractValidationException
 import com.oleshchuk.teamties.feature.signup.presentation.R
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -47,8 +49,22 @@ class SignUpStringProviderImpl @Inject constructor(
             )
             is LoginAlreadyExistsException -> context.getString(R.string.signup_login_already_exists_error)
             is PasswordMismatchException -> context.getString(R.string.signup_password_mismatch_error)
+            is WeakPasswordException -> context.getString(
+                R.string.signup_weak_password_error,
+                exception.missingRequirements.joinToString(", ", transform = ::requirementName),
+            )
             else -> exception.message.orEmpty()
         }
+    }
+
+    private fun requirementName(requirement: PasswordRequirement): String {
+        val resId = when (requirement) {
+            PasswordRequirement.Lowercase -> R.string.signup_password_requirement_lowercase
+            PasswordRequirement.Uppercase -> R.string.signup_password_requirement_uppercase
+            PasswordRequirement.Digit -> R.string.signup_password_requirement_digit
+            PasswordRequirement.SpecialChar -> R.string.signup_password_requirement_special_char
+        }
+        return context.getString(resId)
     }
 
 }

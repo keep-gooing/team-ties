@@ -4,6 +4,21 @@ import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -21,9 +36,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -34,13 +49,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import com.oleshchuk.teamties.core.common.android.locale.languageMenu
 import com.oleshchuk.teamties.core.navigation.dsl.ScreenScope
 import com.oleshchuk.teamties.core.navigation.dsl.toolbar.toolbar
 import com.oleshchuk.teamties.core.navigation.dsl.viewModel
 import com.oleshchuk.teamties.core.theme.Dimens
-import com.oleshchuk.teamties.core.theme.MediumVerticalSpace
 import com.oleshchuk.teamties.core.theme.components.ProgressButton
 import com.oleshchuk.teamties.core.theme.previews.PreviewScreenContent
 import com.oleshchuk.teamties.core.theme.previews.ScreenPreview
@@ -52,6 +69,7 @@ fun ScreenScope.signInScreen() {
     val viewModel: SignInViewModel = viewModel()
     toolbar {
         titleRes = R.string.signin_sign_in
+        languageMenu(context)
         contextMenuAction {
             icon = Icons.Default.MoreVert
             item {
@@ -85,42 +103,61 @@ fun SignInContent(
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
 
+    var isPasswordVisible by rememberSaveable { mutableStateOf(false) }
     val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-    val alignment = if (isPortrait) {
-        BiasAlignment.Vertical(-0.5f)
-    } else {
-        Alignment.CenterVertically
+    val focusManager = LocalFocusManager.current
+    val submit = {
+        focusManager.clearFocus()
+        onSignInAction(Credentials.Default(login = login, password = password))
     }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(
             space = Dimens.MediumSpace,
-            alignment = alignment,
+            alignment = Alignment.CenterVertically,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .padding(Dimens.MediumPadding)
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .imePadding()
+            .padding(horizontal = Dimens.LargePadding, vertical = Dimens.MediumPadding)
+            .widthIn(max = 480.dp)
     ) {
-
         if (isPortrait) {
             Image(
                 modifier = Modifier.size(Dimens.LargeImageSize),
                 painter = painterResource(R.drawable.signin_logo),
-                contentDescription = "logo"
+                contentDescription = null,
             )
-            MediumVerticalSpace()
         }
 
+        Text(
+            text = stringResource(R.string.signin_welcome_title),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = stringResource(R.string.signin_welcome_subtitle),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(Dimens.SmallSpace))
+
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Dimens.MediumPadding),
             value = login,
-            onValueChange = { 
+            onValueChange = {
                 login = it
                 if (state.emptyFieldError?.field == InputField.Login) {
                     onClearErrorMessage()
                 }
             },
             label = { Text(stringResource(R.string.signin_login)) },
+            leadingIcon = { Icon(Icons.Outlined.Person, contentDescription = null) },
             isError = state.emptyFieldError?.field == InputField.Login,
             supportingText = if (state.emptyFieldError?.field == InputField.Login) {
                 { Text(state.emptyFieldError.message) }
@@ -132,29 +169,56 @@ fun SignInContent(
         )
 
         OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Dimens.MediumPadding),
             value = password,
-            onValueChange = { 
+            onValueChange = {
                 password = it
                 if (state.emptyFieldError?.field == InputField.Password) {
                     onClearErrorMessage()
                 }
             },
             label = { Text(stringResource(R.string.signin_password)) },
+            leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+            trailingIcon = {
+                IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                    Icon(
+                        imageVector = if (isPasswordVisible) {
+                            Icons.Outlined.VisibilityOff
+                        } else {
+                            Icons.Outlined.Visibility
+                        },
+                        contentDescription = stringResource(
+                            if (isPasswordVisible) R.string.signin_hide_password else R.string.signin_show_password
+                        ),
+                    )
+                }
+            },
             isError = state.emptyFieldError?.field == InputField.Password,
             supportingText = if (state.emptyFieldError?.field == InputField.Password) {
                 { Text(state.emptyFieldError.message) }
             } else null,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            visualTransformation = if (isPasswordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { submit() }),
             singleLine = true
         )
 
         ProgressButton(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = Dimens.SmallSpace),
+            fillWidth = true,
             isInProgress = state.isLoginInProgress,
             text = stringResource(R.string.signin_sign_in),
-            onClick = {
-                onSignInAction(Credentials.Default(login = login, password = password))
-            }
+            onClick = { submit() },
         )
 
         val signUpSuggestion = buildAnnotatedString {

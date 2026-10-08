@@ -43,7 +43,7 @@ class TooShortValueExceptionTest {
 
         assertTrue(message!!.contains("Password"))
         assertTrue(message.contains("too short"))
-        assertTrue(message.contains("6"))
+        assertTrue(message.contains("8"))
         assertTrue(message.contains("5"))
     }
 

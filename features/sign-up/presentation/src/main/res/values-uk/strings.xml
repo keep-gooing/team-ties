@@ -9,6 +9,11 @@
     <string name="signup_age">Вік</string>
     <string name="signup_login_already_exists_error">Такий логін уже існує</string>
     <string name="signup_password_mismatch_error">Паролі не збігаються</string>
+    <string name="signup_weak_password_error">Пароль занадто простий. Додайте: %1$s</string>
+    <string name="signup_password_requirement_lowercase">малу літеру</string>
+    <string name="signup_password_requirement_uppercase">велику літеру</string>
+    <string name="signup_password_requirement_digit">цифру</string>
+    <string name="signup_password_requirement_special_char">спецсимвол (!@#$…)</string>
     <string name="signup_empty_field_error">Поле «%1$s» порожнє</string>
     <string name="signup_invalid_range_error">Значення «%1$s» має бути від %2$d до %3$d</string>
     <string name="signup_too_long_value_error">Значення «%1$s» задовге (максимум %2$d символів)</string>
@@ -17,4 +22,8 @@
     <string name="signup_congratulations">Вітаємо!\nОбліковий запис успішно створено!</string>
     <string name="signup_go_to_login">Перейти до входу</string>
     <string name="signup_congratulations_title">Вітаємо</string>
+    <string name="signup_header_title">Створіть обліковий запис</string>
+    <string name="signup_header_subtitle">Заповніть кілька полів, щоб почати</string>
+    <string name="signup_show_password">Показати пароль</string>
+    <string name="signup_hide_password">Сховати пароль</string>
 </resources>

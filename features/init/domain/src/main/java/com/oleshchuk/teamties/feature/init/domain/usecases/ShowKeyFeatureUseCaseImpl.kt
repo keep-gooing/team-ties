@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
-class ShowKeyFeatureUseCaseImpl @Inject constructor(
+internal class ShowKeyFeatureUseCaseImpl @Inject constructor(
     private val keyFeaturesRepository: KeyFeaturesRepository,
     private val dateTimeProvider: DateTimeProvider,
 ) : ShowKeyFeatureUseCase {

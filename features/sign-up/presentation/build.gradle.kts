@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.core.theme)
     implementation(projects.core.presentation)
     implementation(projects.core.navigationDsl)
+    implementation(projects.core.commonAndroid)
     testImplementation(projects.core.presentationTest)
 
     implementation(libs.hilt.android)
@@ -36,4 +37,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+    implementation(libs.material.icons.core)
+    implementation(libs.material.icons.extended)
 }
