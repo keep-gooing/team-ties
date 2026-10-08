@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.feature.signin.demo
 
+import com.oleshchuk.teamties.core.demo.DemoAccountsStore
 import com.oleshchuk.teamties.feature.signin.domain.entities.Credentials
 import com.oleshchuk.teamties.feature.signin.domain.entities.Token
 import com.oleshchuk.teamties.feature.signin.domain.exceptions.InvalidCredentialsException
@@ -9,11 +10,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DemoSignInRepository @Inject constructor() : SignInRepository {
+class DemoSignInRepository @Inject constructor(
+    private val accountsStore: DemoAccountsStore,
+) : SignInRepository {
 
     override suspend fun signIn(credentials: Credentials): Token {
         delay(1000)
-        if (credentials.login == "admin" && credentials.password == "123") {
+        if (accountsStore.matches(credentials.login, credentials.password)) {
             return FakeToken
         } else {
             throw InvalidCredentialsException()

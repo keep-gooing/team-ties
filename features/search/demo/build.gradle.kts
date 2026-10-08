@@ -10,6 +10,7 @@ android {
 
 dependencies {
     implementation(projects.core.essentials)
+    implementation(projects.core.demo)
     implementation(projects.features.search.presentation)
 
     implementation(libs.hilt.android)

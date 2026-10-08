@@ -22,11 +22,12 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Messenger"
+rootProject.name = "TeamTies"
 include(":app")
 include(":app-demo")
 include(":templates:script")
 include(":core:essentials")
+include(":core:demo")
 include(":core:common-android")
 include(":core:theme")
 include(":core:presentation")

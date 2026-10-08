@@ -9,14 +9,14 @@ android {
 }
 
 dependencies {
-    implementation(projects.features.chats.presentation)
-    implementation(projects.features.tasks.presentation)
-    implementation(projects.features.directory.presentation)
-    implementation(projects.features.calendar.presentation)
-    implementation(projects.features.search.presentation)
-    implementation(projects.features.signUp.presentation)
-    implementation(projects.features.signIn.presentation)
-    implementation(projects.features.init.presentation)
+    implementation(projects.features.chats.domain)
+    implementation(projects.features.tasks.domain)
+    implementation(projects.features.directory.domain)
+    implementation(projects.features.calendar.domain)
+    implementation(projects.features.search.domain)
+    implementation(projects.features.signUp.domain)
+    implementation(projects.features.signIn.domain)
+    implementation(projects.features.init.domain)
     implementation(projects.data)
     implementation(projects.core.data)
     implementation(projects.core.commonAndroid)
