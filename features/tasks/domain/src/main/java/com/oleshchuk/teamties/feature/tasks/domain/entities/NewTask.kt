@@ -9,4 +9,6 @@ data class NewTask(
     val priority: TaskPriority? = null,
     val dueDate: LocalDate? = null,
     val chatId: Id? = null,
+    val status: TaskStatus? = null,
+    val assignToMe: Boolean = true,
 )

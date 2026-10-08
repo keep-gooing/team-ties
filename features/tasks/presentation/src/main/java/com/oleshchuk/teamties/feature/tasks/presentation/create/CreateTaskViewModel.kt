@@ -1,6 +1,7 @@
 package com.oleshchuk.teamties.feature.tasks.presentation.create
 
 import com.oleshchuk.teamties.core.presentation.reducer.Reducer
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.core.presentation.WithMviState
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
@@ -105,7 +106,7 @@ class CreateTaskViewModel @Inject constructor(
                 .debounce(SimilarDebounceMillis)
                 .distinctUntilChanged()
                 .collectLatest { query ->
-                    val similar = runCatching { findSimilarTasksUseCase(query) }.getOrDefault(emptyList())
+                    val similar = runCatchingCancellable { findSimilarTasksUseCase(query) }.getOrDefault(emptyList())
                     reducer.update { it.copy(similar = similar) }
                 }
         }

@@ -9,10 +9,13 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
 import retrofit2.HttpException
 import retrofit2.Response
+import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 class TasksDataRepositoryImplTest {
 
@@ -52,6 +55,35 @@ class TasksDataRepositoryImplTest {
             fail("Expected TasksUnavailableDataException")
         } catch (e: TasksUnavailableDataException) {
             assertEquals(httpException, e.cause)
+            assertNull(e.serverError)
+        }
+    }
+
+    @Test
+    fun `GIVEN cancellation WHEN getMyTasks THEN rethrow without wrapping`() = runTest {
+        val cancellation = CancellationException("cancelled")
+        coEvery { tasksApi.getMyTasks(any()) } throws cancellation
+
+        try {
+            repository.getMyTasks()
+            fail("Expected CancellationException")
+        } catch (e: TasksUnavailableDataException) {
+            fail("Cancellation must not be wrapped")
+        } catch (e: CancellationException) {
+            assertSame(cancellation, e)
+        }
+    }
+
+    @Test
+    fun `GIVEN network failure WHEN getMyTasks THEN wrap into data exception`() = runTest {
+        val ioException = IOException("offline")
+        coEvery { tasksApi.getMyTasks(any()) } throws ioException
+
+        try {
+            repository.getMyTasks()
+            fail("Expected TasksUnavailableDataException")
+        } catch (e: TasksUnavailableDataException) {
+            assertSame(ioException, e.cause)
             assertNull(e.serverError)
         }
     }

@@ -1,11 +1,11 @@
 package com.oleshchuk.teamties.feature.tasks.presentation.details
 
 import com.oleshchuk.teamties.core.essentials.container.Container
-import com.oleshchuk.teamties.core.essentials.container.errorContainer
+import com.oleshchuk.teamties.core.essentials.container.Reload
 import com.oleshchuk.teamties.core.essentials.container.getOrNull
 import com.oleshchuk.teamties.core.essentials.container.pendingContainer
 import com.oleshchuk.teamties.core.essentials.container.successContainer
-import com.oleshchuk.teamties.core.essentials.container.Reload
+import com.oleshchuk.teamties.core.essentials.coroutines.containerCatching
 import com.oleshchuk.teamties.core.presentation.WithCommonDependencies
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.tasks.domain.AddTaskCommentUseCase
@@ -15,6 +15,7 @@ import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskDetails
 import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskTransition
 import com.oleshchuk.teamties.feature.tasks.presentation.TasksRouter
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -66,6 +67,8 @@ class TaskDetailsViewModel @Inject constructor(
             try {
                 changeTaskStatusUseCase(key, transition.targetStatus.name)
                 _stateFlow.value = fetch(key)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 exceptionHandler.handleException(e)
                 logger.e(e)
@@ -92,6 +95,8 @@ class TaskDetailsViewModel @Inject constructor(
                     )
                 }
                 _uiFlow.update { it.copy(commentDraft = "") }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 exceptionHandler.handleException(e)
                 logger.e(e)
@@ -108,11 +113,7 @@ class TaskDetailsViewModel @Inject constructor(
     }
 
     private suspend fun fetch(key: String): Container<TaskDetails> {
-        return try {
-            successContainer(getTaskDetailsUseCase(key), reload = reloadFunction)
-        } catch (e: Exception) {
-            errorContainer(e, reload = reloadFunction)
-        }
+        return containerCatching(reloadFunction) { getTaskDetailsUseCase(key) }
     }
 
     data class UiState(

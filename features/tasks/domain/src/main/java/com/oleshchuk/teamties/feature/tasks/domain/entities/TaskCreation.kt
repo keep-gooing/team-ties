@@ -8,6 +8,7 @@ data class TaskCreation(
     enum class Warning {
         EXTRAS_DROPPED,
         CHAT_SYNC_UNAVAILABLE,
+        STATUS_NOT_APPLIED,
     }
 
 }

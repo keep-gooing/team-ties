@@ -58,6 +58,8 @@ fun NewTask.toDataNewTask(): DataNewTask = DataNewTask(
     priority = priority?.jiraName,
     dueDate = dueDate?.toString(),
     roomId = chatId?.value,
+    status = status?.name,
+    assignToMe = assignToMe,
 )
 
 fun parseJiraTimestamp(value: String): Long {

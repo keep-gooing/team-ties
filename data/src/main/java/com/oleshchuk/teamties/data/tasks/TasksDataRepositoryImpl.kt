@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.data.tasks
 
+import com.oleshchuk.teamties.core.essentials.coroutines.rethrowWrapped
 import com.oleshchuk.teamties.data.TasksDataRepository
 import com.oleshchuk.teamties.data.tasks.entities.DataNewTask
 import com.oleshchuk.teamties.data.tasks.entities.DataTask
@@ -26,62 +27,43 @@ internal class TasksDataRepositoryImpl @Inject constructor(
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    override suspend fun getMyTasks(): List<DataTask> {
-        return try {
-            tasksApi.getMyTasks(assignee = "me").map { it.toDataTask() }
-        } catch (e: HttpException) {
-            throw TasksUnavailableDataException(cause = e, serverError = e.extractServerError())
-        } catch (e: Exception) {
-            throw TasksUnavailableDataException(cause = e)
-        }
+    override suspend fun getMyTasks(): List<DataTask> = wrapErrors(DEFAULT_ERROR_MESSAGE) {
+        tasksApi.getMyTasks(assignee = "me").map { it.toDataTask() }
     }
 
-    override suspend fun getTaskDetails(taskKey: String): DataTaskDetails {
-        return try {
+    override suspend fun getTaskDetails(taskKey: String): DataTaskDetails =
+        wrapErrors("Failed to load task $taskKey") {
             tasksApi.getTaskDetails(taskKey).toDataTaskDetails()
-        } catch (e: HttpException) {
-            throw TasksUnavailableDataException("Failed to load task $taskKey", e, e.extractServerError())
-        } catch (e: Exception) {
-            throw TasksUnavailableDataException("Failed to load task $taskKey", e)
         }
-    }
 
-    override suspend fun addComment(taskKey: String, body: String): DataTaskComment {
-        return try {
+    override suspend fun addComment(taskKey: String, body: String): DataTaskComment =
+        wrapErrors("Failed to add comment") {
             tasksApi.addComment(taskKey, CommentRequestDto(body)).toDataTaskComment()
-        } catch (e: HttpException) {
-            throw TasksUnavailableDataException("Failed to add comment", e, e.extractServerError())
-        } catch (e: Exception) {
-            throw TasksUnavailableDataException("Failed to add comment", e)
         }
+
+    override suspend fun createTask(newTask: DataNewTask): DataTask = wrapErrors("Failed to create task") {
+        tasksApi.createTask(
+            CreateTaskRequestDto(
+                roomId = newTask.roomId.orEmpty(),
+                summary = newTask.summary,
+                description = newTask.description,
+                priority = newTask.priority,
+                dueDate = newTask.dueDate,
+                status = newTask.status,
+                assignToMe = newTask.assignToMe,
+            )
+        ).toDataTask()
     }
 
-    override suspend fun createTask(newTask: DataNewTask): DataTask {
-        return try {
-            tasksApi.createTask(
-                CreateTaskRequestDto(
-                    roomId = newTask.roomId.orEmpty(),
-                    summary = newTask.summary,
-                    description = newTask.description,
-                    priority = newTask.priority,
-                    dueDate = newTask.dueDate,
-                )
-            ).toDataTask()
-        } catch (e: HttpException) {
-            throw TasksUnavailableDataException("Failed to create task", e, e.extractServerError())
-        } catch (e: Exception) {
-            throw TasksUnavailableDataException("Failed to create task", e)
-        }
-    }
-
-    override suspend fun transitionTask(taskKey: String, targetStatus: String): DataTask {
-        return try {
+    override suspend fun transitionTask(taskKey: String, targetStatus: String): DataTask =
+        wrapErrors("Failed to change task status") {
             tasksApi.transition(taskKey, TransitionRequestDto(status = targetStatus)).toDataTask()
-        } catch (e: HttpException) {
-            throw TasksUnavailableDataException("Failed to change task status", e, e.extractServerError())
-        } catch (e: Exception) {
-            throw TasksUnavailableDataException("Failed to change task status", e)
         }
+
+    private inline fun <T> wrapErrors(message: String, block: () -> T): T {
+        return rethrowWrapped({ e ->
+            TasksUnavailableDataException(message, e, (e as? HttpException)?.extractServerError())
+        }, block)
     }
 
     private fun HttpException.extractServerError(): String? {
@@ -91,6 +73,10 @@ internal class TasksDataRepositoryImpl @Inject constructor(
         } catch (_: Exception) {
             null
         }
+    }
+
+    private companion object {
+        const val DEFAULT_ERROR_MESSAGE = "Failed to load tasks from the integration service"
     }
 
 }

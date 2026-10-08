@@ -46,6 +46,7 @@
     <string name="tasks_create_done">%1$s created</string>
     <string name="tasks_create_warning_extras">Jira did not accept the priority or due date, so they were left empty</string>
     <string name="tasks_create_warning_sync">The chat could not be linked, so status updates will not appear there</string>
+    <string name="tasks_create_warning_status">Jira could not move the task to the chosen status, so it stayed in the initial one</string>
     <string name="tasks_create_open">Open task</string>
 
     <string name="tasks_details_section_move">Move to</string>

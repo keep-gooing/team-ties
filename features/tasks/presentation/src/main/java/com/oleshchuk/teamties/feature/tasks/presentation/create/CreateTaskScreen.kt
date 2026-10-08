@@ -256,6 +256,7 @@ private fun CreatedResult(created: TaskCreation, onOpen: () -> Unit) {
                     when (warning) {
                         TaskCreation.Warning.EXTRAS_DROPPED -> R.string.tasks_create_warning_extras
                         TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE -> R.string.tasks_create_warning_sync
+                        TaskCreation.Warning.STATUS_NOT_APPLIED -> R.string.tasks_create_warning_status
                     }
                 ),
                 style = MaterialTheme.typography.bodyMedium,

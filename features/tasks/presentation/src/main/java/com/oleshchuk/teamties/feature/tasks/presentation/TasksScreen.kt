@@ -71,6 +71,7 @@ import com.oleshchuk.teamties.feature.tasks.presentation.TasksViewModel.State
 import com.oleshchuk.teamties.feature.tasks.presentation.components.DueDateLabel
 import com.oleshchuk.teamties.feature.tasks.presentation.components.PriorityIcon
 import com.oleshchuk.teamties.feature.tasks.presentation.components.StatusChip
+import com.oleshchuk.teamties.feature.tasks.presentation.components.statusLabel
 import com.oleshchuk.teamties.feature.tasks.presentation.components.chipColors
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -393,7 +394,7 @@ private fun StatusMenu(
         ) {
             TargetStatuses.forEach { status ->
                 DropdownMenuItem(
-                    text = { Text(status) },
+                    text = { Text(statusLabel(status)) },
                     onClick = {
                         onChangeStatus(status)
                         expanded = false

@@ -6,4 +6,6 @@ data class DataNewTask(
     val priority: String? = null,
     val dueDate: String? = null,
     val roomId: String? = null,
+    val status: String? = null,
+    val assignToMe: Boolean = true,
 )

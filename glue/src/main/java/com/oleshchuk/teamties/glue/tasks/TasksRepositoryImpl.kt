@@ -3,6 +3,7 @@ package com.oleshchuk.teamties.glue.tasks
 import com.oleshchuk.teamties.core.essentials.container.ListContainerFlow
 import com.oleshchuk.teamties.core.essentials.container.ReloadableSource
 import com.oleshchuk.teamties.core.data.network.NetworkConfig
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.data.ChatsDataRepository
 import com.oleshchuk.teamties.data.TasksDataRepository
 import com.oleshchuk.teamties.feature.tasks.domain.entities.NewTask
@@ -43,7 +44,7 @@ internal class TasksRepositoryImpl @Inject constructor(
     override suspend fun createTask(newTask: NewTask): TaskCreation {
         val warnings = mutableSetOf<TaskCreation.Warning>()
         newTask.chatId?.let { chatId ->
-            runCatching { chatsDataRepository.inviteUser(chatId.value, networkConfig.botUserId) }
+            runCatchingCancellable { chatsDataRepository.inviteUser(chatId.value, networkConfig.botUserId) }
                 .onFailure { warnings += TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE }
         }
         val created = mapTasksErrors { dataRepository.createTask(newTask.toDataNewTask()) }
@@ -55,6 +56,7 @@ internal class TasksRepositoryImpl @Inject constructor(
     private fun warningOf(code: String): TaskCreation.Warning? = when (code) {
         "extras_dropped" -> TaskCreation.Warning.EXTRAS_DROPPED
         "chat_sync_unavailable" -> TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE
+        "status_not_applied" -> TaskCreation.Warning.STATUS_NOT_APPLIED
         else -> null
     }
 

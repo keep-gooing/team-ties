@@ -45,7 +45,7 @@ internal fun StatusChip(
         contentColor = content,
     ) {
         Text(
-            text = status.name,
+            text = statusLabel(status.name),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
@@ -55,6 +55,14 @@ internal fun StatusChip(
             ),
         )
     }
+}
+
+@Composable
+internal fun statusLabel(name: String): String = when {
+    name.equals(TaskStatus.TO_DO, ignoreCase = true) -> stringResource(R.string.tasks_filter_todo)
+    name.equals(TaskStatus.IN_PROGRESS, ignoreCase = true) -> stringResource(R.string.tasks_filter_in_progress)
+    name.equals(TaskStatus.DONE, ignoreCase = true) -> stringResource(R.string.tasks_filter_done)
+    else -> name
 }
 
 @Composable
@@ -147,4 +155,5 @@ internal fun dueDateText(due: LocalDate, today: LocalDate, overdue: Boolean = fa
     else -> stringResource(R.string.tasks_due_on, ShortDate.format(due))
 }
 
-internal val ShortDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
+internal val ShortDate: DateTimeFormatter
+    get() = DateTimeFormatter.ofPattern("d MMM", java.util.Locale.getDefault())

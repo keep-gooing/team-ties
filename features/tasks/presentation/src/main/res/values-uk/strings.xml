@@ -46,6 +46,7 @@
     <string name="tasks_create_done">%1$s створено</string>
     <string name="tasks_create_warning_extras">Jira не прийняла пріоритет або термін, тому їх залишено порожніми</string>
     <string name="tasks_create_warning_sync">Не вдалося пов\'язати чат, тому оновлення статусу там не з\'являтимуться</string>
+    <string name="tasks_create_warning_status">Jira не змогла перевести задачу в обраний статус, тож вона лишилась у початковому</string>
     <string name="tasks_create_open">Відкрити задачу</string>
 
     <string name="tasks_details_section_move">Перенести до</string>

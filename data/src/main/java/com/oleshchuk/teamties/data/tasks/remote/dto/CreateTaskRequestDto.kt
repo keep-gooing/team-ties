@@ -9,4 +9,6 @@ internal data class CreateTaskRequestDto(
     val description: String? = null,
     val priority: String? = null,
     val dueDate: String? = null,
+    val status: String? = null,
+    val assignToMe: Boolean = true,
 )

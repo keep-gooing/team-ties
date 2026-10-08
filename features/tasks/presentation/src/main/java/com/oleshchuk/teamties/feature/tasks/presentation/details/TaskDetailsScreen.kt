@@ -65,6 +65,7 @@ import com.oleshchuk.teamties.feature.tasks.presentation.R
 import com.oleshchuk.teamties.feature.tasks.presentation.components.DueDateLabel
 import com.oleshchuk.teamties.feature.tasks.presentation.components.PriorityIcon
 import com.oleshchuk.teamties.feature.tasks.presentation.components.StatusChip
+import com.oleshchuk.teamties.feature.tasks.presentation.components.statusLabel
 import com.oleshchuk.teamties.feature.tasks.presentation.components.label
 import com.oleshchuk.teamties.feature.tasks.presentation.details.TaskDetailsViewModel.UiState
 import java.time.LocalDate
@@ -195,7 +196,7 @@ private fun TransitionsCard(
                     if (pendingTransitionId == transition.id) {
                         SmallProgressIndicator(Modifier.size(Dimens.MediumIconSize))
                     } else {
-                        Text(transition.targetStatus.name)
+                        Text(statusLabel(transition.targetStatus.name))
                     }
                 }
             }
