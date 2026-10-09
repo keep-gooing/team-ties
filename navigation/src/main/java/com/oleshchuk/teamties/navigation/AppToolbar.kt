@@ -4,9 +4,10 @@ package com.oleshchuk.teamties.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenu
@@ -23,14 +24,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.oleshchuk.teamties.core.navigation.dsl.ContextMenuItem
 import com.oleshchuk.teamties.core.navigation.dsl.ScreenToolbar
 import com.oleshchuk.teamties.core.navigation.dsl.ToolbarAction
+import com.oleshchuk.teamties.core.theme.components.LightStatusBarIcons
+import com.oleshchuk.teamties.core.theme.material.BrandGradient
+import com.oleshchuk.teamties.core.theme.material.BrandIndigo
+import com.oleshchuk.teamties.core.theme.material.BrandTealLight
+import com.oleshchuk.teamties.core.theme.material.OnBrand
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable
@@ -39,56 +52,90 @@ fun AppToolbar(
     showBackButton: Boolean,
     onBackPressed: () -> Unit,
 ) {
-    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
-    TopAppBar(
-        title = {
-            Text(
-                text = toolbar.title,
-                style = if (showBackButton) {
-                    MaterialTheme.typography.titleLarge
-                } else {
-                    MaterialTheme.typography.headlineSmall
-                },
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        navigationIcon = {
-            if (showBackButton) {
-                IconButton(
-                    onClick = onBackPressed
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Default.ArrowBack,
-                        contentDescription = "navigate-up"
+    LightStatusBarIcons()
+    Box(
+        modifier = Modifier
+            .shadow(elevation = 10.dp, shape = ToolbarShape, ambientColor = BrandIndigo, spotColor = BrandIndigo)
+            .clip(ToolbarShape)
+            .background(BrandGradient)
+            .drawBehind {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                        center = Offset(size.width * 0.92f, 0f),
+                        radius = size.height * 1.4f,
+                    ),
+                    radius = size.height * 1.4f,
+                    center = Offset(size.width * 0.92f, 0f),
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.06f),
+                    radius = size.height * 0.9f,
+                    center = Offset(size.width * 0.08f, size.height * 1.1f),
+                )
+            },
+    ) {
+        TopAppBar(
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (!showBackButton) {
+                        Box(
+                            modifier = Modifier
+                                .padding(end = 12.dp)
+                                .size(width = 4.dp, height = 26.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(Brush.verticalGradient(listOf(Color.White, BrandTealLight))),
+                        )
+                    }
+                    Text(
+                        text = toolbar.title,
+                        style = if (showBackButton) {
+                            MaterialTheme.typography.titleLarge
+                        } else {
+                            MaterialTheme.typography.headlineSmall
+                        },
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-        },
-        actions = {
-            toolbar.actions.forEach { action ->
-                when (action) {
-                    is ToolbarAction.Default -> {
-                        ToolbarActionButton(action.icon, action.onClick)
-                    }
-                    is ToolbarAction.ContextMenu -> {
-                        ToolbarContextMenuActionButton(action.icon, action.items)
+            },
+            navigationIcon = {
+                if (showBackButton) {
+                    IconButton(
+                        onClick = onBackPressed
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Default.ArrowBack,
+                            contentDescription = "navigate-up"
+                        )
                     }
                 }
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-            titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
-            actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            },
+            actions = {
+                toolbar.actions.forEach { action ->
+                    when (action) {
+                        is ToolbarAction.Default -> {
+                            ToolbarActionButton(action.icon, action.onClick)
+                        }
+                        is ToolbarAction.ContextMenu -> {
+                            ToolbarContextMenuActionButton(action.icon, action.items)
+                        }
+                    }
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+                titleContentColor = OnBrand,
+                navigationIconContentColor = OnBrand,
+                actionIconContentColor = OnBrand,
+            )
         )
-    )
-    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
+
+private val ToolbarShape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
 
 @Composable
 private fun ToolbarContextMenuActionButton(

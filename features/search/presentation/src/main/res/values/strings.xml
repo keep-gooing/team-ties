@@ -1,11 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search_title">Search</string>
-    <string name="search_hint">Search tasks and messages</string>
-    <string name="search_empty_message">No results found.</string>
-    <string name="search_prompt">Type to search tasks and messages.</string>
+    <string name="search_hint">Tasks, messages or help</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_empty_message">Nothing found for \"%1$s\"</string>
+    <string name="search_empty_hint">Check the spelling, search by task key (for example PROJ-1) or try another filter.</string>
+    <string name="search_empty_browse_help">Browse help</string>
     <string name="search_open_action">Search</string>
+    <string name="search_scope_all">All</string>
     <string name="search_group_tasks">Tasks</string>
     <string name="search_group_messages">Messages</string>
+    <string name="search_group_help">Help</string>
     <string name="search_error_unavailable">Search is currently unavailable. Please try again later.</string>
+
+    <string name="search_what_title">What you can find</string>
+    <string name="search_what_tasks">Your Jira tasks by key, title or status</string>
+    <string name="search_what_messages">Text from your chats and the sender\'s name</string>
+    <string name="search_what_help">Short guides on how to use the app</string>
+    <string name="search_what_not">People are searched in Directory, events in Calendar.</string>
+    <string name="search_try_title">Try</string>
+    <string name="search_recent_title">Recent searches</string>
+    <string name="search_recent_clear">Clear</string>
+    <string name="search_help_all_title">Popular guides</string>
+
+    <string name="search_help_action_tasks">Open tasks</string>
+    <string name="search_help_action_create_task">Create task</string>
+    <string name="search_help_action_chats">Open chats</string>
+    <string name="search_help_action_directory">Open directory</string>
+    <string name="search_help_action_calendar">Open calendar</string>
+
+    <string name="search_help_create_task_title">How to create a task</string>
+    <string name="search_help_create_task_body">Open Tasks and tap the + button. Enter a title, choose priority and due date, then save. The task is created in Jira and appears in your list.</string>
+    <string name="search_help_change_status_title">How to change a task status</string>
+    <string name="search_help_change_status_body">Open the task and tap its status. You will see the Jira transitions available for this task, for example To Do, In Progress or Done.</string>
+    <string name="search_help_comment_title">How to comment on a task</string>
+    <string name="search_help_comment_body">Open the task details, scroll to Comments and type your comment. It is posted to Jira under your name.</string>
+    <string name="search_help_message_title">How to message a colleague</string>
+    <string name="search_help_message_body">Open Directory, find a person by name or team and tap Message. A direct chat opens right away.</string>
+    <string name="search_help_chats_title">How to find an old message</string>
+    <string name="search_help_chats_body">Type a word from the message here and pick the Messages filter. Tap a result to open the chat.</string>
+    <string name="search_help_calendar_title">Where to see meetings and deadlines</string>
+    <string name="search_help_calendar_body">Calendar shows your meetings and task due dates by day. Tap an event to see details.</string>
+    <string name="search_help_tips_title">Search tips</string>
+    <string name="search_help_tips_body">Several words narrow the results: \"login staging\" finds only items with both words. Task keys like PROJ-2 jump straight to the task.</string>
+    <string name="search_tasks_hint">Find a Jira task by key (PROJ-1), a word from the title or a status (In Progress).</string>
+    <string name="search_messages_hint">Find a message by a word from its text or by the sender\'s name.</string>
+    <string name="search_empty_show_all">Show results from all filters</string>
 </resources>

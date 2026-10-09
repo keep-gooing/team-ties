@@ -8,5 +8,15 @@ interface SearchRouter {
 
     fun openTask(taskKey: String)
 
-    fun openMessage(chatId: Id, messageId: Id)
+    fun openMessage(chatId: Id, chatTitle: String)
+
+    fun launchTasks()
+
+    fun launchCreateTask()
+
+    fun launchChats()
+
+    fun launchDirectory()
+
+    fun launchCalendar()
 }

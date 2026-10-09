@@ -1,11 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="search_title">Пошук</string>
-    <string name="search_hint">Пошук по задачах і повідомленнях</string>
-    <string name="search_empty_message">Нічого не знайдено.</string>
-    <string name="search_prompt">Введіть запит для пошуку задач і повідомлень.</string>
+    <string name="search_hint">Задачі, повідомлення або довідка</string>
+    <string name="search_clear">Очистити</string>
+    <string name="search_empty_message">Нічого не знайдено за запитом «%1$s»</string>
+    <string name="search_empty_hint">Перевірте написання, шукайте за ключем задачі (наприклад PROJ-1) або спробуйте інший фільтр.</string>
+    <string name="search_empty_browse_help">Переглянути довідку</string>
     <string name="search_open_action">Пошук</string>
+    <string name="search_scope_all">Усе</string>
     <string name="search_group_tasks">Задачі</string>
     <string name="search_group_messages">Повідомлення</string>
+    <string name="search_group_help">Довідка</string>
     <string name="search_error_unavailable">Пошук наразі недоступний. Спробуйте пізніше.</string>
+
+    <string name="search_what_title">Що можна знайти</string>
+    <string name="search_what_tasks">Ваші задачі з Jira за ключем, назвою чи статусом</string>
+    <string name="search_what_messages">Текст із ваших чатів та ім\'я відправника</string>
+    <string name="search_what_help">Короткі інструкції, як користуватися застосунком</string>
+    <string name="search_what_not">Людей шукайте в Довіднику, події — в Календарі.</string>
+    <string name="search_try_title">Спробуйте</string>
+    <string name="search_recent_title">Нещодавні запити</string>
+    <string name="search_recent_clear">Очистити</string>
+    <string name="search_help_all_title">Популярні інструкції</string>
+
+    <string name="search_help_action_tasks">Відкрити задачі</string>
+    <string name="search_help_action_create_task">Створити задачу</string>
+    <string name="search_help_action_chats">Відкрити чати</string>
+    <string name="search_help_action_directory">Відкрити довідник</string>
+    <string name="search_help_action_calendar">Відкрити календар</string>
+
+    <string name="search_help_create_task_title">Як створити задачу</string>
+    <string name="search_help_create_task_body">Відкрийте Задачі й натисніть «+». Введіть назву, оберіть пріоритет і дедлайн, збережіть. Задача створиться в Jira та з\'явиться у вашому списку.</string>
+    <string name="search_help_change_status_title">Як змінити статус задачі</string>
+    <string name="search_help_change_status_body">Відкрийте задачу й натисніть на її статус. Ви побачите доступні переходи Jira, наприклад To Do, In Progress або Done.</string>
+    <string name="search_help_comment_title">Як прокоментувати задачу</string>
+    <string name="search_help_comment_body">Відкрийте деталі задачі, прокрутіть до коментарів і напишіть свій. Він опублікується в Jira від вашого імені.</string>
+    <string name="search_help_message_title">Як написати колезі</string>
+    <string name="search_help_message_body">Відкрийте Довідник, знайдіть людину за ім\'ям чи командою й натисніть «Написати». Особистий чат відкриється одразу.</string>
+    <string name="search_help_chats_title">Як знайти старе повідомлення</string>
+    <string name="search_help_chats_body">Введіть тут слово з повідомлення й оберіть фільтр «Повідомлення». Натисніть на результат, щоб відкрити чат.</string>
+    <string name="search_help_calendar_title">Де дивитися зустрічі й дедлайни</string>
+    <string name="search_help_calendar_body">Календар показує ваші зустрічі та дедлайни задач по днях. Натисніть на подію, щоб побачити деталі.</string>
+    <string name="search_help_tips_title">Поради з пошуку</string>
+    <string name="search_help_tips_body">Кілька слів звужують результати: «login staging» знайде лише те, де є обидва слова. Ключ задачі на кшталт PROJ-2 веде одразу до задачі.</string>
+    <string name="search_tasks_hint">Шукайте задачу Jira за ключем (PROJ-1), словом із назви або статусом (In Progress).</string>
+    <string name="search_messages_hint">Шукайте повідомлення за словом із тексту або іменем відправника.</string>
+    <string name="search_empty_show_all">Показати результати з усіх фільтрів</string>
 </resources>

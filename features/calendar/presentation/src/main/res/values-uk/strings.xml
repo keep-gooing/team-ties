@@ -6,6 +6,14 @@
     <string name="calendar_available">Вільний</string>
     <string name="calendar_busy">Зайнятий</string>
     <string name="calendar_availability_unknown">Доступність невідома</string>
+    <string name="calendar_today">Сьогодні</string>
+    <string name="calendar_tomorrow">Завтра</string>
+    <plurals name="calendar_events_count">
+        <item quantity="one">%1$d зустріч</item>
+        <item quantity="few">%1$d зустрічі</item>
+        <item quantity="many">%1$d зустрічей</item>
+        <item quantity="other">%1$d зустрічі</item>
+    </plurals>
     <string name="calendar_no_location">Місце не вказано</string>
     <string name="calendar_error_unavailable">Не вдалося завантажити календар. Спробуйте пізніше.</string>
 
@@ -16,6 +24,8 @@
     <string name="calendar_detail_organizer">Організатор</string>
     <string name="calendar_detail_attendees">Учасники</string>
     <string name="calendar_detail_notes">Нотатки</string>
+    <string name="calendar_detail_agenda">Порядок денний</string>
+    <string name="calendar_detail_preparation">Перед зустріччю</string>
     <string name="calendar_detail_none">Для цієї зустрічі немає даних для приєднання.</string>
     <string name="calendar_detail_close">Закрити</string>
 </resources>
