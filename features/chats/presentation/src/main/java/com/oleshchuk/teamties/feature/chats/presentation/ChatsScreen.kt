@@ -67,14 +67,12 @@ import com.oleshchuk.teamties.core.theme.previews.ScreenPreview
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
 import com.oleshchuk.teamties.feature.chats.domain.entities.hasUnreadMessages
 import com.oleshchuk.teamties.feature.chats.presentation.ChatsViewModel.State
-import com.oleshchuk.teamties.feature.chats.presentation.tasks.QuickTaskDialog
 import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEffect
+import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskFromChatSheet
 import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraft
-import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import java.time.LocalDate
 
 fun ScreenScope.chatsScreen() {
     val viewModel: ChatsViewModel = viewModel()
@@ -110,6 +108,8 @@ fun ScreenScope.chatsScreen() {
                 state = state,
                 onAction = viewModel::executeAction,
                 findSimilarTasks = viewModel::findSimilarTasks,
+                createTaskDraft = viewModel::draftFromChat,
+                parseTaskDraft = viewModel::parseTaskDraft,
             )
         }
     }
@@ -120,6 +120,8 @@ internal fun BoxScope.ChatsContent(
     state: State,
     onAction: (ChatsAction) -> Unit = {},
     findSimilarTasks: suspend (String) -> List<Task> = { emptyList() },
+    createTaskDraft: (Chat) -> TaskDraft = { TaskDraft(summary = it.title) },
+    parseTaskDraft: (String) -> TaskDraft = { TaskDraft(summary = it) },
 ) {
     if (state.hasChats) {
         ChatsList(
@@ -131,6 +133,8 @@ internal fun BoxScope.ChatsContent(
             onDeleteChat = { onAction(ChatsAction.DeleteChat(it)) },
             onCreateTask = { chatId, draft -> onAction(ChatsAction.CreateTask(chatId, draft)) },
             findSimilarTasks = findSimilarTasks,
+            createTaskDraft = createTaskDraft,
+            parseTaskDraft = parseTaskDraft,
         )
         FloatingActionButton(
             onClick = { onAction(ChatsAction.CreateChat) },
@@ -159,6 +163,8 @@ private fun ChatsList(
     onDeleteChat: (chat: Chat) -> Unit,
     onCreateTask: (chatId: Id, draft: TaskDraft) -> Unit,
     findSimilarTasks: suspend (String) -> List<Task>,
+    createTaskDraft: (Chat) -> TaskDraft,
+    parseTaskDraft: (String) -> TaskDraft,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -196,6 +202,8 @@ private fun ChatsList(
                 onDeleteChat = { onDeleteChat(chat.origin) },
                 onCreateTask = { draft -> onCreateTask(chat.id, draft) },
                 findSimilarTasks = findSimilarTasks,
+                createTaskDraft = { createTaskDraft(chat.origin) },
+                parseTaskDraft = parseTaskDraft,
             )
             HorizontalDivider(
                 modifier = Modifier.padding(start = 86.dp, end = Dimens.MediumPadding),
@@ -214,17 +222,17 @@ private fun ChatItem(
     onDeleteChat: () -> Unit,
     onCreateTask: (draft: TaskDraft) -> Unit,
     findSimilarTasks: suspend (String) -> List<Task>,
+    createTaskDraft: () -> TaskDraft,
+    parseTaskDraft: (String) -> TaskDraft,
     modifier: Modifier,
 ) {
     var showCreateTaskDialog by remember { mutableStateOf(false) }
     if (showCreateTaskDialog) {
-        val parser = remember { TaskDraftParser() }
-        QuickTaskDialog(
-            initialDraft = remember(chat.id) {
-                parser.parse(chat.lastMessage ?: chat.title, LocalDate.now())
-            },
+        TaskFromChatSheet(
+            initialDraft = remember(chat.id) { createTaskDraft() },
+            parseDraft = parseTaskDraft,
             findSimilar = findSimilarTasks,
-            onConfirm = {
+            onCreate = {
                 onCreateTask(it)
                 showCreateTaskDialog = false
             },
@@ -373,20 +381,20 @@ private data object PreviewState : State {
     override val chats: ImmutableList<UiChat> = persistentListOf(
         Chat.Default(
             id = Id(1),
-            title = "John",
-            lastMessage = "Hello!",
+            title = "Bob Brown",
+            lastMessage = "Can you retest PROJ-1 once it's deployed?",
             unreadMessageCount = 20,
         ).let { UiChat(it, isEnabled = true) },
         Chat.Default(
             id = Id(2),
-            title = "Jane",
-            lastMessage = "Lorem Ipsum Test Test",
+            title = "Carol Clarke",
+            lastMessage = "Please don't forget the unit tests for PROJ-2.",
             unreadMessageCount = 2,
         ).let { UiChat(it, isEnabled = false) },
         Chat.Default(
             id = Id(3),
-            title = "Gandalf the White",
-            lastMessage = null,
+            title = "Alice Anderson",
+            lastMessage = "Of course, just add me as a reviewer.",
             unreadMessageCount = 0,
         ).let { UiChat(it, isEnabled = true) },
     )

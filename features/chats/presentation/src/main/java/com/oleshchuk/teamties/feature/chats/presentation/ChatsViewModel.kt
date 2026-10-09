@@ -3,6 +3,7 @@ package com.oleshchuk.teamties.feature.chats.presentation
 import com.oleshchuk.teamties.core.essentials.container.Container
 import com.oleshchuk.teamties.core.essentials.container.containerMap
 import com.oleshchuk.teamties.core.essentials.container.successContainer
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.core.presentation.WithMviState
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
@@ -16,6 +17,7 @@ import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEvent
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.FindSimilarTasksUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraft
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -25,6 +27,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -33,6 +36,7 @@ class ChatsViewModel @Inject constructor(
     private val deleteChatUseCase: DeleteChatUseCase,
     private val createTaskUseCase: CreateTaskUseCase,
     private val findSimilarTasksUseCase: FindSimilarTasksUseCase,
+    private val taskDraftParser: TaskDraftParser,
     private val refreshChatsUseCase: RefreshChatsUseCase,
     private val router: ChatsRouter,
     private val userChoices: ChatsUserChoices,
@@ -66,13 +70,15 @@ class ChatsViewModel @Inject constructor(
     }
 
     fun refresh() = launch {
-        try {
-            refreshChatsUseCase()
-        } catch (_: Exception) {
-        }
+        runCatchingCancellable { refreshChatsUseCase() }
+            .onFailure { logger.d("Failed to refresh chats: ${it.message}") }
     }
 
     suspend fun findSimilarTasks(summary: String): List<Task> = findSimilarTasksUseCase(summary)
+
+    fun draftFromChat(chat: Chat): TaskDraft = parseTaskDraft(chat.lastMessage ?: chat.title)
+
+    fun parseTaskDraft(text: String): TaskDraft = taskDraftParser.parse(text, LocalDate.now())
 
     private fun createTask(chatId: Id, draft: TaskDraft) {
         if (draft.summary.isBlank() || isCreatingTask) return

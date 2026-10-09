@@ -12,6 +12,7 @@ import com.oleshchuk.teamties.feature.chats.domain.GetChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.RefreshChatsUseCase
 import com.oleshchuk.teamties.feature.chats.domain.entities.Chat
 import com.oleshchuk.teamties.feature.chats.presentation.effects.ChatsUserChoices
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.FindSimilarTasksUseCase
 import io.mockk.awaits
@@ -61,6 +62,7 @@ class ChatsViewModelTest : AbstractViewModelTest<ChatsViewModel>() {
             deleteChatUseCase,
             createTaskUseCase,
             findSimilarTasksUseCase,
+            TaskDraftParser(),
             refreshChatsUseCase,
             router,
             userChoices,

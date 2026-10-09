@@ -1,5 +1,6 @@
 package com.oleshchuk.teamties.feature.chats.presentation
 
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
 import com.oleshchuk.teamties.core.essentials.container.Container
 import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.core.presentation.test.AbstractViewModelTest
@@ -9,6 +10,7 @@ import com.oleshchuk.teamties.feature.chats.domain.ResolveAttachmentUseCase
 import com.oleshchuk.teamties.feature.chats.domain.SaveChatAppearanceUseCase
 import com.oleshchuk.teamties.feature.chats.domain.SendAttachmentUseCase
 import com.oleshchuk.teamties.feature.chats.domain.SendMessageUseCase
+import com.oleshchuk.teamties.feature.chats.domain.entities.Attachment
 import com.oleshchuk.teamties.feature.chats.domain.entities.ChatAppearance
 import com.oleshchuk.teamties.feature.chats.domain.entities.Message
 import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEvent
@@ -28,7 +30,10 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.impl.annotations.MockK
 import io.mockk.impl.annotations.RelaxedMockK
+import io.mockk.verify
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -58,6 +63,9 @@ class ChatRoomViewModelTest : AbstractViewModelTest<ChatRoomViewModel>() {
     @RelaxedMockK
     private lateinit var findSimilarTasksUseCase: FindSimilarTasksUseCase
 
+    @RelaxedMockK
+    private lateinit var router: ChatsRouter
+
     private val oceanAppearance = ChatAppearance(
         themeKey = "ocean",
         wallpaperKey = "ocean",
@@ -86,6 +94,8 @@ class ChatRoomViewModelTest : AbstractViewModelTest<ChatRoomViewModel>() {
             saveChatAppearanceUseCase,
             createTaskUseCase,
             findSimilarTasksUseCase,
+            TaskDraftParser(),
+            router,
         )
     }
 
@@ -155,6 +165,83 @@ class ChatRoomViewModelTest : AbstractViewModelTest<ChatRoomViewModel>() {
 
         assertEquals(TaskCreationEvent.Failed, event.await())
         assertTrue(viewModel.stateFlow.value is Container.Success)
+    }
+
+    @Test
+    fun `GIVEN sent message WHEN start task from message THEN sheet opens with it`() = runTest {
+        viewModel.startTaskFromMessage(message)
+
+        assertEquals(message, viewModel.taskSource.value)
+    }
+
+    @Test
+    fun `GIVEN pending local message WHEN start task from message THEN sheet stays closed`() = runTest {
+        viewModel.startTaskFromMessage(message.copy(id = Id("local-1")))
+
+        assertNull(viewModel.taskSource.value)
+    }
+
+    @Test
+    fun `GIVEN chosen status and assignee WHEN create task THEN they are passed and sheet closes`() = runTest {
+        coEvery { createTaskUseCase(any<NewTask>()) } returns created
+        viewModel.load("!room:localhost")
+        viewModel.startTaskFromMessage(message)
+
+        viewModel.createTask(
+            TaskDraft(summary = "Fix login", status = TaskStatus(TaskStatus.IN_PROGRESS), assignToMe = false)
+        )
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) {
+            createTaskUseCase(
+                NewTask(
+                    summary = "Fix login",
+                    chatId = Id("!room:localhost"),
+                    status = TaskStatus(TaskStatus.IN_PROGRESS),
+                    assignToMe = false,
+                )
+            )
+        }
+        assertNull(viewModel.taskSource.value)
+        assertFalse(viewModel.isCreatingTask.value)
+    }
+
+    @Test
+    fun `GIVEN failing use case WHEN create task from message THEN sheet stays open`() = runTest {
+        coEvery { createTaskUseCase(any<NewTask>()) } throws IllegalStateException("boom")
+        viewModel.load("!room:localhost")
+        viewModel.startTaskFromMessage(message)
+
+        viewModel.createTask(TaskDraft(summary = "Summary"))
+        advanceUntilIdle()
+
+        assertEquals(message, viewModel.taskSource.value)
+        assertFalse(viewModel.isCreatingTask.value)
+    }
+
+    @Test
+    fun `GIVEN attachment without text WHEN draft from message THEN attachment name becomes summary`() = runTest {
+        val withFile = message.copy(
+            text = "",
+            attachment = Attachment(
+                kind = Attachment.Kind.File,
+                source = "mxc://file",
+                name = "Specification.pdf",
+                mimeType = null,
+                sizeBytes = null,
+            ),
+        )
+
+        val draft = viewModel.draftFromMessage(withFile)
+
+        assertEquals("Specification.pdf", draft.summary)
+    }
+
+    @Test
+    fun `WHEN open task THEN router opens task details`() = runTest {
+        viewModel.openTask("PROJ-1")
+
+        verify { router.openTask("PROJ-1") }
     }
 
     @Test

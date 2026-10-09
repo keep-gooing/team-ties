@@ -7,6 +7,8 @@ interface ChatsRouter {
 
     fun launchTasks()
 
+    fun openTask(taskKey: String)
+
     fun launchDirectory()
 
     fun launchCalendar()

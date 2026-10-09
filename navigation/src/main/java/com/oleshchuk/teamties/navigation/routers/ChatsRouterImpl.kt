@@ -6,6 +6,7 @@ import com.oleshchuk.teamties.navigation.CalendarRoute
 import com.oleshchuk.teamties.navigation.ChatRoute
 import com.oleshchuk.teamties.navigation.DirectoryRoute
 import com.oleshchuk.teamties.navigation.SearchRoute
+import com.oleshchuk.teamties.navigation.TaskDetailsRoute
 import com.oleshchuk.teamties.navigation.TasksRoute
 import com.oleshchuk.teamties.navigation.base.AppRouter
 import javax.inject.Inject
@@ -24,6 +25,10 @@ class ChatsRouterImpl @Inject constructor(
 
     override fun launchTasks() {
         appRouter.launch(TasksRoute)
+    }
+
+    override fun openTask(taskKey: String) {
+        appRouter.launch(TaskDetailsRoute(taskKey))
     }
 
     override fun launchDirectory() {

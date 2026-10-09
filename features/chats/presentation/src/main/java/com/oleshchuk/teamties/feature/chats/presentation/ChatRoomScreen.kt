@@ -24,10 +24,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddTask
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,14 +74,13 @@ import com.oleshchuk.teamties.feature.chats.presentation.conversation.buildConve
 import com.oleshchuk.teamties.feature.chats.presentation.conversation.chatWallpaper
 import com.oleshchuk.teamties.feature.chats.presentation.conversation.rememberChatColors
 import com.oleshchuk.teamties.feature.chats.presentation.conversation.rememberMessageTimeFormatter
-import com.oleshchuk.teamties.feature.chats.presentation.tasks.QuickTaskDialog
 import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEffect
-import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
+import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskFromChatSheet
+import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskSource
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import java.time.LocalDate
 
 fun ScreenScope.chatRoomScreen(chatId: String, chatTitle: String) {
     val viewModel: ChatRoomViewModel = viewModel()
@@ -90,12 +94,15 @@ fun ScreenScope.chatRoomScreen(chatId: String, chatTitle: String) {
     content {
         LaunchedEffect(chatId) { viewModel.load(chatId) }
         AutoRefresh(onRefresh = viewModel::refresh)
-        TaskCreationEffect(viewModel.taskEvents)
+        val snackbarHostState = remember { SnackbarHostState() }
+        TaskCreationEffect(viewModel.taskEvents, snackbarHostState, viewModel::openTask)
 
         val container: Container<ImmutableList<Message>> by viewModel.stateFlow.collectAsState()
         val pending: ImmutableList<PendingMessage> by viewModel.pendingMessages.collectAsState()
         val appearance: ChatAppearance by viewModel.appearance.collectAsState()
         val isPickerVisible: Boolean by viewModel.isAppearancePickerVisible.collectAsState()
+        val taskSource: Message? by viewModel.taskSource.collectAsState()
+        val isCreatingTask: Boolean by viewModel.isCreatingTask.collectAsState()
         val colors = rememberChatColors(appearance)
         val context = LocalContext.current
         val listState = rememberLazyListState()
@@ -136,6 +143,7 @@ fun ScreenScope.chatRoomScreen(chatId: String, chatTitle: String) {
                         )
                     }
                 }
+                SnackbarHost(hostState = snackbarHostState)
                 MessageComposer(
                     accent = colors.outgoing,
                     onSend = {
@@ -148,6 +156,19 @@ fun ScreenScope.chatRoomScreen(chatId: String, chatTitle: String) {
                     onPickFile = { filePicker.launch(arrayOf("*/*")) },
                 )
             }
+        }
+
+        taskSource?.let { message ->
+            TaskFromChatSheet(
+                initialDraft = remember(message.id) { viewModel.draftFromMessage(message) },
+                parseDraft = viewModel::parseTaskDraft,
+                findSimilar = viewModel::findSimilarTasks,
+                onCreate = viewModel::createTask,
+                onDismiss = viewModel::dismissTaskSheet,
+                source = TaskSource(sender = message.sender, text = message.taskText),
+                isCreating = isCreatingTask,
+                onOpenTask = viewModel::openTask,
+            )
         }
 
         if (isPickerVisible) {
@@ -228,22 +249,6 @@ private fun ConversationBubble(
     val scope = rememberCoroutineScope()
     val message = item.message
     var menuExpanded by remember { mutableStateOf(false) }
-    var showCreateTaskDialog by remember { mutableStateOf(false) }
-
-    if (showCreateTaskDialog) {
-        val parser = remember { TaskDraftParser() }
-        QuickTaskDialog(
-            initialDraft = remember(message.id) {
-                parser.fromMessage(message.text, message.sender, LocalDate.now())
-            },
-            findSimilar = viewModel::findSimilarTasks,
-            onConfirm = {
-                viewModel.createTask(it)
-                showCreateTaskDialog = false
-            },
-            onDismiss = { showCreateTaskDialog = false },
-        )
-    }
 
     Box(modifier = modifier) {
         MessageBubble(
@@ -288,9 +293,20 @@ private fun ConversationBubble(
                     },
                 )
             }
+            if (item.status == ConversationItem.Status.Sent && message.canBecomeTask) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.chats_create_task)) },
+                    leadingIcon = { Icon(Icons.Outlined.AddTask, contentDescription = null) },
+                    onClick = {
+                        menuExpanded = false
+                        viewModel.startTaskFromMessage(message)
+                    },
+                )
+            }
             if (message.text.isNotBlank()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.chats_copy)) },
+                    leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
                     onClick = {
                         menuExpanded = false
                         scope.launch {
@@ -298,15 +314,6 @@ private fun ConversationBubble(
                         }
                     },
                 )
-                if (item.status == ConversationItem.Status.Sent) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.chats_create_task)) },
-                        onClick = {
-                            menuExpanded = false
-                            showCreateTaskDialog = true
-                        },
-                    )
-                }
             }
         }
     }

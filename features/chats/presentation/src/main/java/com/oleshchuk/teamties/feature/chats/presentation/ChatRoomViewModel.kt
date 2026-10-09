@@ -1,9 +1,9 @@
 package com.oleshchuk.teamties.feature.chats.presentation
 
 import com.oleshchuk.teamties.core.essentials.container.Container
-import com.oleshchuk.teamties.core.essentials.container.errorContainer
 import com.oleshchuk.teamties.core.essentials.container.pendingContainer
-import com.oleshchuk.teamties.core.essentials.container.successContainer
+import com.oleshchuk.teamties.core.essentials.coroutines.containerCatching
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.core.essentials.entities.Id
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.chats.domain.GetChatAppearanceUseCase
@@ -20,11 +20,13 @@ import com.oleshchuk.teamties.feature.chats.presentation.tasks.TaskCreationEvent
 import com.oleshchuk.teamties.feature.tasks.domain.CreateTaskUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.FindSimilarTasksUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraft
+import com.oleshchuk.teamties.feature.tasks.domain.drafts.TaskDraftParser
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 
@@ -46,6 +49,8 @@ class ChatRoomViewModel @Inject constructor(
     private val saveChatAppearanceUseCase: SaveChatAppearanceUseCase,
     private val createTaskUseCase: CreateTaskUseCase,
     private val findSimilarTasksUseCase: FindSimilarTasksUseCase,
+    private val taskDraftParser: TaskDraftParser,
+    private val router: ChatsRouter,
 ) : AbstractViewModel() {
 
     private val _stateFlow = MutableStateFlow<Container<ImmutableList<Message>>>(pendingContainer())
@@ -63,7 +68,12 @@ class ChatRoomViewModel @Inject constructor(
     private val _taskEvents = MutableSharedFlow<TaskCreationEvent>(extraBufferCapacity = 4)
     val taskEvents: SharedFlow<TaskCreationEvent> = _taskEvents
 
-    private var isCreatingTask = false
+    private val _taskSource = MutableStateFlow<Message?>(null)
+    val taskSource: StateFlow<Message?> = _taskSource
+
+    private val _isCreatingTask = MutableStateFlow(false)
+    val isCreatingTask: StateFlow<Boolean> = _isCreatingTask
+
     private val refreshMutex = Mutex()
     private val resolvedAttachments = mutableMapOf<String, String>()
     private var chatId: Id? = null
@@ -74,7 +84,7 @@ class ChatRoomViewModel @Inject constructor(
         chatId = newChatId
         reload()
         coroutineScope.launch {
-            _appearance.value = runCatching { getChatAppearanceUseCase(newChatId) }
+            _appearance.value = runCatchingCancellable { getChatAppearanceUseCase(newChatId) }
                 .getOrDefault(ChatAppearance.Default)
         }
     }
@@ -136,7 +146,7 @@ class ChatRoomViewModel @Inject constructor(
     suspend fun resolveAttachment(attachment: Attachment): String? {
         if (_pendingMessages.value.any { it.contentUri == attachment.source }) return attachment.source
         resolvedAttachments[attachment.source]?.let { return it }
-        return runCatching { resolveAttachmentUseCase(attachment) }
+        return runCatchingCancellable { resolveAttachmentUseCase(attachment) }
             .onSuccess { resolvedAttachments[attachment.source] = it }
             .getOrNull()
     }
@@ -153,28 +163,49 @@ class ChatRoomViewModel @Inject constructor(
         val currentChatId = chatId ?: return
         _appearance.value = appearance
         coroutineScope.launch {
-            runCatching { saveChatAppearanceUseCase(currentChatId, appearance) }
+            runCatchingCancellable { saveChatAppearanceUseCase(currentChatId, appearance) }
         }
     }
 
+    fun startTaskFromMessage(message: Message) {
+        if (!message.canBecomeTask) return
+        _taskSource.value = message
+    }
+
+    fun dismissTaskSheet() {
+        if (_isCreatingTask.value) return
+        _taskSource.value = null
+    }
+
+    fun openTask(taskKey: String) = router.openTask(taskKey)
+
     fun createTask(draft: TaskDraft) {
         val currentChatId = chatId ?: return
-        if (draft.summary.isBlank() || isCreatingTask) return
-        isCreatingTask = true
+        if (draft.summary.isBlank() || _isCreatingTask.value) return
+        _isCreatingTask.value = true
         coroutineScope.launch {
             try {
                 val creation = createTaskUseCase(draft.toNewTask(currentChatId))
+                _taskSource.value = null
                 _taskEvents.emit(TaskCreationEvent.Created(creation))
                 refreshNow(currentChatId)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _taskEvents.emit(TaskCreationEvent.Failed)
             } finally {
-                isCreatingTask = false
+                _isCreatingTask.value = false
             }
         }
     }
 
     suspend fun findSimilarTasks(summary: String): List<Task> = findSimilarTasksUseCase(summary)
+
+    fun draftFromMessage(message: Message): TaskDraft {
+        return taskDraftParser.fromMessage(message.taskText, message.sender, LocalDate.now())
+    }
+
+    fun parseTaskDraft(text: String): TaskDraft = taskDraftParser.parse(text, LocalDate.now())
 
     private fun deliver(currentChatId: Id, pending: PendingMessage) {
         coroutineScope.launch {
@@ -186,6 +217,8 @@ class ChatRoomViewModel @Inject constructor(
                 }
                 refreshNow(currentChatId)
                 discard(pending.message.id)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 replacePending(pending.message.id) { it.copy(isFailed = true) }
             }
@@ -217,16 +250,18 @@ class ChatRoomViewModel @Inject constructor(
     )
 
     private suspend fun loadMessages(id: Id): Container<ImmutableList<Message>> {
-        return try {
-            successContainer(getMessagesUseCase(id).toImmutableList())
-        } catch (e: Exception) {
-            errorContainer(e)
-        }
+        return containerCatching { getMessagesUseCase(id).toImmutableList() }
     }
 
     companion object {
         val EmptyMessages: ImmutableList<Message> = persistentListOf()
-        private const val LOCAL_ID_PREFIX = "local-"
+        internal const val LOCAL_ID_PREFIX = "local-"
     }
 
 }
+
+internal val Message.taskText: String
+    get() = text.ifBlank { attachment?.name.orEmpty() }
+
+internal val Message.canBecomeTask: Boolean
+    get() = taskText.isNotBlank() && !id.value.startsWith(ChatRoomViewModel.LOCAL_ID_PREFIX)
