@@ -135,6 +135,31 @@ class JiraTaskDetailsTest {
         assertFalse("duedate" in createBodies[1])
     }
 
+    @Test
+    fun `create leaves the issue unassigned when assignToMe is false`() = runBlocking {
+        val createBodies = mutableListOf<String>()
+        var myselfRequested = false
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath
+            when {
+                path.endsWith("/myself") -> {
+                    myselfRequested = true
+                    ok("""{"accountId":"acc-1"}""")
+                }
+                request.method == HttpMethod.Post && path.endsWith("/issue") -> {
+                    createBodies += (request.body as TextContent).text
+                    ok("""{"id":"10003","key":"MSG-3"}""")
+                }
+                else -> ok("""{"id":"10003","key":"MSG-3","fields":{"summary":"New","status":{"name":"To Do"}}}""")
+            }
+        }
+
+        JiraClient(jsonClient(engine), config).createIssue("New", assignToMe = false)
+
+        assertFalse(myselfRequested)
+        assertFalse("assignee" in createBodies.single())
+    }
+
     private fun io.ktor.client.engine.mock.MockRequestHandleScope.ok(json: String) =
         respond(json, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
 

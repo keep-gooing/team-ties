@@ -116,13 +116,25 @@ fun Application.module(
             request.dueDate?.let { date ->
                 require(runCatching { LocalDate.parse(date) }.isSuccess) { "dueDate must be yyyy-MM-dd" }
             }
-            val created = jiraClient.createIssue(
+            val issue = jiraClient.createIssue(
                 summary = request.summary.trim(),
                 description = request.description?.trim(),
                 priority = request.priority,
                 dueDate = request.dueDate,
+                assignToMe = request.assignToMe,
             )
-            val warnings = created.warnings.toMutableList()
+            val warnings = issue.warnings.toMutableList()
+            val targetStatus = request.status?.trim().orEmpty()
+            val created = if (targetStatus.isEmpty() || targetStatus.equals(issue.status, ignoreCase = true)) {
+                issue
+            } else {
+                runCatching { jiraClient.transitionIssue(issue.key, targetStatus) }
+                    .onFailure {
+                        log.warn("Could not move {} to {}: {}", issue.key, targetStatus, it.message)
+                        warnings += TaskWarnings.STATUS_NOT_APPLIED
+                    }
+                    .getOrDefault(issue)
+            }
             if (request.roomId.isNotBlank()) {
                 repository.link(created.key, request.roomId, created.status)
                 val synced = config.matrix.isConfigured && runCatching {
@@ -164,9 +176,7 @@ fun Application.module(
             require(key.isNotBlank()) { "task key must not be blank" }
             val request = call.receive<TransitionRequest>()
             require(request.status.isNotBlank()) { "status must not be blank" }
-            val task = jiraClient.transitionIssue(key, request.status)
-            repository.updateStatus(key, task.status)
-            call.respond(task)
+            call.respond(jiraClient.transitionIssue(key, request.status))
         }
 
         get("/api/directory") {
@@ -200,6 +210,8 @@ data class CreateTaskRequest(
     val description: String? = null,
     val priority: String? = null,
     val dueDate: String? = null,
+    val status: String? = null,
+    val assignToMe: Boolean = true,
 )
 
 @Serializable

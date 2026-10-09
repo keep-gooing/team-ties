@@ -12,6 +12,16 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import com.oleshchuk.teamties.integration.links.TaskRoomRepository
+import com.oleshchuk.teamties.integration.polling.StatusPoller
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import java.nio.file.Files
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -66,6 +76,33 @@ class ApplicationTest {
         assertEquals("PROJ-1", tasks[0].key)
         assertEquals("To Do", tasks[0].status)
         assertEquals("https://acme.atlassian.net/browse/PROJ-1", tasks[0].url)
+    }
+
+    @Test
+    fun `status changed in the app is announced by the poller in the linked room`() = testApplication {
+        val links = TaskRoomRepository(Files.createTempFile("links", ".json"))
+        links.link("PROJ-1", "!room:localhost", "To Do")
+        val jira = mockk<JiraClient>(relaxed = true)
+        val bot = mockk<MatrixBotClient>(relaxed = true)
+        val moved = Task(
+            id = "1", key = "PROJ-1", title = "Fix login", status = "In Progress",
+            assignee = null, url = "https://acme.atlassian.net/browse/PROJ-1", updatedAt = "",
+        )
+        coEvery { jira.transitionIssue("PROJ-1", "In Progress") } returns moved
+        coEvery { jira.getIssue("PROJ-1") } returns moved
+        application { module(appConfig, jira, bot, links) }
+
+        val response = client.post("/api/tasks/PROJ-1/transition") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"status":"In Progress"}""")
+        }
+        StatusPoller(jira, bot, links, intervalSeconds = 60).pollOnce()
+
+        assertEquals(HttpStatusCode.OK, response.status)
+        coVerify(exactly = 1) {
+            bot.sendMessage(eq("!room:localhost"), match { it.contains("PROJ-1") && it.contains("In Progress") })
+        }
+        assertEquals("In Progress", links.find("PROJ-1")?.lastStatus)
     }
 
     private fun jiraClient(engine: MockEngine) = JiraClient(mockJsonClient(engine), jiraConfig)

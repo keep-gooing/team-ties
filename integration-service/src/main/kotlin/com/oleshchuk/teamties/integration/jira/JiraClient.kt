@@ -126,11 +126,12 @@ class JiraClient(
         description: String? = null,
         priority: String? = null,
         dueDate: String? = null,
+        assignToMe: Boolean = true,
     ): Task {
         requireConfigured()
         require(config.projectKey.isNotBlank()) { "Jira project key is not configured (set JIRA_PROJECT_KEY)" }
 
-        val assignee = runCatching { currentAccountId() }.getOrNull()
+        val assignee = if (assignToMe) runCatching { currentAccountId() }.getOrNull() else null
         suspend fun post(withExtras: Boolean) = client.post("${config.baseUrl}/rest/api/3/issue") {
             authorized()
             contentType(ContentType.Application.Json)

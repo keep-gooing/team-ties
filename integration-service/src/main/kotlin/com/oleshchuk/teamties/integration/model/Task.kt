@@ -19,6 +19,7 @@ data class Task(
 object TaskWarnings {
     const val EXTRAS_DROPPED = "extras_dropped"
     const val CHAT_SYNC_UNAVAILABLE = "chat_sync_unavailable"
+    const val STATUS_NOT_APPLIED = "status_not_applied"
 }
 
 @Serializable
