@@ -5,6 +5,7 @@ import com.oleshchuk.teamties.navigation.CalendarRoute
 import com.oleshchuk.teamties.navigation.ChatsRoute
 import com.oleshchuk.teamties.navigation.DirectoryRoute
 import com.oleshchuk.teamties.navigation.SearchRoute
+import com.oleshchuk.teamties.navigation.SignInRoute
 import com.oleshchuk.teamties.navigation.TasksRoute
 import com.oleshchuk.teamties.navigation.base.AppRouter
 import javax.inject.Inject
@@ -31,6 +32,10 @@ class HomeRouterImpl @Inject constructor(
 
     override fun launchSearch() {
         appRouter.launch(SearchRoute)
+    }
+
+    override fun launchSignIn() {
+        appRouter.restart(SignInRoute)
     }
 
 }

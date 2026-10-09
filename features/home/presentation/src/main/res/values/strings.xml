@@ -16,4 +16,8 @@
 
     <string name="home_search_title">Search</string>
     <string name="home_search_subtitle">Across tasks and messages</string>
+
+    <string name="home_sign_out">Sign out</string>
+    <string name="home_sign_out_title">Sign out?</string>
+    <string name="home_sign_out_message">You will need to sign in again to use the workspace.</string>
 </resources>

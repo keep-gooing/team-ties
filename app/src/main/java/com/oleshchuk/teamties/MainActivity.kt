@@ -1,9 +1,9 @@
 package com.oleshchuk.teamties
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeOut
@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.oleshchuk.teamties.core.common.android.AndroidExceptionHandler
+import com.oleshchuk.teamties.core.common.android.locale.AppLanguage
 import com.oleshchuk.teamties.core.theme.components.BrandSplashView
 import com.oleshchuk.teamties.core.theme.material.MessengerTheme
 import com.oleshchuk.teamties.navigation.AppNavHost
@@ -29,7 +30,7 @@ private const val SplashDurationMillis = 1400L
 private const val SplashFadeOutMillis = 400
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     @Inject
     lateinit var exceptionHandler: AndroidExceptionHandler
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        AppLanguage.applyDefault(this)
         enableEdgeToEdge()
 
         setContent {

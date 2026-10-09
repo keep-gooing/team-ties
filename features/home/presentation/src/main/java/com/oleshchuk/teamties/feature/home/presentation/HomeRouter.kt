@@ -11,4 +11,6 @@ interface HomeRouter {
     fun launchCalendar()
 
     fun launchSearch()
+
+    fun launchSignIn()
 }

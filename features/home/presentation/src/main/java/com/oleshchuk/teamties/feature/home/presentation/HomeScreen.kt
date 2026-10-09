@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.People
@@ -38,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.oleshchuk.teamties.core.common.android.locale.languageMenu
 import com.oleshchuk.teamties.core.navigation.dsl.ScreenScope
 import com.oleshchuk.teamties.core.navigation.dsl.toolbar.toolbar
 import com.oleshchuk.teamties.core.navigation.dsl.viewModel
@@ -47,6 +49,11 @@ fun ScreenScope.homeScreen() {
     val viewModel: HomeViewModel = viewModel()
     toolbar {
         titleRes = R.string.home_title
+        languageMenu(context)
+        action {
+            icon = Icons.AutoMirrored.Filled.Logout
+            onClick = viewModel::signOut
+        }
     }
     content {
         HomeContent(onOpen = viewModel::open)

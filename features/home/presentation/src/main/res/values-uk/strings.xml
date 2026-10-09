@@ -16,4 +16,8 @@
 
     <string name="home_search_title">Пошук</string>
     <string name="home_search_subtitle">По задачах і повідомленнях</string>
+
+    <string name="home_sign_out">Вийти</string>
+    <string name="home_sign_out_title">Вийти з акаунта?</string>
+    <string name="home_sign_out_message">Щоб знову користуватися робочим простором, потрібно буде увійти.</string>
 </resources>

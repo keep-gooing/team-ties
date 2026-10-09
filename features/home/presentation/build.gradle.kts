@@ -13,7 +13,9 @@ android {
 setupCompose()
 
 dependencies {
+    implementation(projects.features.signIn.domain)
     implementation(projects.core.essentials)
+    implementation(projects.core.commonAndroid)
     implementation(projects.core.theme)
     implementation(projects.core.presentation)
     implementation(projects.core.navigationDsl)
