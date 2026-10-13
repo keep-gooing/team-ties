@@ -16,9 +16,9 @@ object AppConfigModule {
     @Provides
     @Singleton
     fun provideNetworkConfig() = NetworkConfig(
-        baseUrl = "http://10.0.2.2:8008/_matrix/client/v3/",
-        integrationBaseUrl = "http://10.0.2.2:8080/",
-        botUserId = "@collabbot:localhost",
+        baseUrl = BuildConfig.MATRIX_BASE_URL,
+        integrationBaseUrl = BuildConfig.INTEGRATION_BASE_URL,
+        botUserId = BuildConfig.BOT_USER_ID,
         isDebug = BuildConfig.DEBUG,
     )
 

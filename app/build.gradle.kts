@@ -1,8 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.custom.android.application)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use(::load)
+}
+
+fun localProperty(key: String, default: String): String =
+    localProperties.getProperty(key)?.trim()?.takeIf { it.isNotEmpty() } ?: default
 
 android {
     namespace = "com.oleshchuk.teamties"
@@ -11,6 +21,22 @@ android {
         applicationId = "com.oleshchuk.teamties"
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField(
+            "String",
+            "MATRIX_BASE_URL",
+            "\"${localProperty("MATRIX_BASE_URL", "http://10.0.2.2:8008/_matrix/client/v3/")}\"",
+        )
+        buildConfigField(
+            "String",
+            "INTEGRATION_BASE_URL",
+            "\"${localProperty("INTEGRATION_BASE_URL", "http://10.0.2.2:8080/")}\"",
+        )
+        buildConfigField(
+            "String",
+            "BOT_USER_ID",
+            "\"${localProperty("BOT_USER_ID", "@collabbot:localhost")}\"",
+        )
     }
     
     buildFeatures {
