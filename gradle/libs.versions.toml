@@ -28,6 +28,7 @@ kotlinSerialization = "1.9.0"
 mockk = "1.14.7"
 robolectric = "4.16"
 roborazzi = "1.55.0"
+kover = "0.9.11"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -84,6 +85,7 @@ plugin-kotlin-jvm = { module = "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jv
 plugin-hilt-android = { module = "com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin", version.ref = "hilt" }
 plugin-ksp = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 plugin-roborazzi = { module = "io.github.takahirom.roborazzi:io.github.takahirom.roborazzi.gradle.plugin", version.ref = "roborazzi" }
+plugin-kover = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 
 [plugins]
 custom-android-application = { id = "custom-android-application" }
@@ -95,3 +97,4 @@ ksp = { id = "com.google.devtools.ksp" }
 compose = { id = "org.jetbrains.kotlin.plugin.compose" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization" }
 roborazzi = { id = "io.github.takahirom.roborazzi" }
+kover = { id = "org.jetbrains.kotlinx.kover" }

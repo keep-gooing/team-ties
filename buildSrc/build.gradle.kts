@@ -14,4 +14,5 @@ dependencies {
     implementation(libs.plugin.hilt.android)
     implementation(libs.plugin.ksp)
     implementation(libs.plugin.roborazzi)
+    implementation(libs.plugin.kover)
 }
