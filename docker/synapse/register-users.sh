@@ -14,6 +14,6 @@ register alice     password123 --no-admin
 register bob       password123 --no-admin
 register carol     password123 --no-admin
 register david     password123 --no-admin
-register collabbot password123 --admin
+register collabbot password123 --no-admin
 
 echo "==> Test accounts ready (password for all: password123)."

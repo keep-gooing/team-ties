@@ -9,7 +9,7 @@ Matrix bot (`@collabbot`) on top of it.
 |---|---|
 | Server name | `localhost` |
 | Client-Server API | `http://localhost:8008` |
-| From Android emulator | `http://10.0.2.2:8008` (already set in the app's `NetworkConfig`) |
+| From Android emulator | `http://10.0.2.2:8008` (default `MATRIX_BASE_URL`, see the root README) |
 | Test users | `@alice`, `@bob`, `@collabbot` — password `password123` |
 
 > **Prerequisites:** Docker Desktop (Docker 24+ with Compose v2).
@@ -52,18 +52,13 @@ rm -rf data/                 # full reset (deletes config, keys, users, messages
 
 ## Running the Android app against this server
 
-The app already points at the local homeserver — see
-[`app/.../di/AppConfigModule.kt`](../../app/src/main/java/com/oleshchuk/teamties/di/AppConfigModule.kt):
-
-```kotlin
-NetworkConfig(
-    baseUrl = "http://10.0.2.2:8008/_matrix/client/v3/",
-    isDebug = BuildConfig.DEBUG,
-)
-```
+The app points at the local homeserver by default: `MATRIX_BASE_URL` in `BuildConfig`
+is `http://10.0.2.2:8008/_matrix/client/v3/` unless `local.properties` overrides it
+(see "Server addresses" in the root [README](../../README.md)).
 
 `10.0.2.2` is the special alias the **Android emulator** uses to reach `localhost`
-on the host machine. (On a physical device, replace it with your machine's LAN IP.)
+on the host machine. On a physical device, set the addresses in `local.properties`
+to your machine's LAN IP.
 
 1. Start Synapse (steps above) and an Android emulator.
 2. Build & install the app:
@@ -86,7 +81,44 @@ docker compose exec synapse register_new_matrix_user \
   -c /data/homeserver.yaml http://localhost:8008
 ```
 
-Use `--admin` for `collabbot` so it can manage rooms in later phases.
+`collabbot` is registered with `--no-admin` as well: the bot only uses the
+Client-Server API (`/_matrix/client/...`) as a regular room member and never calls the
+Synapse Admin API (`/_synapse/admin`).
+
+### Re-registering the bot in an existing environment
+
+Earlier versions of `register-users.sh` created `collabbot` with `--admin`. Re-running
+the script does not change an existing account (`register_new_matrix_user` reports
+that the user ID is taken), so a bot created before stays an admin until the
+database is reset or the flag is cleared.
+
+Option A — full reset (removes all users, rooms and messages):
+
+```bash
+docker compose down
+rm -rf data/
+./setup.sh
+docker compose up -d
+./register-users.sh
+```
+
+Option B — keep the data and clear the admin flag in the SQLite database:
+
+```bash
+docker compose stop synapse
+docker compose run --rm --no-deps --entrypoint python synapse -c \
+  "import sqlite3; c = sqlite3.connect('/data/homeserver.db'); c.execute(\"UPDATE users SET admin = 0 WHERE name = '@collabbot:localhost'\"); c.commit()"
+docker compose start synapse
+```
+
+Check the result (prints `0`):
+
+```bash
+docker compose run --rm --no-deps --entrypoint python synapse -c \
+  "import sqlite3; print(sqlite3.connect('/data/homeserver.db').execute(\"SELECT admin FROM users WHERE name = '@collabbot:localhost'\").fetchone()[0])"
+```
+
+After either option restart the integration service so the bot logs in again.
 
 ---
 
