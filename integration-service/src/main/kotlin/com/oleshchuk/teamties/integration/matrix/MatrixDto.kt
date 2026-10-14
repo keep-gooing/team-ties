@@ -2,6 +2,7 @@ package com.oleshchuk.teamties.integration.matrix
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 data class LoginRequest(
@@ -34,4 +35,19 @@ data class SendMessageRequest(
 @Serializable
 data class SendMessageResponse(
     @SerialName("event_id") val eventId: String,
+)
+
+@Serializable
+data class JoinedRoomsResponse(
+    @SerialName("joined_rooms") val joinedRooms: List<String> = emptyList(),
+)
+
+@Serializable
+data class InviteSyncResponse(
+    val rooms: SyncRooms = SyncRooms(),
+)
+
+@Serializable
+data class SyncRooms(
+    val invite: Map<String, JsonObject> = emptyMap(),
 )

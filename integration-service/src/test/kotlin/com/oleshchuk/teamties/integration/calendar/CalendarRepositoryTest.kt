@@ -2,7 +2,8 @@ package com.oleshchuk.teamties.integration.calendar
 
 import java.time.Clock
 import java.time.Instant
-import java.time.ZoneOffset
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -10,8 +11,14 @@ import kotlin.test.assertTrue
 
 class CalendarRepositoryTest {
 
-    private val now = Instant.parse("2026-06-16T09:00:00Z")
-    private val repo = CalendarRepository(Clock.fixed(now, ZoneOffset.UTC))
+    private val kyiv = ZoneId.of("Europe/Kyiv")
+    private val now = kyivTime(9, 0)
+    private val repo = repoAt(now)
+
+    private fun kyivTime(hour: Int, minute: Int): Instant =
+        LocalDateTime.of(2026, 6, 16, hour, minute).atZone(kyiv).toInstant()
+
+    private fun repoAt(instant: Instant) = CalendarRepository(Clock.fixed(instant, kyiv), kyiv)
 
     @Test
     fun `returns upcoming events sorted by start`() {
@@ -58,7 +65,16 @@ class CalendarRepositoryTest {
     }
 
     @Test
-    fun `stub is FREE by default (all events in the future)`() {
-        assertEquals(Availability.FREE, repo.getCalendar().availability)
+    fun `stub is BUSY during the daily standup`() {
+        val response = repoAt(kyivTime(10, 5)).getCalendar()
+        assertEquals(Availability.BUSY, response.availability)
+        assertEquals("1", response.events.first().id)
+    }
+
+    @Test
+    fun `stub is FREE between meetings`() {
+        val response = repoAt(kyivTime(11, 0)).getCalendar()
+        assertEquals(Availability.FREE, response.availability)
+        assertTrue(response.events.none { it.id == "1" })
     }
 }

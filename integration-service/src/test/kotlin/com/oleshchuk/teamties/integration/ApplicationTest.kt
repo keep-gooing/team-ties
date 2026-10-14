@@ -10,6 +10,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.request.HttpRequestData
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -31,7 +33,10 @@ import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import com.oleshchuk.teamties.integration.model.TaskWarnings
+import java.util.Collections
 
 class ApplicationTest {
 
@@ -90,6 +95,7 @@ class ApplicationTest {
         )
         coEvery { jira.transitionIssue("PROJ-1", "In Progress") } returns moved
         coEvery { jira.getIssue("PROJ-1") } returns moved
+        coEvery { bot.canJoin("!room:localhost") } returns true
         application { module(appConfig, jira, bot, links) }
 
         val response = client.post("/api/tasks/PROJ-1/transition") {
@@ -105,6 +111,78 @@ class ApplicationTest {
         assertEquals("In Progress", links.find("PROJ-1")?.lastStatus)
     }
 
+    @Test
+    fun `task for a room the bot is invited to is announced there`() = testApplication {
+        val calls = Collections.synchronizedList(mutableListOf<String>())
+        val links = TaskRoomRepository(Files.createTempFile("links", ".json"))
+        application {
+            module(configuredApp, createdTaskJira(), matrixBotFor(calls, invitedTo = INVITED_ROOM), links)
+        }
+
+        val response = createTask(INVITED_ROOM)
+
+        assertEquals(HttpStatusCode.Created, response.status)
+        assertTrue(calls.any { it.contains("/join/") })
+        assertTrue(calls.any { it.contains("/send/m.room.message/") })
+        assertFalse(response.bodyAsText().contains(TaskWarnings.CHAT_SYNC_UNAVAILABLE))
+        assertEquals(INVITED_ROOM, links.find("PROJ-7")?.roomId)
+    }
+
+    @Test
+    fun `task for a room without an invite is not announced and warns`() = testApplication {
+        val calls = Collections.synchronizedList(mutableListOf<String>())
+        val links = TaskRoomRepository(Files.createTempFile("links", ".json"))
+        application {
+            module(configuredApp, createdTaskJira(), matrixBotFor(calls, invitedTo = INVITED_ROOM), links)
+        }
+
+        val response = createTask(PUBLIC_ROOM)
+
+        assertEquals(HttpStatusCode.Created, response.status)
+        assertFalse(calls.any { it.contains("/join/") })
+        assertFalse(calls.any { it.contains("/send/") })
+        assertTrue(response.bodyAsText().contains(TaskWarnings.CHAT_SYNC_UNAVAILABLE))
+        assertEquals(PUBLIC_ROOM, links.find("PROJ-7")?.roomId)
+    }
+
+    private val configuredApp = appConfig.copy(matrix = MatrixConfig("http://localhost:8008", "collabbot", "secret"))
+
+    private suspend fun io.ktor.server.testing.ApplicationTestBuilder.createTask(roomId: String) =
+        client.post("/api/tasks") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"roomId":"$roomId","summary":"Prepare demo"}""")
+        }
+
+    private fun createdTaskJira(): JiraClient {
+        val jira = mockk<JiraClient>(relaxed = true)
+        coEvery { jira.createIssue(any(), any(), any(), any(), any()) } returns Task(
+            id = "7", key = "PROJ-7", title = "Prepare demo", status = "To Do",
+            assignee = null, url = "https://acme.atlassian.net/browse/PROJ-7", updatedAt = "",
+        )
+        return jira
+    }
+
+    private fun matrixBotFor(calls: MutableList<String>, invitedTo: String) = MatrixBotClient(
+        mockJsonClient(MockEngine { request ->
+            calls += request.url.encodedPath
+            matrixResponse(request, invitedTo)
+        }),
+        configuredApp.matrix,
+    )
+
+    private fun MockRequestHandleScope.matrixResponse(request: HttpRequestData, invitedTo: String) =
+        respond(
+            content = when {
+                request.url.encodedPath.endsWith("/login") -> """{"user_id":"@collabbot:localhost","access_token":"t"}"""
+                request.url.encodedPath.endsWith("/joined_rooms") -> """{"joined_rooms":[]}"""
+                request.url.encodedPath.endsWith("/sync") -> """{"rooms":{"invite":{"$invitedTo":{}}}}"""
+                request.url.encodedPath.contains("/join/") -> """{"room_id":"$invitedTo"}"""
+                else -> """{"event_id":"${'$'}e1"}"""
+            },
+            status = HttpStatusCode.OK,
+            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+        )
+
     private fun jiraClient(engine: MockEngine) = JiraClient(mockJsonClient(engine), jiraConfig)
     private fun matrixBot() = MatrixBotClient(mockJsonClient(emptySearch()), matrixConfig)
 
@@ -113,6 +191,11 @@ class ApplicationTest {
     }
 
     private fun emptySearch() = respondJson("""{"issues":[]}""")
+
+    private companion object {
+        const val INVITED_ROOM = "!team:localhost"
+        const val PUBLIC_ROOM = "!lobby:localhost"
+    }
 
     private fun respondJson(json: String) = MockEngine {
         respond(

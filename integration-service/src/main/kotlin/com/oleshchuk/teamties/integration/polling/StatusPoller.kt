@@ -37,7 +37,7 @@ class StatusPoller(
             if (task != null && task.status != link.lastStatus) {
                 log.info("Status change for {}: {} -> {}", link.taskKey, link.lastStatus, task.status)
                 runCatching {
-                    runCatching { botClient.joinRoom(link.roomId) }
+                    runCatching { if (botClient.canJoin(link.roomId)) botClient.joinRoom(link.roomId) }
                     botClient.sendMessage(
                         roomId = link.roomId,
                         text = formatStatusUpdate(task.key, task.status, task.url),

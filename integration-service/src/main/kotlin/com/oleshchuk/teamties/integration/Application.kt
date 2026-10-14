@@ -138,6 +138,7 @@ fun Application.module(
             if (request.roomId.isNotBlank()) {
                 repository.link(created.key, request.roomId, created.status)
                 val synced = config.matrix.isConfigured && runCatching {
+                    check(matrixBotClient.canJoin(request.roomId)) { "bot is not invited to ${request.roomId}" }
                     matrixBotClient.joinRoom(request.roomId)
                     matrixBotClient.sendMessage(
                         request.roomId,
