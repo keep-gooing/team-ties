@@ -21,22 +21,24 @@
 
 ## 3. Функціональні вимоги
 
-| ID | Вимога | Реалізація | Перевірка |
-|---|---|---|---|
-| FR-1 | Реєстрація та вхід користувача | `features/sign-up`, `features/sign-in` | `SignUpUseCaseTest`, `SignInUseCaseTest`, `SignUpViewModelTest`, Т2 |
-| FR-2 | Перегляд списку чатів, створення й видалення чату | `features/chats` | `GetChatsUseCaseTest`, `DeleteChatUseCaseTest`, `ChatsViewModelTest`, `ChatsScreenTest` |
-| FR-3 | Обмін повідомленнями та вкладеннями в кімнаті | `features/chats` (екран розмови) | `ChatRoomViewModelTest`, Т3 |
-| FR-4 | Перегляд призначених задач Jira з фільтрами за статусом | `features/tasks` | `GetMyTasksUseCaseTest`, `TasksViewModelTest`, `TasksScreenTest`, Т6, Т7 |
-| FR-5 | Створення задачі з чату з розпізнаванням пріоритету й терміну з тексту | `features/chats`, `features/tasks` | `TaskDraftParserTest`, `CreateTaskUseCaseTest`, `CreateTaskViewModelTest`, Т8 |
-| FR-6 | Виявлення схожих задач перед створенням | `FindSimilarTasksUseCase` | `FindSimilarTasksUseCaseTest`, `TaskSimilarityTest` |
-| FR-7 | Зміна статусу задачі та додавання коментарів | `features/tasks` | `ChangeTaskStatusUseCaseTest`, `AddTaskCommentUseCaseTest`, `JiraTransitionsTest`, Т9 |
-| FR-8 | Сповіщення бота в чаті про зміну статусу пов'язаної задачі | `integration-service` (`StatusPoller`, `MatrixBotClient`) | `StatusPollerTest`, `StatusNotificationTest`, `TaskRoomRepositoryTest`, Т10 |
-| FR-9 | Довідник співробітників із пошуком і карткою | `features/directory` | `GetDirectoryUseCaseTest`, `GetEmployeeUseCaseTest`, `DirectoryRepositoryTest`, Т11 |
-| FR-10 | Початок чату з співробітника з довідника | `features/directory`, `features/chats` | Т12 |
-| FR-11 | Календар: доступність і найближчі зустрічі з деталями | `features/calendar` | `GetCalendarUseCaseTest`, `CalendarRepositoryTest`, Т13 |
-| FR-12 | Наскрізний пошук по задачах і повідомленнях | `features/search` | `SearchUseCaseTest`, `ApplicationSearchTest`, Т14 |
-| FR-13 | Персоналізація вигляду чату (теми, шпалери, колір повідомлень) | `features/chats` | `ChatsUserChoicesTest` |
-| FR-14 | Локалізація інтерфейсу українською та англійською | `values-uk/strings.xml` у кожному модулі | ручна перевірка зміною мови пристрою |
+| ID | Вимога | Вимога в дисертації | Реалізація | Перевірка |
+|---|---|---|---|---|
+| FR-1 | Реєстрація та вхід користувача | додатково | `features/sign-up`, `features/sign-in` | `SignUpUseCaseTest`, `SignInUseCaseTest`, `SignUpViewModelTest`, Т2 |
+| FR-2 | Перегляд списку чатів, створення й видалення чату | F1 | `features/chats` | `GetChatsUseCaseTest`, `DeleteChatUseCaseTest`, `ChatsViewModelTest`, `ChatsScreenTest` |
+| FR-3 | Обмін повідомленнями та вкладеннями в кімнаті | F1 | `features/chats` (екран розмови) | `ChatRoomViewModelTest`, Т3 |
+| FR-4 | Перегляд призначених задач Jira з фільтрами за статусом | F2 | `features/tasks` | `GetMyTasksUseCaseTest`, `TasksViewModelTest`, `TasksScreenTest`, Т6, Т7 |
+| FR-5 | Створення задачі з чату з розпізнаванням пріоритету й терміну з тексту | F3 | `features/chats`, `features/tasks` | `TaskDraftParserTest`, `CreateTaskUseCaseTest`, `CreateTaskViewModelTest`, Т8 |
+| FR-6 | Виявлення схожих задач перед створенням | додатково (уточнює F3) | `FindSimilarTasksUseCase` | `FindSimilarTasksUseCaseTest`, `TaskSimilarityTest` |
+| FR-7 | Зміна статусу задачі та додавання коментарів | F4 | `features/tasks` | `ChangeTaskStatusUseCaseTest`, `AddTaskCommentUseCaseTest`, `JiraTransitionsTest`, Т9 |
+| FR-8 | Сповіщення бота в чаті про зміну статусу пов'язаної задачі | F5 | `integration-service` (`StatusPoller`, `MatrixBotClient`) | `StatusPollerTest`, `StatusNotificationTest`, `TaskRoomRepositoryTest`, Т10 |
+| FR-9 | Довідник співробітників із пошуком і карткою | F6 | `features/directory` | `GetDirectoryUseCaseTest`, `GetEmployeeUseCaseTest`, `DirectoryRepositoryTest`, Т11 |
+| FR-10 | Початок чату з співробітника з довідника | F6 | `features/directory`, `features/chats` | Т12 |
+| FR-11 | Календар: доступність і найближчі зустрічі з деталями | F7 | `features/calendar` | `GetCalendarUseCaseTest`, `CalendarRepositoryTest`, Т13 |
+| FR-12 | Наскрізний пошук по задачах і повідомленнях | F8 | `features/search` | `SearchUseCaseTest`, `ApplicationSearchTest`, Т14 |
+| FR-13 | Персоналізація вигляду чату (теми, шпалери, колір повідомлень) | додатково | `features/chats` | `ChatsUserChoicesTest` |
+| FR-14 | Локалізація інтерфейсу українською та англійською | додатково | `values-uk/strings.xml` у кожному модулі | ручна перевірка зміною мови пристрою |
+
+Колонка «Вимога в дисертації» зіставляє вимоги цього документа з функціональними вимогами F1–F8 пояснювальної записки; «додатково» позначає функції, що виходять за межі F1–F8.
 
 ## 4. Нефункціональні вимоги
 
