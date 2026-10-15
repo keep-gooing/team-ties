@@ -17,6 +17,9 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -45,6 +48,58 @@ class ApplicationSearchTest {
     fun `search without q returns 400`() = testApplication {
         application { module(appConfig, jiraClient(), matrixBotClient()) }
         assertEquals(HttpStatusCode.BadRequest, client.get("/api/search").status)
+    }
+
+    @Test
+    fun `search by Jira key puts the exact task first`() = testApplication {
+        application { module(appConfig, keyAwareJiraClient(issueExists = true), matrixBotClient()) }
+
+        val tasks = taskIds(client.get("/api/search?q=PROJ-7").bodyAsText())
+
+        assertEquals(listOf("PROJ-7", "PROJ-1"), tasks)
+    }
+
+    @Test
+    fun `search by unknown Jira key returns text search results`() = testApplication {
+        application { module(appConfig, keyAwareJiraClient(issueExists = false), matrixBotClient()) }
+
+        val tasks = taskIds(client.get("/api/search?q=PROJ-7").bodyAsText())
+
+        assertEquals(listOf("PROJ-1"), tasks)
+    }
+
+    private fun taskIds(body: String): List<String> =
+        Json.parseToJsonElement(body).jsonObject.getValue("results").jsonArray
+            .map { it.jsonObject }
+            .filter { it.getValue("type").jsonPrimitive.content == "TASK" }
+            .map { it.getValue("id").jsonPrimitive.content }
+
+    private fun keyAwareJiraClient(issueExists: Boolean): JiraClient {
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath
+            when {
+                path.endsWith("/issue/PROJ-7") && issueExists -> respondJson(
+                    """
+                    {"id":"7","key":"PROJ-7","fields":{
+                      "summary":"Prepare release","status":{"name":"In Progress"},
+                      "assignee":{"displayName":"Olha"},"updated":"2026-10-16T10:00:00.000+0000"}}
+                    """.trimIndent()
+                )
+                path.endsWith("/issue/PROJ-7") -> respond(
+                    content = """{"errorMessages":["Issue does not exist"]}""",
+                    status = HttpStatusCode.NotFound,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+                else -> respondJson(
+                    """
+                    {"issues":[{"id":"1","key":"PROJ-1","fields":{
+                      "summary":"Mentions PROJ-7","status":{"name":"To Do"},
+                      "assignee":{"displayName":"Olha"},"updated":"2026-10-16T10:00:00.000+0000"}}]}
+                    """.trimIndent()
+                )
+            }
+        }
+        return JiraClient(jsonClient(engine), jiraConfig)
     }
 
     private fun jiraClient(): JiraClient {
