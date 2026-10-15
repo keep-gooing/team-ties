@@ -4,6 +4,7 @@ import com.oleshchuk.teamties.integration.config.AppConfig
 import com.oleshchuk.teamties.integration.config.JiraConfig
 import com.oleshchuk.teamties.integration.config.MatrixConfig
 import com.oleshchuk.teamties.integration.jira.JiraClient
+import com.oleshchuk.teamties.integration.jira.StatusChange
 import com.oleshchuk.teamties.integration.matrix.MatrixBotClient
 import com.oleshchuk.teamties.integration.model.Task
 import io.ktor.client.HttpClient
@@ -94,7 +95,9 @@ class ApplicationTest {
             assignee = null, url = "https://acme.atlassian.net/browse/PROJ-1", updatedAt = "",
         )
         coEvery { jira.transitionIssue("PROJ-1", "In Progress") } returns moved
-        coEvery { jira.getIssue("PROJ-1") } returns moved
+        coEvery { jira.getStatusChangelog("PROJ-1") } returns listOf(
+            StatusChange(10001, "2026-12-05T10:00:00.000+0000", "To Do", "In Progress"),
+        )
         coEvery { bot.canJoin("!room:localhost") } returns true
         application { module(appConfig, jira, bot, links) }
 
@@ -106,9 +109,10 @@ class ApplicationTest {
 
         assertEquals(HttpStatusCode.OK, response.status)
         coVerify(exactly = 1) {
-            bot.sendMessage(eq("!room:localhost"), match { it.contains("PROJ-1") && it.contains("In Progress") })
+            bot.sendMessage(eq("!room:localhost"), match { it.startsWith("🔔 PROJ-1: To Do → In Progress") })
         }
         assertEquals("In Progress", links.find("PROJ-1")?.lastStatus)
+        assertEquals(10001L, links.find("PROJ-1")?.lastChangelogId)
     }
 
     @Test

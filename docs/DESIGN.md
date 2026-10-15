@@ -69,7 +69,7 @@
 | `JiraClient` | Jira Cloud REST v3: читання призначених задач, пошук, створення, transition |
 | `MatrixBotClient` | логін бота (CS API), `sendMessage`, пошук повідомлень |
 | `TaskRoomRepository` | персистентність звʼязку задача↔кімната (JSON-файл) |
-| `StatusPoller` | фоновий полінг статусів Jira → сповіщення ботом у кімнату |
+| `StatusPoller` | фоновий полінг історії змін статусу в Jira (changelog) → сповіщення ботом про кожен перехід у кімнату |
 | `DirectoryRepository` | довідник співробітників із JSON-seed |
 | `CalendarRepository` | стаб подій календаря + правило доступності (free/busy) |
 | `SearchService` | агрегація результатів Jira + Matrix у єдину модель |
@@ -90,8 +90,16 @@
 
 **4.3. Зміна статусу + сповіщення.**
 Меню задачі → `ChangeTaskStatusUseCase` → `POST /api/tasks/{key}/transition` →
-`JiraClient.transitionIssue`. Окремо `StatusPoller` періодично порівнює статус
-відстежуваних задач; за зміни — `MatrixBotClient.sendMessage(roomId, "🔔 KEY → Status")`.
+`JiraClient.transitionIssue`. Окремо `StatusPoller` раз на `POLL_INTERVAL_SECONDS` читає
+історію змін кожної відстежуваної задачі (`JiraClient.getStatusChangelog` →
+`GET /rest/api/3/issue/{key}/changelog` з пагінацією, лише записи `field == "status"`)
+і надсилає в кімнату всі нові переходи в хронологічному порядку одним повідомленням
+(`MatrixBotClient.sendMessage(roomId, "🔔 KEY: From → To\n…")`). Id останнього
+обробленого запису зберігається в `task-room-links.json` (`lastChangelogId`) лише після
+успішного надсилання, тому після перезапуску дублікатів немає. Старі записи без цього
+поля при першому опитуванні отримують базову позначку без публікації всієї історії.
+Якщо changelog недоступний (помилка, 403), сервіс пише warning і порівнює поточний
+статус з `lastStatus`, як раніше.
 
 **4.4. Довідник і «Почати чат».**
 `DirectoryScreen` (пошук по імені/відділу) → `GET /api/directory`; картка →

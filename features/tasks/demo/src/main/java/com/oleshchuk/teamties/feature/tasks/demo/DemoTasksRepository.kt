@@ -152,12 +152,16 @@ internal class DemoTasksRepository @Inject constructor(
 
     override suspend fun changeStatus(taskKey: String, targetStatus: String): Task {
         delay(500)
+        val previous = tasks.firstOrNull { it.key == taskKey }?.status?.name
         tasks = tasks.map { task ->
             if (task.key == taskKey) (task as Task.Default).copy(status = TaskStatus(targetStatus)) else task
         }
         subject.updateIfSuccess { tasks }
         val updated = tasks.first { it.key == taskKey }
-        rooms[taskKey]?.let { roomId -> bot.post(roomId, "🔔 ${updated.key} → ${statusName(updated.status.name)}\n${updated.url}") }
+        rooms[taskKey]?.let { roomId ->
+            val from = previous?.let { "${statusName(it)} → " }.orEmpty()
+            bot.post(roomId, "🔔 ${updated.key}: $from${statusName(updated.status.name)}\n${updated.url}")
+        }
         return updated
     }
 

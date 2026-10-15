@@ -243,9 +243,37 @@ Matrix search only covers rooms the bot is a member of.
 
 When Matrix + Jira are configured, a background job polls Jira every
 `POLL_INTERVAL_SECONDS` for the tracked tasks (those created via `POST
-/api/tasks` with a `roomId`). When a task's status changes, the bot posts a
-concise message to the linked room: `🔔 PROJ-1 → In Progress` plus the issue
-link. The task↔room links and last-seen statuses are persisted to `LINKS_FILE`.
+/api/tasks` with a `roomId`). On every cycle it reads the issue's status history
+from `GET /rest/api/3/issue/{key}/changelog` (all pages, only items with
+`field == "status"`) and posts every transition newer than the last one it has
+already handled, oldest first, as one message with a line per transition:
+
+```
+🔔 PROJ-1: Backlog → In Progress
+🔔 PROJ-1: In Progress → Done
+https://acme.atlassian.net/browse/PROJ-1
+```
+
+so a task moved twice between two polls is reported with both steps.
+
+The task↔room links are persisted to `LINKS_FILE` together with the last
+announced status (`lastStatus`) and the id of the last handled changelog entry
+(`lastChangelogId`). The marker is written only after the message was sent, so
+a restart neither repeats nor loses transitions. The format stays backward
+compatible:
+
+- a record without `lastChangelogId` (written by an older version) is baselined
+  on its first poll: if the newest transition already ends in `lastStatus`
+  nothing is posted, otherwise only the transitions after the last one that
+  ended in `lastStatus` are posted, never the whole history;
+- a task with no status history gets marker `0`, so its first transition is
+  announced.
+
+If the changelog cannot be read (network error, 4xx such as `403`, 5xx), the
+poller logs a warning and falls back to comparing the current status with
+`lastStatus` (`🔔 PROJ-1: To Do → Done`). After such a fallback message the
+marker is cleared, and once the changelog is reachable again the record is
+baselined against the announced status, so the same change is not posted twice.
 
 **Why polling, and how to move to webhooks.** Polling is used here because it is
 simple, requires no public ingress, and is robust for a self-hosted single-server
@@ -268,6 +296,7 @@ src/main/kotlin/com/oleshchuk/teamties/integration/
   model/Task.kt            Normalized task model returned by the API
   jira/JiraClient.kt       Jira Cloud REST API v3 (read assigned issues)
   jira/JiraDto.kt          Jira wire DTOs
+  jira/JiraChangelog.kt    Changelog DTOs and status-change extraction
   jira/JiraMappers.kt      JiraIssueDto -> Task
   matrix/MatrixBotClient.kt  Bot login + sendMessage (CS API)
   matrix/BotLoginCheck.kt    Standalone login verification (runBotLoginCheck)

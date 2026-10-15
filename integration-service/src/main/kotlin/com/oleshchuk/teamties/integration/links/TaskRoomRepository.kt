@@ -43,6 +43,12 @@ class TaskRoomRepository(
         persist()
     }
 
+    fun updateProgress(taskKey: String, status: String, lastChangelogId: Long?): Unit = synchronized(lock) {
+        val existing = links[taskKey] ?: return@synchronized
+        links[taskKey] = existing.copy(lastStatus = status, lastChangelogId = lastChangelogId)
+        persist()
+    }
+
     fun all(): List<TaskRoomLink> = synchronized(lock) { links.values.toList() }
 
     fun find(taskKey: String): TaskRoomLink? = synchronized(lock) { links[taskKey] }

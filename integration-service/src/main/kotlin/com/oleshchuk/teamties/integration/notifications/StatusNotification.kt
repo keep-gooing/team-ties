@@ -1,8 +1,15 @@
 package com.oleshchuk.teamties.integration.notifications
 
-fun formatStatusUpdate(key: String, newStatus: String, url: String): String =
+data class StatusTransition(val from: String, val to: String)
+
+fun formatStatusTransitions(key: String, transitions: List<StatusTransition>, url: String): String =
     buildString {
-        append("🔔 ").append(key).append(" → ").append(newStatus)
+        transitions.forEachIndexed { index, transition ->
+            if (index > 0) append('\n')
+            append("🔔 ").append(key).append(": ")
+            if (transition.from.isNotBlank()) append(transition.from).append(" → ")
+            append(transition.to)
+        }
         if (url.isNotBlank()) {
             append('\n').append(url)
         }

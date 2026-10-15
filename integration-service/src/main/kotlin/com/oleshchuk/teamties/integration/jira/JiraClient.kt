@@ -77,6 +77,30 @@ class JiraClient(
         return response.body<JiraIssueDto>().toTask(config.baseUrl)
     }
 
+    suspend fun getStatusChangelog(key: String): List<StatusChange> {
+        requireConfigured()
+        val entries = mutableListOf<JiraChangelogEntryDto>()
+        var startAt = 0
+        while (true) {
+            val response = client.get("${config.baseUrl}/rest/api/3/issue/${key.encodeURLPathPart()}/changelog") {
+                authorized()
+                parameter("startAt", startAt.toString())
+                parameter("maxResults", CHANGELOG_PAGE_SIZE.toString())
+            }
+            if (!response.status.isSuccess()) {
+                throw ChangelogUnavailableException(key, response.status.toString())
+            }
+            val page = response.body<JiraChangelogPageDto>()
+            entries += page.values
+            startAt = page.startAt + page.values.size
+            val last = page.isLast ?: (page.total?.let { startAt >= it } ?: true)
+            if (last || page.values.isEmpty()) break
+        }
+        return entries.toStatusChanges()
+    }
+
+    fun browseUrl(key: String): String = "${config.baseUrl.trimEnd('/')}/browse/$key"
+
     suspend fun getIssueDetails(key: String, roomId: String? = null): TaskDetails = coroutineScope {
         requireConfigured()
         val issue = async {
@@ -235,6 +259,8 @@ class JiraClient(
 }
 
 private val log = LoggerFactory.getLogger(JiraClient::class.java)
+
+private const val CHANGELOG_PAGE_SIZE = 100
 
 private const val LIST_FIELDS = "summary,status,assignee,updated,priority,duedate"
 

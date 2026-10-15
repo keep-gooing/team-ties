@@ -30,7 +30,7 @@
 | FR-5 | Створення задачі з чату з розпізнаванням пріоритету й терміну з тексту | F3 | `features/chats`, `features/tasks` | `TaskDraftParserTest`, `CreateTaskUseCaseTest`, `CreateTaskViewModelTest`, Т8 |
 | FR-6 | Виявлення схожих задач перед створенням | додатково (уточнює F3) | `FindSimilarTasksUseCase` | `FindSimilarTasksUseCaseTest`, `TaskSimilarityTest` |
 | FR-7 | Зміна статусу задачі та додавання коментарів | F4 | `features/tasks` | `ChangeTaskStatusUseCaseTest`, `AddTaskCommentUseCaseTest`, `JiraTransitionsTest`, Т9 |
-| FR-8 | Сповіщення бота в чаті про зміну статусу пов'язаної задачі | F5 | `integration-service` (`StatusPoller`, `MatrixBotClient`) | `StatusPollerTest`, `StatusNotificationTest`, `TaskRoomRepositoryTest`, Т10 |
+| FR-8 | Сповіщення бота в чаті про зміну статусу пов'язаної задачі | F5 | `integration-service` (`StatusPoller`, `MatrixBotClient`) | `StatusPollerTest`, `JiraChangelogTest`, `StatusNotificationTest`, `TaskRoomRepositoryTest`, Т10 |
 | FR-9 | Довідник співробітників із пошуком і карткою | F6 | `features/directory` | `GetDirectoryUseCaseTest`, `GetEmployeeUseCaseTest`, `DirectoryRepositoryTest`, Т11 |
 | FR-10 | Початок чату з співробітника з довідника | F6 | `features/directory`, `features/chats` | Т12 |
 | FR-11 | Календар: доступність і найближчі зустрічі з деталями | F7 | `features/calendar` | `GetCalendarUseCaseTest`, `CalendarRepositoryTest`, Т13 |

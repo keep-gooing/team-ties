@@ -7,4 +7,5 @@ data class TaskRoomLink(
     val taskKey: String,
     val roomId: String,
     val lastStatus: String,
+    val lastChangelogId: Long? = null,
 )
