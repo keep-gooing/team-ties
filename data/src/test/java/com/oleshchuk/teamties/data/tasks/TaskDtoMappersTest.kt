@@ -17,7 +17,7 @@ class TaskDtoMappersTest {
             status = "In Progress",
             assignee = "Olha O",
             url = "https://acme.atlassian.net/browse/PROJ-1",
-            updatedAt = "2026-06-16T10:00:00.000+0000",
+            updatedAt = "2026-10-16T10:00:00.000+0000",
         )
 
         val dataTask = dto.toDataTask()
@@ -28,7 +28,7 @@ class TaskDtoMappersTest {
         assertEquals("In Progress", dataTask.status)
         assertEquals("Olha O", dataTask.assignee)
         assertEquals("https://acme.atlassian.net/browse/PROJ-1", dataTask.url)
-        assertEquals("2026-06-16T10:00:00.000+0000", dataTask.updatedAt)
+        assertEquals("2026-10-16T10:00:00.000+0000", dataTask.updatedAt)
     }
 
     @Test

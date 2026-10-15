@@ -108,7 +108,7 @@ curl "http://localhost:8080/api/tasks?assignee=me"
     "status": "In Progress",
     "assignee": "Olha O",
     "url": "https://your-org.atlassian.net/browse/PROJ-1",
-    "updatedAt": "2026-06-16T10:00:00.000+0000"
+    "updatedAt": "2026-10-16T10:00:00.000+0000"
   }
 ]
 ```
@@ -201,7 +201,7 @@ curl "http://localhost:8080/api/calendar?user=me"
   "availability": "FREE",
   "events": [
     { "id": "1", "title": "Daily standup",
-      "start": "2026-06-16T18:08:20Z", "end": "2026-06-16T18:23:20Z",
+      "start": "2026-10-16T18:08:20Z", "end": "2026-10-16T18:23:20Z",
       "location": "Room A / Matrix" }
   ]
 }

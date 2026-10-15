@@ -72,6 +72,7 @@ internal class DemoSearchRepository @Inject constructor() : SearchRepository {
         title = sender,
         subtitle = text,
         chatId = Id(chatId),
+        chatTitle = sender,
         messageId = Id(id),
     )
 

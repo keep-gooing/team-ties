@@ -14,8 +14,8 @@ class CalendarDtoMappersTest {
         val dto = CalendarResponseDto(
             availability = "BUSY",
             events = listOf(
-                CalendarEventDto("1", "Standup", "2026-06-16T10:00:00Z", "2026-06-16T10:15:00Z", "Room A"),
-                CalendarEventDto("2", "Review", "2026-06-17T10:00:00Z", "2026-06-17T11:00:00Z", null),
+                CalendarEventDto("1", "Standup", "2026-10-16T10:00:00Z", "2026-10-16T10:15:00Z", "Room A"),
+                CalendarEventDto("2", "Review", "2026-10-17T10:00:00Z", "2026-10-17T11:00:00Z", null),
             ),
         )
 

@@ -108,7 +108,7 @@ class ApplicationSearchTest {
                 """
                 {"issues":[{"id":"1","key":"PROJ-1","fields":{
                   "summary":"Fix login","status":{"name":"To Do"},
-                  "assignee":{"displayName":"Olha"},"updated":"2026-06-16T10:00:00.000+0000"}}]}
+                  "assignee":{"displayName":"Olha"},"updated":"2026-10-16T10:00:00.000+0000"}}]}
                 """.trimIndent()
             )
         }

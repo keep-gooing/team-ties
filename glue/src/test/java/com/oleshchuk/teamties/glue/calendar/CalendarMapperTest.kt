@@ -14,7 +14,7 @@ class CalendarMapperTest {
         val data = DataCalendar(
             availability = "BUSY",
             events = listOf(
-                DataCalendarEvent("1", "Standup", "2026-06-16T10:00:00Z", "2026-06-16T10:15:00Z", "Room A"),
+                DataCalendarEvent("1", "Standup", "2026-10-16T10:00:00Z", "2026-10-16T10:15:00Z", "Room A"),
             ),
         )
 

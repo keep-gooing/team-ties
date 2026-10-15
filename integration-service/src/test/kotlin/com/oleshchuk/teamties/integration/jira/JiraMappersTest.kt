@@ -17,7 +17,7 @@ class JiraMappersTest {
                 summary = "Fix login bug",
                 status = JiraStatusDto(name = "In Progress"),
                 assignee = JiraUserDto(displayName = "Olha O", emailAddress = "olha@acme.com"),
-                updated = "2026-06-16T10:00:00.000+0000",
+                updated = "2026-10-16T10:00:00.000+0000",
             ),
         )
 
@@ -29,7 +29,7 @@ class JiraMappersTest {
         assertEquals("In Progress", task.status)
         assertEquals("Olha O", task.assignee)
         assertEquals("https://acme.atlassian.net/browse/PROJ-1", task.url)
-        assertEquals("2026-06-16T10:00:00.000+0000", task.updatedAt)
+        assertEquals("2026-10-16T10:00:00.000+0000", task.updatedAt)
     }
 
     @Test

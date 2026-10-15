@@ -36,9 +36,8 @@ class TaskDraftParser @Inject constructor() {
             i++
         }
 
-        val summary = tokens.filterIndexed { index, _ -> !removed[index] }
-            .joinToString(" ")
-            .trim()
+        val kept = tokens.filterIndexed { index, _ -> !removed[index] }.joinToString(" ").trim()
+        val summary = (if (removed.any { it }) kept.trimEnd(*DanglingSeparators) else kept)
             .ifEmpty { text.trim() }
         return TaskDraft(summary = summary, priority = priority, dueDate = dueDate)
     }
@@ -129,6 +128,7 @@ class TaskDraftParser @Inject constructor() {
         const val MaxSummaryLength = 80
         const val MinSentenceLength = 8
         val Whitespace = Regex("\\s+")
+        val DanglingSeparators = charArrayOf(',', ';', ':', '-', '–', '—', ' ')
         val SentenceEnd = Regex("[.!?](\\s|$)")
         val IsoDate = Regex("(\\d{4})-(\\d{2})-(\\d{2})")
         val DotDate = Regex("(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?")

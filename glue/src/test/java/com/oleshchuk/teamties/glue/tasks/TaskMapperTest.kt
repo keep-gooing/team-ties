@@ -24,7 +24,7 @@ class TaskMapperTest {
             status = "In Progress",
             assignee = "Olha O",
             url = "https://acme.atlassian.net/browse/PROJ-1",
-            updatedAt = "2026-06-16T10:00:00.000+0000",
+            updatedAt = "2026-10-16T10:00:00.000+0000",
         )
 
         val task = dataTask.toDomainTask()
@@ -36,7 +36,7 @@ class TaskMapperTest {
         assertEquals(TaskStatus.Category.IN_PROGRESS, task.status.category)
         assertEquals("Olha O", task.assignee)
         assertEquals("https://acme.atlassian.net/browse/PROJ-1", task.url)
-        assertEquals("2026-06-16T10:00:00.000+0000", task.updatedAt)
+        assertEquals("2026-10-16T10:00:00.000+0000", task.updatedAt)
     }
 
     @Test

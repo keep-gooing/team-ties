@@ -20,6 +20,7 @@ sealed interface SearchResult {
         override val title: String,
         override val subtitle: String,
         val chatId: Id,
+        val chatTitle: String,
         val messageId: Id,
     ) : SearchResult
 }

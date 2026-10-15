@@ -105,4 +105,19 @@ class TaskDraftParserTest {
         assert(draft.summary.length <= 81)
         assert(draft.summary.endsWith("…"))
     }
+
+    @Test
+    fun `removing a date does not leave a dangling separator`() {
+        assertEquals("T3 test: alice to bob", parser.parse("T3 test: alice to bob, 2026-10-15", today).summary)
+        assertEquals("Fix the login bug", parser.parse("Fix the login bug — tomorrow", today).summary)
+        assertEquals("Ping the team:", parser.parse("Ping the team:", today).summary)
+    }
+
+    @Test
+    fun `message draft with a trailing date has a clean summary`() {
+        val draft = parser.fromMessage("T3 test: alice to bob, 2026-10-15", "alice", today)
+
+        assertEquals("T3 test: alice to bob", draft.summary)
+        assertEquals(today, draft.dueDate)
+    }
 }

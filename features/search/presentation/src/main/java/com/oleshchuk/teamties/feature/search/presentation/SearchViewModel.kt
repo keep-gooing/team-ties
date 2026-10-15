@@ -70,7 +70,7 @@ class SearchViewModel @Inject constructor(
         recentSearches.add(_query.value)
         when (result) {
             is SearchResult.TaskResult -> router.openTask(result.taskKey)
-            is SearchResult.MessageResult -> router.openMessage(result.chatId, result.title)
+            is SearchResult.MessageResult -> router.openMessage(result.chatId, result.chatTitle)
         }
     }
 
