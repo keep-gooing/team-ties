@@ -4,6 +4,7 @@ import com.oleshchuk.teamties.core.essentials.container.ListContainerFlow
 import com.oleshchuk.teamties.core.essentials.container.ReloadableSource
 import com.oleshchuk.teamties.core.data.network.NetworkConfig
 import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
+import com.oleshchuk.teamties.core.essentials.logger.Logger
 import com.oleshchuk.teamties.data.ChatsDataRepository
 import com.oleshchuk.teamties.data.TasksDataRepository
 import com.oleshchuk.teamties.feature.tasks.domain.entities.NewTask
@@ -42,15 +43,14 @@ internal class TasksRepositoryImpl @Inject constructor(
     }
 
     override suspend fun createTask(newTask: NewTask): TaskCreation {
-        val warnings = mutableSetOf<TaskCreation.Warning>()
         newTask.chatId?.let { chatId ->
             runCatchingCancellable { chatsDataRepository.inviteUser(chatId.value, networkConfig.botUserId) }
-                .onFailure { warnings += TaskCreation.Warning.CHAT_SYNC_UNAVAILABLE }
+                .onFailure { Logger.e(it as? Exception ?: Exception(it), "Bot invite to ${chatId.value} failed") }
         }
         val created = mapTasksErrors { dataRepository.createTask(newTask.toDataNewTask()) }
         val task = created.toDomainTask()
         subject.updateIfSuccess { tasks -> listOf(task) + tasks.filterNot { it.key == task.key } }
-        return TaskCreation(task = task, warnings = warnings + created.warnings.mapNotNull(::warningOf))
+        return TaskCreation(task = task, warnings = created.warnings.mapNotNull(::warningOf).toSet())
     }
 
     private fun warningOf(code: String): TaskCreation.Warning? = when (code) {
