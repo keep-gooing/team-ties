@@ -15,9 +15,10 @@ import com.oleshchuk.teamties.data.chats.remote.IMAGE_MESSAGE_TYPE
 import com.oleshchuk.teamties.data.chats.remote.MESSAGE_EVENT_TYPE
 import com.oleshchuk.teamties.data.chats.remote.dto.CreateRoomRequestDto
 import com.oleshchuk.teamties.data.chats.remote.dto.MediaInfoDto
+import com.oleshchuk.teamties.data.chats.remote.dto.RoomEventDto
 import com.oleshchuk.teamties.data.chats.remote.dto.SendMediaMessageRequestDto
 import com.oleshchuk.teamties.data.chats.remote.dto.SendMessageRequestDto
-import com.oleshchuk.teamties.data.chats.remote.memberIdsFromEvents
+import com.oleshchuk.teamties.data.chats.remote.directChatRank
 import com.oleshchuk.teamties.data.chats.remote.resolveChatTitle
 import com.oleshchuk.teamties.data.chats.remote.dto.InviteRequestDto
 import com.oleshchuk.teamties.data.chats.remote.toDataMessage
@@ -146,23 +147,28 @@ internal class ChatsDataRepositoryImpl @Inject constructor(
     override suspend fun startDirectChat(matrixUserId: String): String =
         wrapErrors("Failed to start the chat") {
             val currentUserId = currentUserId()
+            val ignoredUserIds = setOf(networkConfig.botUserId)
             val existingRoomId = coroutineScope {
                 chatsApi.joinedRooms().joinedRooms
-                    .map { roomId -> async { roomId to membersOf(roomId) } }
-                    .awaitAll()
-                    .firstOrNull { (_, members) ->
-                        members == setOf(currentUserId, matrixUserId)
+                    .map { roomId ->
+                        async {
+                            membersOf(roomId).directChatRank(currentUserId, matrixUserId, ignoredUserIds)
+                                ?.let { rank -> roomId to rank }
+                        }
                     }
+                    .awaitAll()
+                    .filterNotNull()
+                    .minByOrNull { (_, rank) -> rank }
                     ?.first
             }
             existingRoomId
                 ?: chatsApi.createRoom(CreateRoomRequestDto(invite = listOf(matrixUserId))).roomId
         }
 
-    private suspend fun membersOf(roomId: String): Set<String> {
+    private suspend fun membersOf(roomId: String): List<RoomEventDto> {
         return runCatchingCancellable {
-            chatsApi.getMembers(roomId).chunk.memberIdsFromEvents()
-        }.getOrDefault(emptySet())
+            chatsApi.getMembers(roomId).chunk
+        }.getOrDefault(emptyList())
     }
 
     override suspend fun inviteUser(roomId: String, userId: String) =

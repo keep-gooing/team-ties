@@ -16,10 +16,17 @@ private fun String.toReadableUserId(): String {
     return removePrefix("@").substringBefore(':').ifBlank { this }
 }
 
-internal fun List<RoomEventDto>.memberIdsFromEvents(): Set<String> {
-    return filter { it.type == MEMBER_EVENT_TYPE && it.content?.membership in JOINED_OR_INVITED }
-        .mapNotNull { it.stateKey }
-        .toSet()
+internal fun List<RoomEventDto>.directChatRank(
+    currentUserId: String,
+    otherUserId: String,
+    ignoredUserIds: Set<String> = emptySet(),
+): Int? {
+    val memberships = filter { it.type == MEMBER_EVENT_TYPE && it.content?.membership in JOINED_OR_INVITED }
+        .mapNotNull { event -> event.stateKey?.let { it to event.content?.membership } }
+        .filter { (userId, _) -> userId !in ignoredUserIds }
+        .toMap()
+    if (memberships.keys != setOf(currentUserId, otherUserId)) return null
+    return if (memberships[otherUserId] == "join") 0 else 1
 }
 
 internal fun List<RoomEventDto>.resolveChatTitle(
