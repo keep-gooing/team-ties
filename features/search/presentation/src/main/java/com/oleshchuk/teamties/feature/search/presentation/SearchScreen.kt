@@ -49,7 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -88,11 +88,11 @@ fun ScreenScope.searchScreen() {
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
 
-        val context = LocalContext.current
-        val helpResults = remember(query) {
+        val resources = LocalResources.current
+        val helpResults = remember(query, resources) {
             val words = query.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
             HelpArticle.entries.filter { article ->
-                val text = context.getString(article.titleRes) + " " + context.getString(article.bodyRes)
+                val text = resources.getString(article.titleRes) + " " + resources.getString(article.bodyRes)
                 words.isNotEmpty() && words.all { text.contains(it, ignoreCase = true) }
             }
         }
