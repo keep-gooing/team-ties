@@ -262,6 +262,9 @@ announced status (`lastStatus`) and the id of the last handled changelog entry
 a restart neither repeats nor loses transitions. The format stays backward
 compatible:
 
+- a task created through `POST /api/tasks` is linked with the id of its newest
+  changelog entry at creation time (`0` if it has none), so every transition
+  made after that, including in the first polling interval, is announced;
 - a record without `lastChangelogId` (written by an older version) is baselined
   on its first poll: if the newest transition already ends in `lastStatus`
   nothing is posted, otherwise only the transitions after the last one that

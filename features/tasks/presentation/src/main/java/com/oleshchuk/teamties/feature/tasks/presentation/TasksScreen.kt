@@ -81,8 +81,6 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private val TargetStatuses = listOf(TaskStatus.TO_DO, TaskStatus.IN_PROGRESS, TaskStatus.DONE)
-
 private val FabClearance = 88.dp
 
 fun ScreenScope.tasksScreen() {
@@ -138,6 +136,7 @@ internal fun BoxScope.TasksContent(
                 TasksList(
                     tasks = state.tasks,
                     pendingKeys = state.pendingKeys,
+                    statusOptions = state.statusOptions,
                     today = state.today,
                     onAction = onAction,
                 )
@@ -210,6 +209,7 @@ private fun TaskFilter.labelRes(): Int = when (this) {
 private fun TasksList(
     tasks: ImmutableList<Task>,
     pendingKeys: ImmutableSet<String>,
+    statusOptions: ImmutableMap<String, ImmutableList<String>>,
     today: LocalDate,
     onAction: (TasksAction) -> Unit,
 ) {
@@ -238,6 +238,8 @@ private fun TasksList(
                     today = today,
                     isPending = task.key in pendingKeys,
                     onClick = { onAction(TasksAction.OpenTask(task.key)) },
+                    statusOptions = statusOptions[task.key],
+                    onOpenStatusMenu = { onAction(TasksAction.LoadStatusOptions(task.key)) },
                     onChangeStatus = { status -> onAction(TasksAction.ChangeStatus(task.key, status)) },
                 )
             }
@@ -295,7 +297,9 @@ private fun TaskItem(
     task: Task,
     today: LocalDate,
     isPending: Boolean,
+    statusOptions: ImmutableList<String>?,
     onClick: () -> Unit,
+    onOpenStatusMenu: () -> Unit,
     onChangeStatus: (String) -> Unit,
 ) {
     val (stripe, _) = task.status.category.chipColors()
@@ -344,7 +348,11 @@ private fun TaskItem(
                             SmallProgressIndicator()
                         }
                     } else {
-                        StatusMenu(onChangeStatus = onChangeStatus)
+                        StatusMenu(
+                            options = statusOptions,
+                            onOpen = onOpenStatusMenu,
+                            onChangeStatus = onChangeStatus,
+                        )
                     }
                 }
                 Text(
@@ -377,11 +385,16 @@ private fun TaskItem(
 
 @Composable
 private fun StatusMenu(
+    options: ImmutableList<String>?,
+    onOpen: () -> Unit,
     onChangeStatus: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
+        IconButton(onClick = {
+            onOpen()
+            expanded = true
+        }) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = stringResource(R.string.tasks_change_status),
@@ -392,7 +405,17 @@ private fun StatusMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            TargetStatuses.forEach { status ->
+            if (options == null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimens.SmallPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    SmallProgressIndicator()
+                }
+            }
+            options?.forEach { status ->
                 DropdownMenuItem(
                     text = { Text(statusLabel(status)) },
                     onClick = {

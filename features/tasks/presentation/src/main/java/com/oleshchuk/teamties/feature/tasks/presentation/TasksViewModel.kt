@@ -3,10 +3,12 @@ package com.oleshchuk.teamties.feature.tasks.presentation
 import com.oleshchuk.teamties.core.essentials.container.Container
 import com.oleshchuk.teamties.core.essentials.container.getOrNull
 import com.oleshchuk.teamties.core.essentials.container.successContainer
+import com.oleshchuk.teamties.core.essentials.coroutines.runCatchingCancellable
 import com.oleshchuk.teamties.core.presentation.WithMviState
 import com.oleshchuk.teamties.core.presentation.base.AbstractViewModel
 import com.oleshchuk.teamties.feature.tasks.domain.ChangeTaskStatusUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.GetMyTasksUseCase
+import com.oleshchuk.teamties.feature.tasks.domain.GetTaskDetailsUseCase
 import com.oleshchuk.teamties.feature.tasks.domain.entities.Task
 import com.oleshchuk.teamties.feature.tasks.domain.entities.TaskStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,6 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class TasksViewModel @Inject constructor(
     getMyTasksUseCase: GetMyTasksUseCase,
+    private val getTaskDetailsUseCase: GetTaskDetailsUseCase,
     private val changeTaskStatusUseCase: ChangeTaskStatusUseCase,
     private val router: TasksRouter,
 ) : AbstractViewModel(),
@@ -46,6 +49,7 @@ class TasksViewModel @Inject constructor(
 
     fun executeAction(action: TasksAction) = when (action) {
         is TasksAction.ChangeStatus -> changeStatus(action.taskKey, action.targetStatus)
+        is TasksAction.LoadStatusOptions -> loadStatusOptions(action.taskKey)
         is TasksAction.AdvanceStatus -> advanceStatus(action.taskKey)
         is TasksAction.SelectFilter -> uiFlow.update { it.copy(filter = action.filter) }
         is TasksAction.OpenTask -> router.openTask(action.taskKey)
@@ -58,9 +62,23 @@ class TasksViewModel @Inject constructor(
         changeStatus(taskKey, next)
     }
 
+    private fun loadStatusOptions(taskKey: String) {
+        if (taskKey in uiFlow.value.statusOptions) return
+        val task = currentTasks().firstOrNull { it.key == taskKey } ?: return
+        launch {
+            val targets = runCatchingCancellable { getTaskDetailsUseCase(taskKey).transitions }
+                .getOrDefault(emptyList())
+                .map { it.targetStatus.name }
+                .filterNot { it.equals(task.status.name, ignoreCase = true) }
+                .distinctBy { it.lowercase() }
+                .ifEmpty { fallbackStatusOptions(task.status) }
+            uiFlow.update { it.copy(statusOptions = it.statusOptions + (taskKey to targets)) }
+        }
+    }
+
     private fun changeStatus(taskKey: String, targetStatus: String) {
         if (taskKey in uiFlow.value.pendingKeys) return
-        uiFlow.update { it.copy(pendingKeys = it.pendingKeys + taskKey) }
+        uiFlow.update { it.copy(pendingKeys = it.pendingKeys + taskKey, statusOptions = it.statusOptions - taskKey) }
         launch {
             try {
                 changeTaskStatusUseCase(taskKey, targetStatus)
@@ -82,6 +100,7 @@ class TasksViewModel @Inject constructor(
             filter = ui.filter,
             counts = TaskFilter.entries.associateWith { filter -> tasks.count(filter::matches) }.toImmutableMap(),
             pendingKeys = ui.pendingKeys.toImmutableSet(),
+            statusOptions = ui.statusOptions.mapValues { it.value.toImmutableList() }.toImmutableMap(),
             today = today,
         )
     }
@@ -91,12 +110,14 @@ class TasksViewModel @Inject constructor(
         val filter: TaskFilter get() = TaskFilter.ALL
         val counts: ImmutableMap<TaskFilter, Int> get() = persistentMapOf()
         val pendingKeys: ImmutableSet<String> get() = persistentSetOf()
+        val statusOptions: ImmutableMap<String, ImmutableList<String>> get() = persistentMapOf()
         val today: LocalDate get() = LocalDate.now()
     }
 
     private data class UiState(
         val filter: TaskFilter = TaskFilter.ALL,
         val pendingKeys: Set<String> = emptySet(),
+        val statusOptions: Map<String, List<String>> = emptyMap(),
     )
 
     private data class StateImpl(
@@ -105,10 +126,16 @@ class TasksViewModel @Inject constructor(
         override val filter: TaskFilter,
         override val counts: ImmutableMap<TaskFilter, Int>,
         override val pendingKeys: ImmutableSet<String>,
+        override val statusOptions: ImmutableMap<String, ImmutableList<String>>,
         override val today: LocalDate,
     ) : State
 
     companion object {
+        private val DefaultStatuses = listOf(TaskStatus.TO_DO, TaskStatus.IN_PROGRESS, TaskStatus.DONE)
+
+        fun fallbackStatusOptions(current: TaskStatus): List<String> =
+            DefaultStatuses.filter { TaskStatus(it).category != current.category }
+
         fun focusOrder(today: LocalDate): Comparator<Task> =
             compareBy<Task> { it.status.category == TaskStatus.Category.DONE }
                 .thenBy { it.dueDate == null }

@@ -32,8 +32,8 @@ class TaskRoomRepository(
         }.onFailure { log.warn("Failed to read links file {}: {}", file, it.message) }
     }
 
-    fun link(taskKey: String, roomId: String, status: String): Unit = synchronized(lock) {
-        links[taskKey] = TaskRoomLink(taskKey, roomId, status)
+    fun link(taskKey: String, roomId: String, status: String, lastChangelogId: Long? = null): Unit = synchronized(lock) {
+        links[taskKey] = TaskRoomLink(taskKey, roomId, status, lastChangelogId)
         persist()
     }
 

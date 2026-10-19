@@ -89,14 +89,19 @@
 `TaskRoomRepository.link(taskKey, roomId, status)`.
 
 **4.3. Зміна статусу + сповіщення.**
-Меню задачі → `ChangeTaskStatusUseCase` → `POST /api/tasks/{key}/transition` →
+Меню задачі у списку під час відкриття бере реальні переходи задачі з Jira
+(`GetTaskDetailsUseCase` → `transitions`), тож пропонує статуси конкретного workflow
+(наприклад, Backlog / Selected for Development); якщо переходи недоступні, показує
+To Do / In Progress / Done без поточної категорії. Вибір → `ChangeTaskStatusUseCase` → `POST /api/tasks/{key}/transition` →
 `JiraClient.transitionIssue`. Окремо `StatusPoller` раз на `POLL_INTERVAL_SECONDS` читає
 історію змін кожної відстежуваної задачі (`JiraClient.getStatusChangelog` →
 `GET /rest/api/3/issue/{key}/changelog` з пагінацією, лише записи `field == "status"`)
 і надсилає в кімнату всі нові переходи в хронологічному порядку одним повідомленням
 (`MatrixBotClient.sendMessage(roomId, "🔔 KEY: From → To\n…")`). Id останнього
 обробленого запису зберігається в `task-room-links.json` (`lastChangelogId`) лише після
-успішного надсилання, тому після перезапуску дублікатів немає. Старі записи без цього
+успішного надсилання, тому після перезапуску дублікатів немає. Нова задача отримує
+позначку вже під час `link()` (id найновішого запису changelog або `0`), тому перша зміна
+статусу оголошується навіть у першому інтервалі опитування. Старі записи без цього
 поля при першому опитуванні отримують базову позначку без публікації всієї історії.
 Якщо changelog недоступний (помилка, 403), сервіс пише warning і порівнює поточний
 статус з `lastStatus`, як раніше.

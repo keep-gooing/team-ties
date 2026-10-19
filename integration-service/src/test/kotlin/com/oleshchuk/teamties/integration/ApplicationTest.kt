@@ -149,6 +149,46 @@ class ApplicationTest {
         assertEquals(PUBLIC_ROOM, links.find("PROJ-7")?.roomId)
     }
 
+    @Test
+    fun `status changes made right after task creation are all announced`() = testApplication {
+        val links = TaskRoomRepository(Files.createTempFile("links", ".json"))
+        val jira = createdTaskJira()
+        val bot = mockk<MatrixBotClient>(relaxed = true)
+        coEvery { bot.canJoin(any()) } returns true
+        application { module(configuredApp, jira, bot, links) }
+
+        createTask(INVITED_ROOM)
+        assertEquals(0L, links.find("PROJ-7")?.lastChangelogId)
+
+        coEvery { jira.getStatusChangelog("PROJ-7") } returns listOf(
+            StatusChange(20001, "2026-12-05T10:00:00.000+0000", "To Do", "In Progress"),
+            StatusChange(20002, "2026-12-05T10:00:30.000+0000", "In Progress", "Done"),
+        )
+        StatusPoller(jira, bot, links, intervalSeconds = 60).pollOnce()
+
+        coVerify(exactly = 1) {
+            bot.sendMessage(
+                eq(INVITED_ROOM),
+                match { "PROJ-7: To Do → In Progress" in it && "PROJ-7: In Progress → Done" in it },
+            )
+        }
+        assertEquals(20002L, links.find("PROJ-7")?.lastChangelogId)
+    }
+
+    @Test
+    fun `link marker skips transitions already in the changelog at creation`() = testApplication {
+        val links = TaskRoomRepository(Files.createTempFile("links", ".json"))
+        val jira = createdTaskJira()
+        coEvery { jira.getStatusChangelog("PROJ-7") } returns listOf(
+            StatusChange(20001, "2026-12-05T10:00:00.000+0000", "Backlog", "To Do"),
+        )
+        application { module(configuredApp, jira, mockk(relaxed = true), links) }
+
+        createTask(INVITED_ROOM)
+
+        assertEquals(20001L, links.find("PROJ-7")?.lastChangelogId)
+    }
+
     private val configuredApp = appConfig.copy(matrix = MatrixConfig("http://localhost:8008", "collabbot", "secret"))
 
     private suspend fun io.ktor.server.testing.ApplicationTestBuilder.createTask(roomId: String) =

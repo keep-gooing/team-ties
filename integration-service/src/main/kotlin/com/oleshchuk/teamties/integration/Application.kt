@@ -136,7 +136,10 @@ fun Application.module(
                     .getOrDefault(issue)
             }
             if (request.roomId.isNotBlank()) {
-                repository.link(created.key, request.roomId, created.status)
+                val marker = runCatching { jiraClient.getStatusChangelog(created.key).maxOfOrNull { it.id } ?: 0L }
+                    .onFailure { log.warn("Changelog for {} unavailable at link time: {}", created.key, it.message) }
+                    .getOrNull()
+                repository.link(created.key, request.roomId, created.status, marker)
                 val synced = config.matrix.isConfigured && runCatching {
                     check(matrixBotClient.canJoin(request.roomId)) { "bot is not invited to ${request.roomId}" }
                     matrixBotClient.joinRoom(request.roomId)
