@@ -106,7 +106,7 @@ curl "http://localhost:8080/api/tasks?assignee=me"
     "key": "PROJ-1",
     "title": "Fix login bug",
     "status": "In Progress",
-    "assignee": "Olha O",
+    "assignee": "Alice Anderson",
     "url": "https://your-org.atlassian.net/browse/PROJ-1",
     "updatedAt": "2026-10-16T10:00:00.000+0000"
   }
@@ -121,10 +121,14 @@ Matrix room (so status changes can later be posted back there).
 ```bash
 curl -X POST http://localhost:8080/api/tasks \
   -H 'Content-Type: application/json' \
-  -d '{"roomId":"!abc:localhost","summary":"Investigate flaky login","description":"From chat with Olha"}'
+  -d '{"roomId":"!abc:localhost","summary":"Investigate flaky login","description":"Reported in the team chat"}'
 ```
 Responds `201 Created` with the created `Task` (same shape as above). `roomId`
-is optional; when present the task is tracked for status notifications.
+is optional (omit it for tasks created outside a chat); when present the task is
+tracked for status notifications.
+
+Optional fields: `priority` (`Highest`…`Lowest`) and `dueDate` (`yyyy-MM-dd`). If the
+project's create screen lacks those fields, the issue is created without them.
 
 ### `GET /api/tasks/{key}` — task details
 
@@ -141,10 +145,6 @@ curl http://localhost:8080/api/tasks/PROJ-1
 curl -X POST http://localhost:8080/api/tasks/PROJ-1/comments \
   -H 'Content-Type: application/json' -d '{"body":"On it"}'
 ```
-
-`POST /api/tasks` also accepts optional `priority` (`Highest`…`Lowest`) and
-`dueDate` (`yyyy-MM-dd`); `roomId` may be omitted for tasks created outside a chat.
-If the project's create screen lacks those fields, the issue is created without them.
 
 ### `POST /api/tasks/{key}/transition` — change status
 
@@ -287,20 +287,33 @@ project pointing at a new `POST /webhooks/jira` endpoint, verify its secret, and
 publish the status change immediately via the same `MatrixBotClient` — reusing
 the existing task↔room link store. That requires the service to be reachable
 from Jira Cloud (public URL or tunnel), which is why polling is the safer
-default for local/diploma use.
+default for a local, self-hosted setup.
 
 ## Structure
 
 ```
 src/main/kotlin/com/oleshchuk/teamties/integration/
-  Application.kt            Ktor server: plugins (JSON, logging, status pages), routes
-  HttpClientFactory.kt     Shared outbound HTTP client (JSON)
-  config/AppConfig.kt      Env-based configuration
-  model/Task.kt            Normalized task model returned by the API
-  jira/JiraClient.kt       Jira Cloud REST API v3 (read assigned issues)
-  jira/JiraDto.kt          Jira wire DTOs
-  jira/JiraChangelog.kt    Changelog DTOs and status-change extraction
-  jira/JiraMappers.kt      JiraIssueDto -> Task
-  matrix/MatrixBotClient.kt  Bot login + sendMessage (CS API)
-  matrix/BotLoginCheck.kt    Standalone login verification (runBotLoginCheck)
+  Application.kt                 Ktor server: plugins (JSON, logging, status pages), routes
+  HttpClientFactory.kt           Shared outbound HTTP client (JSON)
+  config/AppConfig.kt            Env-based configuration
+  model/Task.kt                  Task, details, transitions and comments returned by the API
+  jira/JiraClient.kt             Jira Cloud REST API v3: search, details, create, transition,
+                                 comments, changelog, project setup
+  jira/JiraDto.kt                Issue and search wire DTOs
+  jira/JiraActionDto.kt          Create, transition, comment and account wire DTOs
+  jira/JiraRequestBuilders.kt    Request bodies for create, comment, project and transition
+  jira/JiraTransitions.kt        Matching a requested status to a workflow transition
+  jira/JiraChangelog.kt          Changelog DTOs and status-change extraction
+  jira/JiraMappers.kt            Jira DTOs -> API models, ADF -> plain text
+  jira/JiraSetup.kt              Project and demo issue setup (scripts/jira-setup.sh)
+  matrix/MatrixBotClient.kt      Bot login, room join, sendMessage and message search (CS API)
+  matrix/MatrixDto.kt            Login, send, sync and joined-rooms wire DTOs
+  matrix/MatrixSearchDto.kt      Message search wire DTOs
+  matrix/BotLoginCheck.kt        Standalone login verification (runBotLoginCheck)
+  links/                         Task↔room links persisted to LINKS_FILE
+  polling/StatusPoller.kt        Periodic Jira status polling for linked tasks
+  notifications/                 Bot message formatting
+  directory/                     Employee model and JSON-seeded repository
+  calendar/                      Calendar models and stub repository
+  search/                        Aggregated Jira + Matrix search
 ```

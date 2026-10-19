@@ -1,16 +1,16 @@
 # Local Synapse (Matrix homeserver)
 
 A self-hosted [Synapse](https://github.com/element-hq/synapse) homeserver for local
-development of the **corporate-interaction-system** project. The messenger app talks
-to this server directly for chats; later phases add the integration service and a
-Matrix bot (`@collabbot`) on top of it.
+development of **TeamTies**. The messenger app talks to this server directly for
+chats, and the integration service's Matrix bot (`@collabbot`) posts task updates
+into rooms through it.
 
 | | |
 |---|---|
 | Server name | `localhost` |
 | Client-Server API | `http://localhost:8008` |
 | From Android emulator | `http://10.0.2.2:8008` (default `MATRIX_BASE_URL`, see the root README) |
-| Test users | `@alice`, `@bob`, `@collabbot` — password `password123` |
+| Test users | `@alice`, `@bob`, `@carol`, `@david`, bot `@collabbot` — password `password123` |
 
 > **Prerequisites:** Docker Desktop (Docker 24+ with Compose v2).
 > The `data/` folder (generated config, signing keys, database) is git-ignored —
@@ -31,7 +31,7 @@ cd docker/synapse
 # 2. Start the homeserver in the background.
 docker compose up -d
 
-# 3. Create the 3 test accounts (alice, bob, collabbot).
+# 3. Create the test accounts (alice, bob, carol, david, collabbot).
 ./register-users.sh
 
 # 4. Verify it's up.
@@ -127,7 +127,7 @@ After either option restart the integration service so the bot logs in again.
 - **Why open registration?** It lets the app's sign-up flow work end-to-end in
   testing. This is a dev-only setting (`enable_registration: true`) appended by
   `setup.sh`; do not use it for any public deployment.
-- **`@collabbot`** is created now so later phases (the integration service's Matrix
-  bot) can log in as it and post Jira status updates into rooms.
+- **`@collabbot`** is the account the integration service's Matrix bot logs in as
+  to post Jira status updates into rooms.
 - **`usesCleartextTraffic`** is enabled in the app manifest so plain-HTTP traffic to
   `10.0.2.2:8008` is allowed in development.
