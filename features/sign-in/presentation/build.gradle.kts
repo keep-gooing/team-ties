@@ -7,6 +7,9 @@ plugins {
 
 android {
     namespace = "com.oleshchuk.teamties.feature.signin.presentation"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
     resourcePrefix = "signin_"
 }
 
@@ -37,4 +40,5 @@ dependencies {
     implementation(libs.material.icons.core)
     implementation(libs.material.icons.extended)
     testImplementation(libs.junit)
+    testImplementation(projects.core.presentationTest)
 }

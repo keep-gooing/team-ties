@@ -8,6 +8,9 @@ plugins {
 android {
     namespace = "com.oleshchuk.teamties.feature.init.presentation"
     resourcePrefix = "init_"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 setupCompose()

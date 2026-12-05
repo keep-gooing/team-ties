@@ -8,6 +8,8 @@ subprojects {
     }
 }
 
+val includeGeneratedCode = providers.gradleProperty("kover.includeGenerated").map(String::toBoolean).getOrElse(false)
+
 kover {
     currentProject {
         createVariant("coverage") {}
@@ -15,24 +17,33 @@ kover {
     reports {
         filters {
             excludes {
-                classes(
-                    "*.BuildConfig",
-                    "*.R",
-                    "*.R$*",
-                    "*_Factory",
-                    "*_Factory$*",
-                    "*_MembersInjector",
-                    "*_HiltModules*",
-                    "*_GeneratedInjector",
-                    "*_ComponentTreeDeps",
-                    "*_HiltComponents*",
-                    "Hilt_*",
-                    "*.Hilt_*",
-                    "dagger.hilt.internal.*",
-                    "hilt_aggregated_deps.*",
-                    "*ComposableSingletons*",
-                )
-                annotatedBy("androidx.compose.ui.tooling.preview.Preview")
+                if (!includeGeneratedCode) {
+                    classes(
+                        "*.BuildConfig",
+                        "*.R",
+                        "*.R$*",
+                        "*_Factory",
+                        "*_Factory$*",
+                        "*Module_*Factory",
+                        "*Module_*Factory$*",
+                        "*_MembersInjector",
+                        "*_HiltModules*",
+                        "*_GeneratedInjector",
+                        "*_ComponentTreeDeps",
+                        "*_HiltComponents*",
+                        "Hilt_*",
+                        "*.Hilt_*",
+                        "HiltWrapper_*",
+                        "*.HiltWrapper_*",
+                        "dagger.hilt.internal.*",
+                        "hilt_aggregated_deps.*",
+                        "*ComposableSingletons*",
+                    )
+                    annotatedBy(
+                        "dagger.Module",
+                        "androidx.compose.ui.tooling.preview.Preview",
+                    )
+                }
             }
         }
     }

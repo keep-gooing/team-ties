@@ -8,6 +8,9 @@ plugins {
 android {
     namespace = "com.oleshchuk.teamties.feature.home.presentation"
     resourcePrefix = "home_"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 setupCompose()
@@ -37,4 +40,5 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(projects.core.presentationTest)
 }

@@ -6,6 +6,9 @@ plugins {
 
 android {
     namespace = "com.oleshchuk.teamties.core.theme"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 setupCompose()
 
@@ -27,4 +30,7 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.androidx.ui.test.manifest)
 }

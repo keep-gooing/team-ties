@@ -8,8 +8,10 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.lifecycle.ViewModel
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.oleshchuk.teamties.core.navigation.dsl.ScreenScope
 import com.oleshchuk.teamties.core.theme.material.MessengerTheme
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -45,6 +47,11 @@ abstract class AbstractComposableTest {
 
         fun takeScreenshot()
 
+        fun setScreen(
+            vararg viewModels: ViewModel,
+            screen: ScreenScope.() -> Unit,
+        ): TestScreenScope
+
         fun advanceTimeBy(millis: Long)
     }
 
@@ -64,6 +71,16 @@ abstract class AbstractComposableTest {
             rule.setContent {
                 MessengerTheme(content = content)
             }
+        }
+
+        override fun setScreen(
+            vararg viewModels: ViewModel,
+            screen: ScreenScope.() -> Unit,
+        ): TestScreenScope {
+            val scope = TestScreenScope(context, viewModels.toList())
+            scope.screen()
+            setContent(content = { scope.Content() })
+            return scope
         }
 
         override fun takeScreenshot() {

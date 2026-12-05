@@ -8,6 +8,9 @@ plugins {
 
 android {
     namespace = "com.oleshchuk.teamties.navigation"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 setupCompose()
 
@@ -45,4 +48,5 @@ dependencies {
     implementation(libs.material.icons.core)
     implementation(libs.material.icons.extended)
     testImplementation(libs.junit)
+    testImplementation(projects.core.presentationTest)
 }
