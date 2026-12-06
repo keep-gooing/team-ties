@@ -93,8 +93,8 @@ Multi-module clean architecture per feature (`feature.<name>.domain` /
   by the integration service REST API.
 - **Localization** — English and Ukrainian (`values-uk`).
 - **Local environment** — Synapse in Docker, backend start scripts and CI configuration.
-- **Tests** — unit tests, Roborazzi screenshot tests, and backend unit and
-  integration tests.
+- **Tests** — unit tests, Roborazzi screenshot tests, backend unit and
+  integration tests, and end-to-end tests against real Synapse and Jira.
 
 ## Documentation
 
@@ -106,6 +106,7 @@ Multi-module clean architecture per feature (`feature.<name>.domain` /
 ```bash
 JAVA_HOME=$(/usr/libexec/java_home -v 21) ./gradlew testDebugUnitTest      # Android JVM unit tests
 cd integration-service && ./gradlew test                                   # backend unit + integration tests
+./gradlew :app:connectedDebugAndroidTest                                   # end-to-end tests (device + ./scripts/start-backend.sh)
 ./gradlew :app-demo:connectedDebugAndroidTest                              # demo build instrumented test (needs a device)
 ```
 

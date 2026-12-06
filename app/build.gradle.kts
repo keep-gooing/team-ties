@@ -37,10 +37,16 @@ android {
             "BOT_USER_ID",
             "\"${localProperty("BOT_USER_ID", "@collabbot:localhost")}\"",
         )
+
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
     }
     
     buildFeatures {
         buildConfig = true
+    }
+
+    testOptions {
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
     }
 
 }
@@ -70,6 +76,8 @@ dependencies {
     implementation(libs.androidx.material3)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestUtil(libs.androidx.test.orchestrator)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)

@@ -22,4 +22,23 @@ else
   echo "==> Registration already configured, skipping."
 fi
 
+if ! grep -q "^rc_login:" "$CONFIG"; then
+  echo "==> Relaxing login rate limits for end-to-end tests…"
+  cat >> "$CONFIG" <<'YAML'
+
+rc_login:
+  address:
+    per_second: 10
+    burst_count: 100
+  account:
+    per_second: 10
+    burst_count: 100
+  failed_attempts:
+    per_second: 10
+    burst_count: 100
+YAML
+else
+  echo "==> Login rate limits already configured, skipping."
+fi
+
 echo "==> Done. Start the server with:  docker compose up -d"
