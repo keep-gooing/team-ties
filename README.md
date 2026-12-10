@@ -4,14 +4,14 @@ Information system supporting corporate collaboration between employees, built w
 Jetpack Compose, clean architecture, Dagger Hilt and Retrofit. The messenger is the hub. Corporate
 services (Jira tasks, employee directory, calendar, cross-cutting search) integrate around it.
 
-The UI is available in English and Ukrainian (follows the device language).
+The UI is available in English and Ukrainian. English is the default; the language can be switched in the app.
 
 ## Architecture (3 tiers)
 
 - **Android app** — the Matrix-based messenger with the corporate service screens. Talks to the Matrix
   homeserver directly (chats) and to the integration service over REST (tasks,
   directory, calendar, search).
-- **Matrix homeserver** — self-hosted Synapse in Docker (chats, rooms, spaces).
+- **Matrix homeserver** — self-hosted Synapse in Docker (accounts, rooms, messages).
 - **Integration service** — Ktor backend that aggregates Jira /
   calendar / directory data and hosts the `@collabbot` Matrix bot.
 
